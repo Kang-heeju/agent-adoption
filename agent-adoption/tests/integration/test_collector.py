@@ -2,6 +2,8 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from playwright.async_api import Browser, BrowserType
+from playwright.async_api import Error as PlaywrightError
 
 from agent_adoption.collector import collect_many, collect_page
 from agent_adoption.config import CollectConfig, RenderConfig
@@ -80,3 +82,21 @@ async def test_collect_many_shares_one_browser_and_reports_bad_urls(
     spa = results[2].page
     assert spa is not None and spa.snapshot.rendered is not None
     assert spa.snapshot.rendered.text_chars > 0
+
+
+async def test_browser_launch_failure_still_collects_what_the_agent_sees(
+    fixture_server: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def fail_launch(self: BrowserType, **kwargs: object) -> Browser:
+        raise PlaywrightError("Executable doesn't exist")
+
+    monkeypatch.setattr(BrowserType, "launch", fail_launch)
+    (result,) = await collect_many([f"{fixture_server}/product_static.html"], config_for(tmp_path))
+
+    assert result.page is not None
+    snapshot = result.page.snapshot
+    assert snapshot.raw.status_code == 200
+    assert snapshot.webfetch is not None and snapshot.webfetch.error is None
+    assert snapshot.rendered is not None
+    assert snapshot.rendered.error is not None
+    assert snapshot.rendered.error.startswith("브라우저 실행 실패")

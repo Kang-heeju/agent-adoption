@@ -7,8 +7,7 @@ _URL_HEADER = "url"
 
 
 def read_urls_file(path: Path) -> list[str]:
-    # utf-8-sig: spreadsheet exports (Excel, Google Sheets) often start with a BOM.
-    lines = path.read_text(encoding="utf-8-sig").splitlines()
+    lines = _read_text(path.read_bytes()).splitlines()
     if not lines:
         return []
     dialect = csv.excel_tab if "\t" in lines[0] else csv.excel
@@ -22,3 +21,12 @@ def read_urls_file(path: Path) -> list[str]:
 def _column(rows: list[list[str]], index: int) -> list[str]:
     cells = (row[index].strip() for row in rows if len(row) > index)
     return [cell for cell in cells if cell]
+
+
+def _read_text(data: bytes) -> str:
+    # utf-8-sig: Google Sheets and Excel's UTF-8 export may start with a BOM.
+    # cp949: Korean Excel's default "CSV" export.
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("cp949")

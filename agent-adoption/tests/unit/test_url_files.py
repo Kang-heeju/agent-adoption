@@ -32,3 +32,9 @@ def test_plain_text_is_one_url_per_line_with_comments(tmp_path: Path) -> None:
 
 def test_empty_file_has_no_urls(tmp_path: Path) -> None:
     assert read_urls_file(write(tmp_path, "")) == []
+
+
+def test_reads_excel_csv_saved_in_cp949(tmp_path: Path) -> None:
+    path = tmp_path / "excel.csv"
+    path.write_bytes("번호,URL\n1,https://a.com/상품\n".encode("cp949"))
+    assert read_urls_file(path) == ["https://a.com/상품"]

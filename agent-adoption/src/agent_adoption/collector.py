@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from playwright.async_api import Browser, async_playwright
+from playwright.async_api import Error as PlaywrightError
 
 from agent_adoption.config import CollectConfig
 from agent_adoption.errors import InvalidUrlError
@@ -83,7 +84,12 @@ async def collect_many(
     if config.skip_render:
         return await _collect_sequentially(urls, config, None, on_result)
     async with async_playwright() as playwright:
-        browser = await playwright.chromium.launch()
+        try:
+            browser = await playwright.chromium.launch()
+        except PlaywrightError:
+            # Each page then tries its own launch and records the failure in its render
+            # result, so the agent-side collection (raw GET + web fetch) still happens.
+            return await _collect_sequentially(urls, config, None, on_result)
         try:
             return await _collect_sequentially(urls, config, browser, on_result)
         finally:
