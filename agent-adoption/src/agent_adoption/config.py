@@ -1,0 +1,127 @@
+"""Tunable settings. Every config is frozen: build a new instance to change a value."""
+
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from pathlib import Path
+from types import MappingProxyType
+
+from agent_adoption.models import ExtractionMode
+
+
+@dataclass(frozen=True)
+class AgentProfile:
+    name: str
+    user_agent: str
+
+
+# Published user-agent strings of user-triggered AI fetchers (the agent reading a
+# page because a person asked it something). "browser" is for comparison: if the
+# browser profile gets through but an AI profile is refused, the site blocks AI.
+AGENT_PROFILES: Mapping[str, AgentProfile] = MappingProxyType(
+    {
+        "chatgpt-user": AgentProfile(
+            "chatgpt-user",
+            "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; "
+            "ChatGPT-User/1.0; +https://openai.com/bot",
+        ),
+        "claude-user": AgentProfile(
+            "claude-user",
+            "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; "
+            "Claude-User/1.0; +Claude-User@anthropic.com)",
+        ),
+        "browser": AgentProfile(
+            "browser",
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
+        ),
+    }
+)
+DEFAULT_PROFILE = "chatgpt-user"
+
+
+def get_profile(name: str) -> AgentProfile:
+    try:
+        return AGENT_PROFILES[name]
+    except KeyError:
+        available = ", ".join(sorted(AGENT_PROFILES))
+        raise ValueError(f"알 수 없는 프로필 '{name}'. 사용 가능: {available}") from None
+
+
+def _require_positive(**values: float) -> None:
+    for name, value in values.items():
+        if value <= 0:
+            raise ValueError(f"{name}은(는) 0보다 커야 합니다: {value}")
+
+
+@dataclass(frozen=True)
+class FetchConfig:
+    """Raw HTTP GET as an AI agent does it (no JavaScript)."""
+
+    profile: str = DEFAULT_PROFILE
+    timeout_s: float = 20.0
+    max_bytes: int = 10 * 1024 * 1024
+    max_redirects: int = 5
+
+    def __post_init__(self) -> None:
+        get_profile(self.profile)
+        _require_positive(timeout_s=self.timeout_s, max_bytes=self.max_bytes)
+        if self.max_redirects < 0:
+            raise ValueError("max_redirects는 0 이상이어야 합니다.")
+
+    @property
+    def user_agent(self) -> str:
+        return get_profile(self.profile).user_agent
+
+
+@dataclass(frozen=True)
+class RenderConfig:
+    """Real browser render, used for diagnosis and ground truth (what humans see)."""
+
+    user_agent: str = AGENT_PROFILES["browser"].user_agent
+    viewport_width: int = 1280
+    viewport_height: int = 900
+    timeout_s: float = 45.0
+    scroll_step_px: int = 800
+    max_scroll_steps: int = 60
+    settle_ms: int = 1000
+    screenshot_quality: int = 70
+
+    def __post_init__(self) -> None:
+        _require_positive(
+            viewport_width=self.viewport_width,
+            viewport_height=self.viewport_height,
+            timeout_s=self.timeout_s,
+            scroll_step_px=self.scroll_step_px,
+        )
+        if self.max_scroll_steps < 0 or self.settle_ms < 0:
+            raise ValueError("max_scroll_steps와 settle_ms는 0 이상이어야 합니다.")
+        if not 1 <= self.screenshot_quality <= 100:
+            raise ValueError("screenshot_quality는 1에서 100 사이여야 합니다.")
+
+
+@dataclass(frozen=True)
+class WebFetchConfig:
+    """How fetched HTML becomes the markdown an agent reads.
+
+    `max_chars` mimics the length limit of real fetch tools; tune it in the pilot.
+    `min_main_chars`: if main-content extraction yields less, fall back to FULL.
+    """
+
+    mode: ExtractionMode = ExtractionMode.MAIN_CONTENT
+    max_chars: int = 30_000
+    min_main_chars: int = 200
+
+    def __post_init__(self) -> None:
+        _require_positive(max_chars=self.max_chars)
+        if self.min_main_chars < 0:
+            raise ValueError("min_main_chars는 0 이상이어야 합니다.")
+
+
+@dataclass(frozen=True)
+class CollectConfig:
+    fetch: FetchConfig = field(default_factory=FetchConfig)
+    render: RenderConfig = field(default_factory=RenderConfig)
+    webfetch: WebFetchConfig = field(default_factory=WebFetchConfig)
+    out_dir: Path = Path("data/snapshots")
+    allow_private: bool = False
+    skip_render: bool = False
