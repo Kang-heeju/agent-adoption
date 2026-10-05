@@ -1,0 +1,107 @@
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from agent_adoption.models import (
+    SCHEMA_VERSION,
+    AdoptionReport,
+    AnalysisResult,
+    ExtractionMode,
+    PageSnapshot,
+    RawFetchResult,
+    RenderResult,
+    WebFetchView,
+    analysis_json_schema,
+)
+
+SCHEMA_FILE = Path(__file__).parents[2] / "schema" / "analysis_result.schema.json"
+
+
+def make_snapshot() -> PageSnapshot:
+    return PageSnapshot(
+        snapshot_id="shop.example.com-abc1234567/20261005T000000Z",
+        url="https://shop.example.com/goods/1",
+        collected_at=datetime(2026, 10, 5, tzinfo=UTC),
+        raw=RawFetchResult(
+            requested_url="https://shop.example.com/goods/1",
+            final_url="https://shop.example.com/goods/1",
+            profile="chatgpt-user",
+            user_agent="ChatGPT-User/1.0",
+            status_code=200,
+            content_type="text/html",
+            elapsed_ms=120,
+            body_bytes=5120,
+            html_file="raw.html",
+        ),
+        rendered=RenderResult(
+            final_url="https://shop.example.com/goods/1",
+            title="상품",
+            status_code=200,
+            text_chars=900,
+            html_file="rendered.html",
+            screenshot_file="screenshot.jpg",
+        ),
+        webfetch=WebFetchView(
+            mode=ExtractionMode.MAIN_CONTENT,
+            used_mode=ExtractionMode.MAIN_CONTENT,
+            original_chars=800,
+            output_chars=800,
+            truncated=False,
+            max_chars=30000,
+            markdown_file="webfetch.md",
+        ),
+    )
+
+
+def test_snapshot_round_trips_through_json() -> None:
+    snapshot = make_snapshot()
+    restored = PageSnapshot.model_validate_json(snapshot.model_dump_json())
+    assert restored == snapshot
+    assert restored.schema_version == SCHEMA_VERSION
+
+
+def test_models_are_immutable() -> None:
+    snapshot = make_snapshot()
+    with pytest.raises(ValidationError):
+        snapshot.url = "https://other.example.com"  # type: ignore[misc]
+
+
+def test_unknown_fields_are_rejected() -> None:
+    with pytest.raises(ValidationError):
+        RenderResult.model_validate({"title": "x", "unexpected": 1})
+
+
+def test_analysis_result_needs_only_a_snapshot_for_now() -> None:
+    result = AnalysisResult(
+        run_id="run-1",
+        url="https://shop.example.com/goods/1",
+        created_at=datetime(2026, 10, 5, tzinfo=UTC),
+        snapshot=make_snapshot(),
+    )
+    assert result.static_check is None
+    assert result.baseline is None
+
+
+def test_rates_must_be_probabilities() -> None:
+    with pytest.raises(ValidationError):
+        AdoptionReport(
+            model="m",
+            query="q",
+            trials=10,
+            selected=3,
+            visited=5,
+            adoption_rate=1.5,
+            visit_rate=0.5,
+        )
+
+
+def test_committed_json_schema_matches_models() -> None:
+    """The schema file is the contract for the frontend; regenerate it when models change.
+
+    Regenerate with: uv run agent-adoption schema > schema/analysis_result.schema.json
+    """
+    committed = json.loads(SCHEMA_FILE.read_text(encoding="utf-8"))
+    assert committed == analysis_json_schema()

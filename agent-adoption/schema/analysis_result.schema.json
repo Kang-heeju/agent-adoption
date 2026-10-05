@@ -1,0 +1,834 @@
+{
+  "$defs": {
+    "AccuracyItem": {
+      "additionalProperties": false,
+      "properties": {
+        "fact_key": {
+          "title": "Fact Key",
+          "type": "string"
+        },
+        "expected": {
+          "title": "Expected",
+          "type": "string"
+        },
+        "answered": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Answered"
+        },
+        "correct": {
+          "title": "Correct",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "fact_key",
+        "expected",
+        "correct"
+      ],
+      "title": "AccuracyItem",
+      "type": "object"
+    },
+    "AccuracyReport": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "trials": {
+          "minimum": 0,
+          "title": "Trials",
+          "type": "integer"
+        },
+        "items": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AccuracyItem"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "accuracy": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Accuracy",
+          "type": "number"
+        },
+        "usage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LlmUsage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "model",
+        "trials",
+        "accuracy"
+      ],
+      "title": "AccuracyReport",
+      "type": "object"
+    },
+    "AdoptionReport": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "query": {
+          "title": "Query",
+          "type": "string"
+        },
+        "trials": {
+          "minimum": 0,
+          "title": "Trials",
+          "type": "integer"
+        },
+        "selected": {
+          "minimum": 0,
+          "title": "Selected",
+          "type": "integer"
+        },
+        "visited": {
+          "minimum": 0,
+          "title": "Visited",
+          "type": "integer"
+        },
+        "adoption_rate": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Adoption Rate",
+          "type": "number"
+        },
+        "visit_rate": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Visit Rate",
+          "type": "number"
+        },
+        "ci_low": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci Low"
+        },
+        "ci_high": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci High"
+        },
+        "usage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LlmUsage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "model",
+        "query",
+        "trials",
+        "selected",
+        "visited",
+        "adoption_rate",
+        "visit_rate"
+      ],
+      "title": "AdoptionReport",
+      "type": "object"
+    },
+    "Comparison": {
+      "additionalProperties": false,
+      "properties": {
+        "before": {
+          "$ref": "#/$defs/MeasurementSet"
+        },
+        "after": {
+          "$ref": "#/$defs/MeasurementSet"
+        },
+        "applied_fixes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Applied Fixes",
+          "type": "array"
+        },
+        "p_value": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "P Value"
+        }
+      },
+      "required": [
+        "before",
+        "after"
+      ],
+      "title": "Comparison",
+      "type": "object"
+    },
+    "ExtractionMode": {
+      "description": "How the web fetch view turns HTML into markdown.",
+      "enum": [
+        "main_content",
+        "full"
+      ],
+      "title": "ExtractionMode",
+      "type": "string"
+    },
+    "Fact": {
+      "additionalProperties": false,
+      "description": "One ground-truth item, e.g. key='final_price', value='89000', unit='KRW'.",
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "reviewed": {
+          "default": false,
+          "title": "Reviewed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "key",
+        "label",
+        "value"
+      ],
+      "title": "Fact",
+      "type": "object"
+    },
+    "GroundTruth": {
+      "additionalProperties": false,
+      "properties": {
+        "facts": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "extractor_model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Extractor Model"
+        }
+      },
+      "title": "GroundTruth",
+      "type": "object"
+    },
+    "LlmUsage": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "input_tokens": {
+          "minimum": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "minimum": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "cost_usd": {
+          "minimum": 0.0,
+          "title": "Cost Usd",
+          "type": "number"
+        }
+      },
+      "required": [
+        "model",
+        "input_tokens",
+        "output_tokens",
+        "cost_usd"
+      ],
+      "title": "LlmUsage",
+      "type": "object"
+    },
+    "MeasurementSet": {
+      "additionalProperties": false,
+      "properties": {
+        "accuracy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AccuracyReport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "adoption": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AdoptionReport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "MeasurementSet",
+      "type": "object"
+    },
+    "PageSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "default": "0.1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "snapshot_id": {
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "collected_at": {
+          "format": "date-time",
+          "title": "Collected At",
+          "type": "string"
+        },
+        "raw": {
+          "$ref": "#/$defs/RawFetchResult"
+        },
+        "rendered": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RenderResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "webfetch": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WebFetchView"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "url",
+        "collected_at",
+        "raw"
+      ],
+      "title": "PageSnapshot",
+      "type": "object"
+    },
+    "RawFetchResult": {
+      "additionalProperties": false,
+      "description": "Original HTML exactly as an AI agent's HTTP GET receives it (no JavaScript).",
+      "properties": {
+        "requested_url": {
+          "title": "Requested Url",
+          "type": "string"
+        },
+        "final_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Final Url"
+        },
+        "profile": {
+          "title": "Profile",
+          "type": "string"
+        },
+        "user_agent": {
+          "title": "User Agent",
+          "type": "string"
+        },
+        "status_code": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status Code"
+        },
+        "content_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Content Type"
+        },
+        "elapsed_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elapsed Ms"
+        },
+        "body_bytes": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Body Bytes",
+          "type": "integer"
+        },
+        "blocked": {
+          "default": false,
+          "title": "Blocked",
+          "type": "boolean"
+        },
+        "block_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Block Reason"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "html_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Html File"
+        }
+      },
+      "required": [
+        "requested_url",
+        "profile",
+        "user_agent"
+      ],
+      "title": "RawFetchResult",
+      "type": "object"
+    },
+    "RenderResult": {
+      "additionalProperties": false,
+      "description": "Page as a human sees it in a browser. Used for diagnosis and ground truth only.",
+      "properties": {
+        "final_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Final Url"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "status_code": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status Code"
+        },
+        "text_chars": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Text Chars",
+          "type": "integer"
+        },
+        "html_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Html File"
+        },
+        "screenshot_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Screenshot File"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        }
+      },
+      "title": "RenderResult",
+      "type": "object"
+    },
+    "Severity": {
+      "enum": [
+        "info",
+        "warning",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "Stage": {
+      "description": "Web fetch stage where information gets lost (plan: 1. 정적 검사).",
+      "enum": [
+        "blocked",
+        "js_dependent",
+        "lost_in_conversion",
+        "truncated",
+        "interpretation",
+        "lighthouse_like"
+      ],
+      "title": "Stage",
+      "type": "string"
+    },
+    "StaticCheckReport": {
+      "additionalProperties": false,
+      "properties": {
+        "findings": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StaticFinding"
+          },
+          "title": "Findings",
+          "type": "array"
+        }
+      },
+      "title": "StaticCheckReport",
+      "type": "object"
+    },
+    "StaticFinding": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "stage": {
+          "$ref": "#/$defs/Stage"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence"
+        }
+      },
+      "required": [
+        "code",
+        "stage",
+        "severity",
+        "message"
+      ],
+      "title": "StaticFinding",
+      "type": "object"
+    },
+    "WebFetchView": {
+      "additionalProperties": false,
+      "description": "Markdown the agent would read: main content -> markdown -> length limit.",
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/ExtractionMode"
+        },
+        "used_mode": {
+          "$ref": "#/$defs/ExtractionMode"
+        },
+        "original_chars": {
+          "minimum": 0,
+          "title": "Original Chars",
+          "type": "integer"
+        },
+        "output_chars": {
+          "minimum": 0,
+          "title": "Output Chars",
+          "type": "integer"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "max_chars": {
+          "exclusiveMinimum": 0,
+          "title": "Max Chars",
+          "type": "integer"
+        },
+        "markdown_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Markdown File"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        }
+      },
+      "required": [
+        "mode",
+        "used_mode",
+        "original_chars",
+        "output_chars",
+        "truncated",
+        "max_chars"
+      ],
+      "title": "WebFetchView",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "url": {
+      "title": "Url",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "snapshot": {
+      "$ref": "#/$defs/PageSnapshot"
+    },
+    "static_check": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StaticCheckReport"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "ground_truth": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GroundTruth"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "baseline": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MeasurementSet"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "comparison": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Comparison"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "run_id",
+    "url",
+    "created_at",
+    "snapshot"
+  ],
+  "title": "AnalysisResult",
+  "type": "object"
+}

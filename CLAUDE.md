@@ -1,0 +1,53 @@
+# 2026 가을 캡스톤: AI 에이전트 채택률 측정·개선 시스템
+
+상품 상세페이지 URL을 넣으면 AI 에이전트가 그 페이지를 얼마나 정확히 읽고(인지 정확도) 추천하는지(채택률) 측정하고, 개선안을 적용한 사본으로 다시 측정해 효과를 보여주는 시스템.
+
+- 전체 계획과 설계 결정: `docs/weekly-plan.md` (항상 이 문서를 기준으로 판단)
+- 제안서: `캡스톤_주제제안서.pdf`
+
+## 레포 구조
+
+| 경로 | 내용 |
+|---|---|
+| `docs/` | 계획 문서 |
+| `agent-adoption/` | 시스템 코드 (Python 패키지 `agent_adoption`) |
+| `agent-adoption/schema/` | 결과 JSON 스키마 (Pydantic 모델에서 생성, 프론트와의 계약) |
+| `agent-adoption/samples/` | 개발용 샘플 페이지 URL 목록 |
+| `agent-adoption/data/` | 수집한 페이지 (gitignore, **절대 커밋 금지**: 제3자 저작물) |
+
+## 스택
+
+- 백엔드: Python 3.12, uv, httpx, Playwright(Chromium), trafilatura, markdownify, Pydantic v2. API는 5주차에 FastAPI로 추가
+- 프론트: React + TypeScript + Vite (6주차 예정)
+
+## 명령어 (`agent-adoption/`에서 실행)
+
+```bash
+uv sync                                   # 의존성 설치
+uv run playwright install chromium        # 최초 1회
+uv run pytest                             # 전체 테스트 + 커버리지는 아래
+uv run pytest --cov --cov-report=term-missing
+uv run pytest -m "not integration"        # 브라우저 없이 빠른 테스트만
+uv run ruff check . && uv run ruff format --check .
+uv run mypy
+uv run agent-adoption collect <URL>       # 페이지 수집 + web fetch 결과 생성
+uv run agent-adoption schema              # 결과 JSON 스키마 출력
+```
+
+## 핵심 설계 원칙 (계획서의 절대 규칙 요약)
+
+1. **측정 입력은 web fetch 재현 결과**(원본 HTML → 본문 추출 → 마크다운 → 길이 제한). 렌더링 HTML·스크린샷은 진단과 정답 추출에만 쓴다.
+2. **수정은 표현만.** 가격·스펙 등 사실 값은 바꾸지 않는다.
+3. **평가셋은 시험용.** 개발·튜닝은 `samples/`의 개발용 페이지로 한다.
+4. **수집한 페이지는 커밋하지 않는다.** URL 목록, 질의, 정답만 커밋한다.
+
+## 코딩 규칙
+
+- **불변성:** Pydantic 모델은 `frozen=True`, dataclass는 `frozen=True`. 기존 객체를 고치지 말고 새 객체를 반환한다.
+- **작은 파일·함수:** 파일 400줄, 함수 50줄 이내를 목표로 한다. 모듈은 기능 단위로 나눈다.
+- **에러 처리:** 외부 호출(HTTP, 브라우저)은 실패를 결과 객체의 `error` 필드로 기록하고, 한 단계가 실패해도 나머지 단계는 진행한다. 조용히 삼키지 않는다.
+- **입력 검증:** URL은 `agent_adoption.urls.validate_url`을 거친다 (http/https만, 사설 IP 차단).
+- **테스트:** TDD. 외부 네트워크에 의존하는 테스트는 쓰지 않는다. HTTP는 `httpx.MockTransport`, 브라우저 테스트는 로컬 HTTP 서버 + `@pytest.mark.integration`. 커버리지 80% 이상.
+- **비밀값:** API 키는 환경변수로만. 코드·커밋에 넣지 않는다.
+- **문서:** 한국어로 쓴다. 마크다운에서 범위는 `4–5개`처럼 `–`로 쓴다 (`~`는 GitHub에서 취소선으로 렌더링됨).
+- **커밋 메시지:** `<type>: <설명>` (feat, fix, refactor, docs, test, chore, perf, ci). 설명은 한국어.

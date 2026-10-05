@@ -1,0 +1,65 @@
+[project]
+name = "agent-adoption"
+version = "0.1.0"
+description = "Measure and improve how well AI agents read and adopt product detail pages"
+readme = "README.md"
+authors = [
+    { name = "Kang-heeju" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "httpx>=0.28.1",
+    "markdownify>=1.2.3",
+    "playwright>=1.63.0",
+    "pydantic>=2.13.5",
+    "trafilatura>=2.3.0",
+]
+
+[project.scripts]
+agent-adoption = "agent_adoption.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.10.2,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.0",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.16.10",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+    "integration: needs a real Chromium browser and a local HTTP server (no external network)",
+]
+
+[tool.coverage.run]
+source = ["agent_adoption"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["agent_adoption"]
+
+[[tool.mypy.overrides]]
+module = ["markdownify", "trafilatura", "trafilatura.*"]
+ignore_missing_imports = true

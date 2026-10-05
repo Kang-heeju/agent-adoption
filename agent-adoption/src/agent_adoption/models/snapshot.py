@@ -1,0 +1,71 @@
+"""What we collect for one URL at one point in time (week 1).
+
+File fields hold paths relative to the snapshot directory, so a snapshot
+directory can be moved or archived as a unit.
+"""
+
+from datetime import datetime
+from enum import StrEnum
+
+from pydantic import Field
+
+from agent_adoption.models.base import SCHEMA_VERSION, FrozenModel
+
+
+class ExtractionMode(StrEnum):
+    """How the web fetch view turns HTML into markdown."""
+
+    MAIN_CONTENT = "main_content"  # readability-style main text extraction
+    FULL = "full"  # whole page minus scripts/styles
+
+
+class RawFetchResult(FrozenModel):
+    """Original HTML exactly as an AI agent's HTTP GET receives it (no JavaScript)."""
+
+    requested_url: str
+    final_url: str | None = None
+    profile: str
+    user_agent: str
+    status_code: int | None = None
+    content_type: str | None = None
+    elapsed_ms: int | None = Field(default=None, ge=0)
+    body_bytes: int = Field(default=0, ge=0)
+    blocked: bool = False
+    block_reason: str | None = None
+    error: str | None = None
+    html_file: str | None = None
+
+
+class RenderResult(FrozenModel):
+    """Page as a human sees it in a browser. Used for diagnosis and ground truth only."""
+
+    final_url: str | None = None
+    title: str | None = None
+    status_code: int | None = None
+    text_chars: int = Field(default=0, ge=0)
+    html_file: str | None = None
+    screenshot_file: str | None = None
+    error: str | None = None
+
+
+class WebFetchView(FrozenModel):
+    """Markdown the agent would read: main content -> markdown -> length limit."""
+
+    mode: ExtractionMode
+    used_mode: ExtractionMode
+    original_chars: int = Field(ge=0)
+    output_chars: int = Field(ge=0)
+    truncated: bool
+    max_chars: int = Field(gt=0)
+    markdown_file: str | None = None
+    error: str | None = None
+
+
+class PageSnapshot(FrozenModel):
+    schema_version: str = SCHEMA_VERSION
+    snapshot_id: str
+    url: str
+    collected_at: datetime
+    raw: RawFetchResult
+    rendered: RenderResult | None = None
+    webfetch: WebFetchView | None = None
