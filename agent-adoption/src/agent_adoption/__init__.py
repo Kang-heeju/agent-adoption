@@ -1,2 +1,1 @@
-def hello() -> str:
-    return "Hello from agent-adoption!"
+"""AI agent comprehension and adoption analysis for product detail pages."""

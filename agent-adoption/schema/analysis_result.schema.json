@@ -585,6 +585,18 @@
           "default": null,
           "title": "Html File"
         },
+        "text_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text File"
+        },
         "screenshot_file": {
           "anyOf": [
             {

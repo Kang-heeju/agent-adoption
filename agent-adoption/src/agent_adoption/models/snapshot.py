@@ -44,6 +44,7 @@ class RenderResult(FrozenModel):
     status_code: int | None = None
     text_chars: int = Field(default=0, ge=0)
     html_file: str | None = None
+    text_file: str | None = None
     screenshot_file: str | None = None
     error: str | None = None
 
