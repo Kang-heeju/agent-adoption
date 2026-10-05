@@ -176,11 +176,12 @@
 🎯 URL을 넣으면 원본·렌더링·스크린샷이 자동 수집되고, web fetch 결과(마크다운)가 나온다
 
 **리드**
-- [ ] 레포와 스택 확정(백엔드 Python + FastAPI, 프론트 React + TS + Vite), `CLAUDE.md` 작성, API 콘솔 사용 한도 하드 리밋 설정
-- [ ] 개발용 샘플 상품 페이지 3개 직접 선정
-- [ ] 자동 수집기: AI User-Agent로 원본 HTML GET + Playwright로 렌더링 HTML·스크린샷
-- [ ] web fetch 재현: 본문 추출 → 마크다운 변환 → 길이 제한(설정 가능하게). 예: trafilatura, markdownify
-- [ ] 결과 JSON 스키마 확정
+- [x] 레포와 스택 확정(백엔드 Python + FastAPI, 프론트 React + TS + Vite), `CLAUDE.md` 작성
+- [ ] API 콘솔 사용 한도 하드 리밋 설정 (콘솔에서 직접)
+- [x] 개발용 샘플 상품 페이지 3개 직접 선정 → `agent-adoption/samples/dev_pages.csv` (무신사 패션, 마켓컬리 식품, 롯데하이마트 가전)
+- [x] 자동 수집기: AI User-Agent로 원본 HTML GET + Playwright로 렌더링 HTML·스크린샷 (`agent-adoption collect`)
+- [x] web fetch 재현: 본문 추출 → 마크다운 변환 → 길이 제한(설정 가능하게). trafilatura + markdownify
+- [x] 결과 JSON 스키마 확정 → `agent-adoption/schema/analysis_result.schema.json`
 
 **팀원**
 - [ ] **평가셋 시트에 상품 상세페이지 25개 수집 (10/11까지):** 여러 카테고리·여러 몰에서, 몰 하나에 몰리지 않게
@@ -192,6 +193,7 @@
 
 **리드**
 - [ ] 팀원이 모은 25개를 수집기로 돌려 수집 가능 여부를 시트에 기입 (주초)
+- [ ] web fetch 설정 확정: 개발용 샘플로 본문 추출 vs 전체 변환, 길이 제한, 대체 기준 비교 (1주차 관찰: 본문 추출이 가격·스펙 표를 버리는 페이지가 있음)
 - [ ] 정적 검사 v0: web fetch 단계 ①–④, 원인 분류(원본 vs 렌더링), Lighthouse류 항목
 - [ ] 정답 자동 추출: 렌더링 텍스트 + 스크린샷 → 상위 모델로 핵심 정보 추출 → 정답 검수 시트로 내보내기
 - [ ] 인지 정확도: 질문 자동 생성 → web fetch 내용만 보고 답변 → 채점
@@ -235,7 +237,7 @@
 
 **리드**
 - [ ] 파이프라인 통합: `run --url ...` 단일 진입점
-- [ ] 백엔드 API 구현: 분석 작업 실행·진행 상태·결과·호출 로그 조회
+- [ ] 백엔드 API 구현: 분석 작업 실행·진행 상태·결과·호출 로그 조회. 외부 입력 URL은 DNS 조회 결과와 리다이렉트 대상까지 내부망 차단(SSRF)
 - [ ] 수정 유형별 효과 확인 (인지 정확도로 하나씩)
 
 **팀원**
