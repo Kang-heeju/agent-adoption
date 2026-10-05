@@ -47,13 +47,22 @@ def snapshot_dir(out_dir: Path, url: str, collected_at: datetime) -> Path:
     return out_dir / snapshot_key(url) / timestamp
 
 
-def unique_dir(directory: Path) -> Path:
-    """`directory`, or `directory-2`, `-3`... if a collection already used that second."""
+def claim_dir(directory: Path) -> Path:
+    """Create and return `directory`, or `directory-2`, `-3`... if already taken.
+
+    `mkdir` without `exist_ok` is atomic, so two runs that finish the same URL in
+    the same second can never end up writing into one directory.
+    """
+    directory.parent.mkdir(parents=True, exist_ok=True)
     candidate, suffix = directory, 2
-    while candidate.exists():
-        candidate = directory.with_name(f"{directory.name}-{suffix}")
-        suffix += 1
-    return candidate
+    while True:
+        try:
+            candidate.mkdir()
+        except FileExistsError:
+            candidate = directory.with_name(f"{directory.name}-{suffix}")
+            suffix += 1
+        else:
+            return candidate
 
 
 def save_artifacts(directory: Path, artifacts: Artifacts) -> SavedFiles:

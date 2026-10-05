@@ -28,6 +28,7 @@ class RawFetchResult(FrozenModel):
     user_agent: str
     status_code: int | None = None
     content_type: str | None = None
+    encoding: str | None = None  # charset used to decode; raw.html is always saved as UTF-8
     elapsed_ms: int | None = Field(default=None, ge=0)
     body_bytes: int = Field(default=0, ge=0)
     blocked: bool = False
@@ -43,6 +44,8 @@ class RenderResult(FrozenModel):
     title: str | None = None
     status_code: int | None = None
     text_chars: int = Field(default=0, ge=0)
+    # False: the scroll limit stopped first, so lazy sections further down may be missing.
+    scrolled_to_bottom: bool | None = None
     html_file: str | None = None
     text_file: str | None = None
     screenshot_file: str | None = None
@@ -50,7 +53,11 @@ class RenderResult(FrozenModel):
 
 
 class WebFetchView(FrozenModel):
-    """Markdown the agent would read: main content -> markdown -> length limit."""
+    """Markdown the agent would read: main content -> markdown -> length limit.
+
+    It is converted from whatever the agent received, even a block or error page,
+    so check `PageSnapshot.has_agent_view` before using it as measurement input.
+    """
 
     mode: ExtractionMode
     used_mode: ExtractionMode
@@ -70,3 +77,17 @@ class PageSnapshot(FrozenModel):
     raw: RawFetchResult
     rendered: RenderResult | None = None
     webfetch: WebFetchView | None = None
+
+    @property
+    def has_agent_view(self) -> bool:
+        """Whether `webfetch.md` is the product page as the agent received it.
+
+        False for blocked responses, HTTP errors, cut-off or failed downloads and failed
+        conversions. Their files are kept for diagnosis but are not measurement input.
+        """
+        return (
+            not self.raw.blocked
+            and self.raw.error is None
+            and self.webfetch is not None
+            and self.webfetch.error is None
+        )

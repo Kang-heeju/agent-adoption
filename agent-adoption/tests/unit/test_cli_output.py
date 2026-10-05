@@ -94,3 +94,17 @@ def test_print_result_shows_failures_and_saved_location(
     assert "[1/2] ftp://x" in output
     assert "실패       : http 또는 https만" in output
     assert f"저장 위치  : {tmp_path}" in output
+
+
+def test_flags_web_fetch_output_that_is_not_measurement_input() -> None:
+    raw = RAW_OK.model_copy(update={"blocked": True, "block_reason": "봇 차단 챌린지 페이지"})
+    view = WebFetchView(
+        mode=ExtractionMode.MAIN_CONTENT,
+        used_mode=ExtractionMode.MAIN_CONTENT,
+        original_chars=120,
+        output_chars=120,
+        truncated=False,
+        max_chars=30000,
+    )
+    lines = describe_snapshot(snapshot(raw=raw, webfetch=view))
+    assert lines[-1].endswith("측정 제외 (차단·오류 응답)")

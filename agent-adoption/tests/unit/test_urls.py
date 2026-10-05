@@ -11,8 +11,10 @@ class TestValidateUrl:
             == "https://shop.example.com/goods/1?id=3"
         )
 
-    def test_drops_fragment_because_servers_never_see_it(self) -> None:
-        assert validate_url("https://example.com/p#detail") == "https://example.com/p"
+    def test_keeps_fragment_because_hash_routed_spas_need_it(self) -> None:
+        # The HTTP request never carries the fragment, but the browser router does.
+        url = "https://shop.example.com/#/product/123"
+        assert validate_url(url) == url
 
     def test_keeps_explicit_port(self) -> None:
         assert validate_url("http://example.com:8080/p") == "http://example.com:8080/p"
@@ -34,6 +36,19 @@ class TestValidateUrl:
         with pytest.raises(InvalidUrlError):
             validate_url(url)
 
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://shop.example.com:bad/item",
+            "https://shop.example.com:65536/item",
+            "http://[::1/item",
+        ],
+    )
+    def test_malformed_port_or_ipv6_is_an_invalid_url_error(self, url: str) -> None:
+        # A plain ValueError here used to abort a whole batch instead of skipping one URL.
+        with pytest.raises(InvalidUrlError, match="형식"):
+            validate_url(url)
+
     def test_rejects_overly_long_urls(self) -> None:
         with pytest.raises(InvalidUrlError):
             validate_url("https://example.com/" + "a" * 3000)
@@ -50,6 +65,11 @@ class TestValidateUrl:
             "http://169.254.169.254/latest/meta-data/",
             "http://[::1]/",
             "http://0.0.0.0/",
+            # Shorthand IPv4 forms that resolvers still map to 127.0.0.1
+            "http://127.1/",
+            "http://2130706433/",
+            "http://0x7f000001/",
+            "http://0x7f.1/",
         ],
     )
     def test_rejects_private_and_loopback_hosts_by_default(self, url: str) -> None:
@@ -74,6 +94,7 @@ class TestSnapshotKey:
 
     def test_differs_for_different_urls_on_the_same_host(self) -> None:
         assert snapshot_key("https://a.com/1") != snapshot_key("https://a.com/2")
+        assert snapshot_key("https://a.com/#/p/1") != snapshot_key("https://a.com/#/p/2")
 
     def test_starts_with_host_and_is_filesystem_safe(self) -> None:
         key = snapshot_key("https://www.shop.co.kr:8443/goods?id=1&x=<y>")

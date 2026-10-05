@@ -27,7 +27,8 @@ def describe_snapshot(snapshot: PageSnapshot) -> list[str]:
     if snapshot.rendered is not None:
         lines.append(f"렌더링     : {_describe_rendered(snapshot.rendered)}")
     if snapshot.webfetch is not None:
-        lines.append(f"web fetch  : {_describe_webfetch(snapshot.webfetch)}")
+        view = _describe_webfetch(snapshot.webfetch, snapshot.has_agent_view)
+        lines.append(f"web fetch  : {view}")
     return lines
 
 
@@ -53,12 +54,13 @@ def _describe_rendered(rendered: RenderResult) -> str:
     return " · ".join(part for part in parts if part)
 
 
-def _describe_webfetch(view: WebFetchView) -> str:
+def _describe_webfetch(view: WebFetchView, is_agent_view: bool) -> str:
     if view.error:
         return f"오류: {view.error}"
     parts = [
         _MODE_LABELS[view.used_mode],
         f"마크다운 {view.output_chars:,}자",
         f"{view.max_chars:,}자 제한으로 잘림" if view.truncated else None,
+        None if is_agent_view else "측정 제외 (차단·오류 응답)",
     ]
     return " · ".join(part for part in parts if part)

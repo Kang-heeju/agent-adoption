@@ -38,6 +38,7 @@ def test_fetch_config_rejects_invalid_values(kwargs: dict[str, float]) -> None:
         {"max_scroll_steps": -1},
         {"settle_ms": -1},
         {"scroll_pause_ms": -1},
+        {"bottom_wait_ms": -1},
         {"screenshot_quality": 0},
         {"screenshot_quality": 101},
         {"max_screenshot_height": 0},

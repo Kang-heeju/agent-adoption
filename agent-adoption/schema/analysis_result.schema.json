@@ -458,6 +458,18 @@
           "default": null,
           "title": "Content Type"
         },
+        "encoding": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Encoding"
+        },
         "elapsed_ms": {
           "anyOf": [
             {
@@ -572,6 +584,18 @@
           "minimum": 0,
           "title": "Text Chars",
           "type": "integer"
+        },
+        "scrolled_to_bottom": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scrolled To Bottom"
         },
         "html_file": {
           "anyOf": [
@@ -703,7 +727,7 @@
     },
     "WebFetchView": {
       "additionalProperties": false,
-      "description": "Markdown the agent would read: main content -> markdown -> length limit.",
+      "description": "Markdown the agent would read: main content -> markdown -> length limit.\n\nIt is converted from whatever the agent received, even a block or error page,\nso check `PageSnapshot.has_agent_view` before using it as measurement input.",
       "properties": {
         "mode": {
           "$ref": "#/$defs/ExtractionMode"

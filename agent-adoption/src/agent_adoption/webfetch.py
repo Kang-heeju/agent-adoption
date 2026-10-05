@@ -1,8 +1,13 @@
-"""Reproduce what a web-fetch AI agent reads from a page.
+"""Simulate what a web-fetch AI agent reads from a page.
 
 Pipeline: original HTML (no JavaScript) -> main-content extraction -> markdown
 -> length limit. Data that only lives in <script> (e.g. JSON-LD) or in images
-(except alt text) is lost along the way, exactly as for real fetch tools.
+(except alt text) is lost along the way, as it is for any reader without a browser.
+
+This is a fixed, query-independent approximation, not a copy of any one product:
+real tools differ in extraction, count their limit in tokens rather than
+characters, and some pick query-relevant passages. Week 2 compares settings on the
+dev samples and fixes them; read results as "what this simulator sees".
 """
 
 import re
@@ -15,7 +20,8 @@ from markdownify import markdownify
 from agent_adoption.config import WebFetchConfig
 from agent_adoption.models import ExtractionMode
 
-_NON_CONTENT_TAGS = ("script", "style", "noscript", "template", "svg", "iframe", "head")
+# <noscript> is kept: without JavaScript its content is exactly what the reader gets.
+_NON_CONTENT_TAGS = ("script", "style", "template", "svg", "iframe", "head")
 _BLANK_LINE_RUNS = re.compile(r"\n{3,}")
 _TRAILING_SPACES = re.compile(r"[ \t]+\n")
 

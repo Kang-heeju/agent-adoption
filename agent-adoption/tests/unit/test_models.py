@@ -56,6 +56,33 @@ def make_snapshot() -> PageSnapshot:
     )
 
 
+class TestHasAgentView:
+    """Only a clean fetch of the real page is measurement input; the rest is diagnosis."""
+
+    def test_clean_fetch_is_an_agent_view(self) -> None:
+        assert make_snapshot().has_agent_view is True
+
+    @pytest.mark.parametrize(
+        "raw_update",
+        [
+            {"blocked": True, "block_reason": "봇 차단 챌린지 페이지"},
+            {"status_code": 404, "error": "HTTP 404 오류 응답"},
+            {"error": "본문이 max_bytes(10)를 넘어 잘렸습니다"},
+        ],
+    )
+    def test_blocked_error_or_truncated_fetch_is_not(self, raw_update: dict[str, object]) -> None:
+        snapshot = make_snapshot()
+        raw = snapshot.raw.model_copy(update=raw_update)
+        assert snapshot.model_copy(update={"raw": raw}).has_agent_view is False
+
+    def test_failed_or_missing_conversion_is_not(self) -> None:
+        snapshot = make_snapshot()
+        assert snapshot.webfetch is not None
+        failed = snapshot.webfetch.model_copy(update={"error": "마크다운 변환 실패"})
+        assert snapshot.model_copy(update={"webfetch": failed}).has_agent_view is False
+        assert snapshot.model_copy(update={"webfetch": None}).has_agent_view is False
+
+
 def test_snapshot_round_trips_through_json() -> None:
     snapshot = make_snapshot()
     restored = PageSnapshot.model_validate_json(snapshot.model_dump_json())

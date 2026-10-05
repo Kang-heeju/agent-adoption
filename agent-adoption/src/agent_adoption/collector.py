@@ -5,7 +5,8 @@ blocks us or the browser fails: "the agent got nothing" is itself a result.
 """
 
 import asyncio
-from collections.abc import Callable, Sequence
+from collections.abc import AsyncIterator, Callable, Sequence
+from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -21,10 +22,10 @@ from agent_adoption.renderer import RenderOutcome, render_page
 from agent_adoption.store import (
     Artifacts,
     SavedFiles,
+    claim_dir,
     save_artifacts,
     save_snapshot,
     snapshot_dir,
-    unique_dir,
 )
 from agent_adoption.urls import validate_url
 from agent_adoption.webfetch import ConvertedPage, html_to_markdown
@@ -55,15 +56,11 @@ async def collect_page(
     normalized = validate_url(url, allow_private=config.allow_private)
     collected_at = datetime.now(UTC)
     raw, rendered = await asyncio.gather(
-        fetch_raw(normalized, config.fetch),
+        fetch_raw(normalized, config.fetch, allow_private=config.allow_private),
         _maybe_render(normalized, config, browser),
     )
-    converted = (
-        html_to_markdown(raw.html, config.webfetch, url=raw.result.final_url)
-        if raw.html is not None
-        else None
-    )
-    directory = unique_dir(snapshot_dir(config.out_dir, normalized, collected_at))
+    converted, convert_error = _convert(raw, config)
+    directory = claim_dir(snapshot_dir(config.out_dir, normalized, collected_at))
     saved = save_artifacts(directory, _artifacts(raw, rendered, converted))
     snapshot = PageSnapshot(
         snapshot_id=directory.relative_to(config.out_dir).as_posix(),
@@ -71,7 +68,7 @@ async def collect_page(
         collected_at=collected_at,
         raw=_with_updates(raw.result, html_file=saved.raw_html),
         rendered=_rendered_model(rendered, saved),
-        webfetch=_webfetch_model(converted, config, saved),
+        webfetch=_webfetch_model(converted, convert_error, config, saved),
     )
     save_snapshot(directory, snapshot)
     return CollectedPage(snapshot=snapshot, directory=directory)
@@ -83,17 +80,34 @@ async def collect_many(
     """Collect pages one by one, sharing a single browser across the batch."""
     if config.skip_render:
         return await _collect_sequentially(urls, config, None, on_result)
-    async with async_playwright() as playwright:
-        try:
-            browser = await playwright.chromium.launch()
-        except PlaywrightError:
-            # Each page then tries its own launch and records the failure in its render
-            # result, so the agent-side collection (raw GET + web fetch) still happens.
-            return await _collect_sequentially(urls, config, None, on_result)
-        try:
-            return await _collect_sequentially(urls, config, browser, on_result)
-        finally:
+    async with _shared_browser() as browser:
+        return await _collect_sequentially(urls, config, browser, on_result)
+
+
+@asynccontextmanager
+async def _shared_browser() -> AsyncIterator[Browser | None]:
+    """One browser for the whole batch, or None if it cannot start.
+
+    With None, each page tries its own launch and records any failure in its render
+    result, so the agent-side collection (raw GET + web fetch) still happens.
+    """
+    try:
+        playwright = await async_playwright().start()
+    except PlaywrightError:
+        yield None
+        return
+    try:
+        browser = await playwright.chromium.launch()
+    except PlaywrightError:
+        await playwright.stop()
+        yield None
+        return
+    try:
+        yield browser
+    finally:
+        with suppress(PlaywrightError):  # it may already have crashed
             await browser.close()
+        await playwright.stop()
 
 
 async def _collect_sequentially(
@@ -152,8 +166,22 @@ def _rendered_model(rendered: RenderOutcome | None, saved: SavedFiles) -> Render
     )
 
 
+def _convert(
+    raw: RawFetchOutcome, config: CollectConfig
+) -> tuple[ConvertedPage | None, str | None]:
+    if raw.html is None:
+        return None, "원본 HTML을 받지 못해 web fetch 결과가 없습니다."
+    try:
+        return html_to_markdown(raw.html, config.webfetch, url=raw.result.final_url), None
+    except Exception as exc:  # third-party parsers on arbitrary HTML (e.g. RecursionError)
+        return None, f"마크다운 변환 실패: {type(exc).__name__}: {exc}"
+
+
 def _webfetch_model(
-    converted: ConvertedPage | None, config: CollectConfig, saved: SavedFiles
+    converted: ConvertedPage | None,
+    convert_error: str | None,
+    config: CollectConfig,
+    saved: SavedFiles,
 ) -> WebFetchView:
     if converted is None:
         return WebFetchView(
@@ -163,7 +191,7 @@ def _webfetch_model(
             output_chars=0,
             truncated=False,
             max_chars=config.webfetch.max_chars,
-            error="원본 HTML을 받지 못해 web fetch 결과가 없습니다.",
+            error=convert_error,
         )
     return WebFetchView(
         mode=config.webfetch.mode,

@@ -1,4 +1,6 @@
 import socket
+import time
+from dataclasses import replace
 
 import pytest
 from playwright.async_api import async_playwright
@@ -60,3 +62,38 @@ async def test_reuses_a_browser_when_one_is_given(fixture_server: str) -> None:
             await browser.close()
     assert first.result.error is None
     assert second.text is not None and "39,000원" in second.text
+
+
+async def test_keeps_scrolling_when_the_page_grows_after_reaching_the_bottom(
+    fixture_server: str,
+) -> None:
+    config = replace(FAST, bottom_wait_ms=1000)
+    outcome = await render_page(f"{fixture_server}/late_growth.html", config)
+    assert outcome.text is not None and "LATE-LOADED-SPEC" in outcome.text
+    assert outcome.result.scrolled_to_bottom is True
+
+
+async def test_records_when_the_scroll_limit_stopped_before_the_bottom(
+    fixture_server: str,
+) -> None:
+    config = replace(FAST, max_scroll_steps=1)
+    outcome = await render_page(f"{fixture_server}/lazy_content.html", config)
+    assert outcome.result.error is None
+    assert outcome.result.scrolled_to_bottom is False
+
+
+async def test_timeout_bounds_the_whole_render_not_just_navigation(fixture_server: str) -> None:
+    config = replace(FAST, timeout_s=3)
+    started = time.monotonic()
+    outcome = await render_page(f"{fixture_server}/broken_timers.html", config)
+    assert time.monotonic() - started < 10
+    assert outcome.result.error is not None and "시간 초과" in outcome.result.error
+
+
+async def test_shared_browser_failures_are_recorded_not_raised(fixture_server: str) -> None:
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.launch()
+        await browser.close()  # e.g. the browser crashed in the middle of a batch
+        outcome = await render_page(f"{fixture_server}/product_static.html", FAST, browser=browser)
+    assert outcome.html is None
+    assert outcome.result.error is not None and "렌더링 실패" in outcome.result.error

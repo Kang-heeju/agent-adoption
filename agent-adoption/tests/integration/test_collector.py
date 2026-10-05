@@ -73,13 +73,15 @@ async def test_collect_many_shares_one_browser_and_reports_bad_urls(
     urls = [
         f"{fixture_server}/product_static.html",
         "not-a-url",
+        "https://shop.example.com:bad/item",
         f"{fixture_server}/spa_shell.html",
     ]
     results = await collect_many(urls, config_for(tmp_path))
 
     assert [r.url for r in results] == urls
     assert results[1].page is None and results[1].error is not None
-    spa = results[2].page
+    assert results[2].page is None and "형식" in (results[2].error or "")
+    spa = results[3].page
     assert spa is not None and spa.snapshot.rendered is not None
     assert spa.snapshot.rendered.text_chars > 0
 
@@ -100,3 +102,50 @@ async def test_browser_launch_failure_still_collects_what_the_agent_sees(
     assert snapshot.rendered is not None
     assert snapshot.rendered.error is not None
     assert snapshot.rendered.error.startswith("브라우저 실행 실패")
+
+
+async def test_conversion_failure_keeps_the_raw_page_and_records_the_error(
+    fixture_server: str, tmp_path: Path
+) -> None:
+    config = replace(config_for(tmp_path), skip_render=True)
+    page = await collect_page(f"{fixture_server}/deep_nesting.html", config)
+
+    assert page.snapshot.raw.status_code == 200
+    assert (page.directory / "raw.html").exists()
+    assert page.snapshot.webfetch is not None
+    assert "변환 실패" in (page.snapshot.webfetch.error or "")
+    assert load_snapshot(page.directory) == page.snapshot
+
+
+async def test_a_browser_dying_mid_batch_does_not_stop_the_batch(
+    fixture_server: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def dead_browser(self: Browser, **kwargs: object) -> object:
+        raise PlaywrightError("Target page, context or browser has been closed")
+
+    monkeypatch.setattr(Browser, "new_context", dead_browser)
+    urls = [f"{fixture_server}/product_static.html", f"{fixture_server}/spa_shell.html"]
+    results = await collect_many(urls, config_for(tmp_path))
+
+    for result in results:
+        assert result.page is not None
+        snapshot = result.page.snapshot
+        assert snapshot.raw.status_code == 200
+        assert snapshot.rendered is not None
+        assert "렌더링 실패" in (snapshot.rendered.error or "")
+
+
+async def test_playwright_failing_to_start_falls_back_to_per_page_browsers(
+    fixture_server: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class BrokenPlaywright:
+        async def start(self) -> object:
+            raise PlaywrightError("driver failed to start")
+
+    monkeypatch.setattr("agent_adoption.collector.async_playwright", BrokenPlaywright)
+    (result,) = await collect_many([f"{fixture_server}/spa_shell.html"], config_for(tmp_path))
+
+    assert result.page is not None
+    rendered = result.page.snapshot.rendered
+    assert rendered is not None and rendered.error is None
+    assert rendered.text_chars > 0

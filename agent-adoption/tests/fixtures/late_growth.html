@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>늦게 길어지는 상세페이지</title>
+</head>
+<body>
+  <h1>무선 청소기 VC-9</h1>
+  <div style="height: 1200px">상세 이미지 영역</div>
+  <div id="more">더 보기 영역</div>
+  <script>
+    // The bottom of the page triggers a slow request; only after it returns does the
+    // page grow and expose the spec section, which itself loads when scrolled into view.
+    function watch(element, onVisible) {
+      new IntersectionObserver(function (entries, observer) {
+        if (entries[0].isIntersecting) {
+          observer.disconnect();
+          onVisible();
+        }
+      }).observe(element);
+    }
+    watch(document.getElementById("more"), function () {
+      setTimeout(function () {
+        var filler = document.createElement("div");
+        filler.style.height = "3000px";
+        var spec = document.createElement("div");
+        spec.id = "spec";
+        spec.textContent = "스펙 영역";
+        document.body.append(filler, spec);
+        watch(spec, function () { spec.textContent = "흡입력 25000Pa LATE-LOADED-SPEC"; });
+      }, 600);
+    });
+  </script>
+</body>
+</html>

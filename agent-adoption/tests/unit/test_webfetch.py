@@ -93,3 +93,18 @@ class TestConfigValidation:
     def test_rejects_negative_min_main_chars(self) -> None:
         with pytest.raises(ValueError):
             WebFetchConfig(min_main_chars=-1)
+
+
+class TestNoscript:
+    """Without JavaScript, <noscript> content is what the reader actually gets."""
+
+    HTML = (
+        "<html><body><h1>상품</h1>"
+        "<noscript><p>판매가 100,000원 (자바스크립트 없이 보는 가격)</p></noscript>"
+        "</body></html>"
+    )
+
+    @pytest.mark.parametrize("mode", list(ExtractionMode))
+    def test_noscript_text_is_kept_in_both_modes(self, mode: ExtractionMode) -> None:
+        page = html_to_markdown(self.HTML, WebFetchConfig(mode=mode, min_main_chars=0))
+        assert "판매가 100,000원" in page.markdown

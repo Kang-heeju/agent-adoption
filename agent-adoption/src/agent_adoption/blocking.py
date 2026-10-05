@@ -1,9 +1,10 @@
 """Decide whether a response means "this site refused the agent".
 
-Signals, strongest first: refusal status codes, bot-mitigation headers,
-challenge-page titles, and challenge script markers. Body markers are only
-checked on short pages, because real product pages can mention captcha
-(e.g. a login form) without blocking anyone.
+Strong signals decide alone: refusal status codes and bot-mitigation headers.
+Weak signals (challenge-page titles, challenge script markers) only count on a
+thin page, i.e. one with little visible text. Challenge pages are thin however
+much inline CSS/JS they carry, while a product page can embed a captcha widget
+or be titled "Just a Moment 사진집" and still be a normal page.
 """
 
 import re
@@ -22,15 +23,21 @@ _CHALLENGE_TITLES = (
     "접근이 차단",
     "자동입력 방지",
 )
+# Challenge-only markers. Not `/cdn-cgi/challenge-platform/scripts/`, which
+# Cloudflare also injects into normal pages for bot detection.
 _CHALLENGE_BODY_MARKERS = (
-    "cf-chl",
-    "challenge-platform",
+    "_cf_chl_opt",
+    "/cdn-cgi/challenge-platform/h/",
     "_incapsula_resource",
     "px-captcha",
     "captcha-delivery",
 )
-_SHORT_PAGE_CHARS = 20_000
+_THIN_PAGE_VISIBLE_CHARS = 1_000
 _TITLE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
+_INVISIBLE = re.compile(
+    r"<(script|style|noscript|template|title)\b.*?</\1\s*>", re.IGNORECASE | re.DOTALL
+)
+_TAG = re.compile(r"<[^>]+>")
 
 
 @dataclass(frozen=True)
@@ -48,17 +55,24 @@ def detect_block(status_code: int, headers: Mapping[str, str], body: str) -> Blo
     lowered_headers = {key.lower(): value.lower() for key, value in headers.items()}
     if lowered_headers.get("cf-mitigated") == "challenge":
         return BlockVerdict(True, "봇 차단 챌린지 (cf-mitigated 헤더)")
+    if _visible_chars(body) >= _THIN_PAGE_VISIBLE_CHARS:
+        return _NOT_BLOCKED
     title = _page_title(body)
     if any(marker in title for marker in _CHALLENGE_TITLES):
         return BlockVerdict(True, f"봇 차단 챌린지 페이지 (제목: {title[:60]})")
-    if len(body) < _SHORT_PAGE_CHARS:
-        lowered_body = body.lower()
-        marker = next((m for m in _CHALLENGE_BODY_MARKERS if m in lowered_body), None)
-        if marker is not None:
-            return BlockVerdict(True, f"봇 차단 챌린지 스크립트 ({marker})")
+    lowered_body = body.lower()
+    marker = next((m for m in _CHALLENGE_BODY_MARKERS if m in lowered_body), None)
+    if marker is not None:
+        return BlockVerdict(True, f"봇 차단 챌린지 스크립트 ({marker})")
     return _NOT_BLOCKED
 
 
 def _page_title(body: str) -> str:
     match = _TITLE.search(body)
     return match.group(1).strip().lower() if match else ""
+
+
+def _visible_chars(body: str) -> int:
+    """Approximate count of non-space characters a reader would see."""
+    text = _TAG.sub(" ", _INVISIBLE.sub(" ", body))
+    return sum(1 for char in text if not char.isspace())

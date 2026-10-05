@@ -40,10 +40,34 @@ def test_short_page_with_challenge_script_marker_is_blocked() -> None:
     assert detect_block(503, {}, body).blocked is True
 
 
-def test_long_product_page_mentioning_captcha_is_not_blocked() -> None:
-    """Real product pages can embed reCAPTCHA for login forms; size guards false positives."""
-    body = "<html><body>" + "상품 설명 " * 5000 + "<div class='g-recaptcha'></div></body></html>"
+PRODUCT_TEXT = "<p>" + "블루투스 스피커 상세 설명 출력 10W 재생 8시간 " * 100 + "</p>"
+CF_DETECTION_SCRIPT = '<script src="/cdn-cgi/challenge-platform/scripts/jsd/main.js"></script>'
+
+
+def test_product_page_with_challenge_markers_is_not_blocked() -> None:
+    """Weak signals only count on thin pages: real products have plenty of visible text."""
+    body = (
+        f"<html><body>{PRODUCT_TEXT}<div id='px-captcha'></div>{CF_DETECTION_SCRIPT}</body></html>"
+    )
     assert detect_block(200, {}, body).blocked is False
+
+
+def test_cloudflare_detection_script_alone_is_not_a_block() -> None:
+    # Cloudflare injects this into normal pages too; an SPA shell is thin but not blocked.
+    body = f"<html><body><div id='root'></div>{CF_DETECTION_SCRIPT}</body></html>"
+    assert detect_block(200, {}, body).blocked is False
+
+
+def test_product_whose_title_starts_like_a_challenge_is_not_blocked() -> None:
+    body = f"<html><title>Just a Moment 사진집 - 알라딘</title><body>{PRODUCT_TEXT}</body></html>"
+    assert detect_block(200, {}, body).blocked is False
+
+
+def test_challenge_page_padded_with_styles_is_still_blocked() -> None:
+    style = "<style>" + ".x{color:red}" * 3000 + "</style>"
+    body = f"<html><head>{style}</head><body><div id='px-captcha'></div>잠시만요</body></html>"
+    assert len(body) > 20_000
+    assert detect_block(200, {}, body).blocked is True
 
 
 def test_plain_503_without_challenge_signs_is_not_a_block() -> None:

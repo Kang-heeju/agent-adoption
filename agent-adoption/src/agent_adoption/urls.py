@@ -10,6 +10,7 @@ Both must be checked before the API accepts URLs from the web (week 5).
 import hashlib
 import ipaddress
 import re
+import socket
 from urllib.parse import urlsplit, urlunsplit
 
 from agent_adoption.errors import InvalidUrlError
@@ -22,8 +23,9 @@ _UNSAFE_KEY_CHARS = re.compile(r"[^A-Za-z0-9._-]")
 def validate_url(url: str, *, allow_private: bool = False) -> str:
     """Return a normalized http(s) URL or raise `InvalidUrlError`.
 
-    Normalization lowercases scheme and host and drops the fragment, because the
-    fragment is never sent to the server and would only create duplicate keys.
+    Normalization lowercases scheme and host and drops user info. The fragment is
+    kept: the HTTP request never carries it, but hash-routed SPAs need it in the
+    browser, and `/#/product/1` and `/#/product/2` are different pages.
     """
     candidate = url.strip()
     if not candidate:
@@ -31,7 +33,13 @@ def validate_url(url: str, *, allow_private: bool = False) -> str:
     if len(candidate) > MAX_URL_LENGTH:
         raise InvalidUrlError(f"URL이 너무 깁니다 (최대 {MAX_URL_LENGTH}자).")
 
-    parts = urlsplit(candidate)
+    try:
+        parts = urlsplit(candidate)
+        port = parts.port
+    except ValueError:
+        raise InvalidUrlError(
+            "URL 형식이 올바르지 않습니다 (포트 번호나 IPv6 주소 확인)."
+        ) from None
     scheme = parts.scheme.lower()
     if scheme not in _ALLOWED_SCHEMES:
         raise InvalidUrlError("http 또는 https로 시작하는 URL만 분석할 수 있습니다.")
@@ -42,20 +50,32 @@ def validate_url(url: str, *, allow_private: bool = False) -> str:
     if not allow_private and _is_private_host(host):
         raise InvalidUrlError("내부망·로컬 주소는 분석할 수 없습니다.")
 
-    netloc = f"{host}:{parts.port}" if parts.port else host
+    netloc = f"{host}:{port}" if port else host
     if ":" in host:  # IPv6 literal needs brackets back
-        netloc = f"[{host}]:{parts.port}" if parts.port else f"[{host}]"
-    return urlunsplit((scheme, netloc, parts.path, parts.query, ""))
+        netloc = f"[{host}]:{port}" if port else f"[{host}]"
+    return urlunsplit((scheme, netloc, parts.path, parts.query, parts.fragment))
 
 
 def _is_private_host(host: str) -> bool:
     if host == "localhost" or host.endswith(".localhost"):
         return True
-    try:
-        address = ipaddress.ip_address(host)
-    except ValueError:
+    address = _ip_literal(host)
+    if address is None:
         return False  # a domain name; resolution is not checked here
     return not address.is_global
+
+
+def _ip_literal(host: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
+    try:
+        return ipaddress.ip_address(host)
+    except ValueError:
+        pass
+    # Shorthand forms such as `127.1`, `2130706433` or `0x7f.1` are not valid for
+    # `ip_address`, but resolvers still connect to the IPv4 address they encode.
+    try:
+        return ipaddress.IPv4Address(socket.inet_aton(host))
+    except OSError:
+        return None
 
 
 def snapshot_key(url: str) -> str:

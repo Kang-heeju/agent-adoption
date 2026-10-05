@@ -1,9 +1,11 @@
 """Render a page in a real browser: what a human sees, after JavaScript runs.
 
 Used only for diagnosis (raw vs rendered) and ground-truth extraction, never as
-the measurement input. Failures are recorded in `RenderResult.error`.
+the measurement input. Failures, including a browser that died and a page that
+never finishes within `timeout_s`, are recorded in `RenderResult.error`.
 """
 
+import asyncio
 from contextlib import suppress
 from dataclasses import dataclass
 
@@ -16,24 +18,35 @@ from agent_adoption.models import RenderResult
 _NETWORK_IDLE_TIMEOUT_MS = 5_000
 _ERROR_DETAIL_CHARS = 300
 
-# Scrolls down in steps, waiting for lazy content; stops when the bottom stays put.
+# Scrolls down in steps, waiting for lazy content. At the bottom it waits up to
+# bottomWaitMs for the page to grow (a slow "load more"), and keeps going if it does.
 _AUTO_SCROLL_JS = """
-async ({step, maxSteps, pauseMs}) => {
+async ({step, maxSteps, pauseMs, bottomWaitMs}) => {
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  const atBottom = () =>
-    window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+  const height = () => document.documentElement.scrollHeight;
+  const atBottom = () => window.innerHeight + window.scrollY >= height() - 2;
+  const tick = Math.max(pauseMs, 50);
+  const growsWithin = async (ms) => {
+    const before = height();
+    for (let waited = 0; waited < ms; waited += tick) {
+      await sleep(tick);
+      if (height() > before) return true;
+    }
+    return false;
+  };
   let steps = 0;
+  let reachedBottom = false;
   while (steps < maxSteps) {
     window.scrollBy(0, step);
     await sleep(pauseMs);
     steps += 1;
-    if (atBottom()) {
-      await sleep(pauseMs);
-      if (atBottom()) break;
+    if (atBottom() && !(await growsWithin(bottomWaitMs))) {
+      reachedBottom = true;
+      break;
     }
   }
   window.scrollTo(0, 0);
-  return steps;
+  return reachedBottom;
 }
 """
 
@@ -51,16 +64,28 @@ async def render_page(
 ) -> RenderOutcome:
     """Render `url`. Pass `browser` to reuse one browser across many pages."""
     if browser is not None:
-        return await _render(browser, url, config)
+        return await _render_within_deadline(browser, url, config)
     try:
         async with async_playwright() as playwright:
             owned_browser = await playwright.chromium.launch()
             try:
-                return await _render(owned_browser, url, config)
+                return await _render_within_deadline(owned_browser, url, config)
             finally:
                 await owned_browser.close()
     except PlaywrightError as exc:
         return _failure(f"브라우저 실행 실패: {_describe(exc)}")
+
+
+async def _render_within_deadline(
+    browser: Browser, url: str, config: RenderConfig
+) -> RenderOutcome:
+    try:
+        async with asyncio.timeout(config.timeout_s):
+            return await _render(browser, url, config)
+    except TimeoutError:
+        return _failure(f"시간 초과 ({config.timeout_s}초 안에 렌더링을 마치지 못함)")
+    except PlaywrightError as exc:  # includes a shared browser that has died
+        return _failure(f"렌더링 실패: {_describe(exc)}")
 
 
 async def _render(browser: Browser, url: str, config: RenderConfig) -> RenderOutcome:
@@ -74,7 +99,7 @@ async def _render(browser: Browser, url: str, config: RenderConfig) -> RenderOut
         response = await page.goto(
             url, wait_until="domcontentloaded", timeout=config.timeout_s * 1000
         )
-        await _let_page_settle(page, config)
+        scrolled_to_bottom = await _let_page_settle(page, config)
         html = await page.content()
         text = await page.inner_text("body")
         screenshot, screenshot_error = await _screenshot(page, config)
@@ -83,28 +108,32 @@ async def _render(browser: Browser, url: str, config: RenderConfig) -> RenderOut
             title=await page.title(),
             status_code=response.status if response is not None else None,
             text_chars=len(text),
+            scrolled_to_bottom=scrolled_to_bottom,
             error=screenshot_error,
         )
         return RenderOutcome(result=result, html=html, text=text, screenshot=screenshot)
-    except PlaywrightError as exc:
-        return _failure(f"렌더링 실패: {_describe(exc)}")
     finally:
-        await context.close()
+        # A crashed browser cannot close the context; the outcome above already stands.
+        with suppress(PlaywrightError):
+            await context.close()
 
 
-async def _let_page_settle(page: Page, config: RenderConfig) -> None:
+async def _let_page_settle(page: Page, config: RenderConfig) -> bool:
+    """Scroll through the page so lazy sections load. Returns whether it hit the bottom."""
     # Pages with long-polling never go idle; the scrolling below still loads content.
     with suppress(PlaywrightError):
         await page.wait_for_load_state("networkidle", timeout=_NETWORK_IDLE_TIMEOUT_MS)
-    await page.evaluate(
+    reached_bottom = await page.evaluate(
         _AUTO_SCROLL_JS,
         {
             "step": config.scroll_step_px,
             "maxSteps": config.max_scroll_steps,
             "pauseMs": config.scroll_pause_ms,
+            "bottomWaitMs": config.bottom_wait_ms,
         },
     )
     await page.wait_for_timeout(config.settle_ms)
+    return bool(reached_bottom)
 
 
 async def _screenshot(page: Page, config: RenderConfig) -> tuple[bytes | None, str | None]:

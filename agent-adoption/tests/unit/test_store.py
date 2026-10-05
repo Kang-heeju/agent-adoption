@@ -1,14 +1,16 @@
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 
 from agent_adoption.models import PageSnapshot, RawFetchResult
 from agent_adoption.store import (
     Artifacts,
+    claim_dir,
     load_snapshot,
     save_artifacts,
     save_snapshot,
     snapshot_dir,
-    unique_dir,
 )
 
 
@@ -51,11 +53,23 @@ def test_snapshot_json_round_trips(tmp_path: Path) -> None:
     assert load_snapshot(tmp_path) == snapshot
 
 
-def test_unique_dir_never_overwrites_an_earlier_collection(tmp_path: Path) -> None:
-    first = tmp_path / "20261005T093000Z"
-    assert unique_dir(first) == first
-    first.mkdir()
-    second = unique_dir(first)
-    assert second.name == "20261005T093000Z-2"
-    second.mkdir()
-    assert unique_dir(first).name == "20261005T093000Z-3"
+def test_claim_dir_never_reuses_an_earlier_collection(tmp_path: Path) -> None:
+    first = tmp_path / "host-abc" / "20261005T093000Z"
+    assert claim_dir(first) == first and first.is_dir()
+    assert claim_dir(first).name == "20261005T093000Z-2"
+    assert claim_dir(first).name == "20261005T093000Z-3"
+
+
+def test_concurrent_claims_get_distinct_directories(tmp_path: Path) -> None:
+    """Two runs finishing the same URL in the same second must not share files."""
+    target = tmp_path / "host-abc" / "20261005T093000Z"
+    workers = 16
+    start = threading.Barrier(workers)
+
+    def claim(_: int) -> Path:
+        start.wait()
+        return claim_dir(target)
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        claimed = list(pool.map(claim, range(workers)))
+    assert len(set(claimed)) == workers
