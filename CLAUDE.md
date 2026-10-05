@@ -9,7 +9,7 @@
 
 | 경로 | 내용 |
 |---|---|
-| `docs/` | 계획 문서 |
+| `docs/` | 계획서(`weekly-plan.md`), 주간 보고(`weekly-report.md`: 작업을 마치면 계획서 주차 기준으로 해당 주차에 기록) |
 | `agent-adoption/` | 시스템 코드 (Python 패키지 `agent_adoption`) |
 | `agent-adoption/schema/` | 결과 JSON 스키마 (Pydantic 모델에서 생성, 프론트와의 계약) |
 | `agent-adoption/samples/` | 개발용 샘플 페이지 URL 목록 |
