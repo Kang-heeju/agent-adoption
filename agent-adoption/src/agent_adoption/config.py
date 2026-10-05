@@ -75,16 +75,23 @@ class FetchConfig:
 
 @dataclass(frozen=True)
 class RenderConfig:
-    """Real browser render, used for diagnosis and ground truth (what humans see)."""
+    """Real browser render, used for diagnosis and ground truth (what humans see).
+
+    The page is scrolled to the bottom step by step before capture so that
+    lazy-loaded detail sections (common on Korean product pages) actually load.
+    Screenshots are capped at `max_screenshot_height` px to keep files manageable.
+    """
 
     user_agent: str = AGENT_PROFILES["browser"].user_agent
     viewport_width: int = 1280
     viewport_height: int = 900
     timeout_s: float = 45.0
     scroll_step_px: int = 800
+    scroll_pause_ms: int = 200
     max_scroll_steps: int = 60
     settle_ms: int = 1000
     screenshot_quality: int = 70
+    max_screenshot_height: int = 20_000
 
     def __post_init__(self) -> None:
         _require_positive(
@@ -92,9 +99,10 @@ class RenderConfig:
             viewport_height=self.viewport_height,
             timeout_s=self.timeout_s,
             scroll_step_px=self.scroll_step_px,
+            max_screenshot_height=self.max_screenshot_height,
         )
-        if self.max_scroll_steps < 0 or self.settle_ms < 0:
-            raise ValueError("max_scroll_steps와 settle_ms는 0 이상이어야 합니다.")
+        if min(self.max_scroll_steps, self.settle_ms, self.scroll_pause_ms) < 0:
+            raise ValueError("max_scroll_steps, settle_ms, scroll_pause_ms는 0 이상이어야 합니다.")
         if not 1 <= self.screenshot_quality <= 100:
             raise ValueError("screenshot_quality는 1에서 100 사이여야 합니다.")
 

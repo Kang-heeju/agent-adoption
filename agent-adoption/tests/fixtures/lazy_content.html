@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>지연 로딩 상세페이지</title>
+</head>
+<body>
+  <h1>무선 청소기 VC-9</h1>
+  <div style="height: 4000px">상세 이미지 영역</div>
+  <div id="sentinel">스펙 영역</div>
+  <script>
+    // Like many Korean product pages: the detail section loads only when scrolled into view.
+    new IntersectionObserver(function (entries, observer) {
+      if (entries[0].isIntersecting) {
+        document.getElementById("sentinel").textContent = "흡입력 25000Pa LAZY-LOADED-SPEC";
+        observer.disconnect();
+      }
+    }).observe(document.getElementById("sentinel"));
+  </script>
+</body>
+</html>
