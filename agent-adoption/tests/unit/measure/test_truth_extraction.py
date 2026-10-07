@@ -1,12 +1,13 @@
 import io
+from pathlib import Path
 from typing import Any
 
 import pytest
-from agent_adoption.measure.truth_extraction import extract_ground_truth
 from PIL import Image
 
 from agent_adoption.config import MeasureConfig
 from agent_adoption.measure.llm import ImagePart, LlmError, LlmRequest, TextPart
+from agent_adoption.measure.truth_extraction import extract_ground_truth
 from agent_adoption.models import FactCategory
 
 from ..pages import PageBuilder
@@ -106,3 +107,24 @@ async def test_malformed_reply_shapes_are_an_error(pages: PageBuilder) -> None:
     llm = FakeLlm(lambda request: {"facts": "not a list"})
     with pytest.raises(LlmError, match="facts"):
         await extract_ground_truth(directory, snapshot, llm, MeasureConfig())
+
+
+@pytest.mark.parametrize("items", [[], [item("empty", " ")]])
+async def test_no_usable_fact_is_an_extraction_failure(
+    pages: PageBuilder, items: list[dict[str, Any]]
+) -> None:
+    directory, snapshot = pages.build("<html></html>", RENDERED)
+    llm = FakeLlm(lambda request: {"facts": items})
+    with pytest.raises(LlmError, match="정답 항목") as raised:
+        await extract_ground_truth(directory, snapshot, llm, MeasureConfig())
+    assert raised.value.usage is not None
+
+
+async def test_snapshot_file_names_cannot_point_outside_the_snapshot(
+    pages: PageBuilder, tmp_path: Path
+) -> None:
+    directory, snapshot = pages.build("<html></html>", RENDERED)
+    assert snapshot.rendered is not None
+    tampered = snapshot.updated(rendered=snapshot.rendered.updated(text_file="../../secret.txt"))
+    with pytest.raises(ValueError, match="파일 이름"):
+        await extract_ground_truth(directory, tampered, FakeLlm(dict), MeasureConfig())

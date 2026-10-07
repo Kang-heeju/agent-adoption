@@ -42,7 +42,8 @@ def respond(request: Any) -> dict[str, Any]:
             ]
         }
     return {
-        "answers": [{"key": "sale_price", "answer": "16,990원"}, {"key": "volume", "answer": None}]
+        # q1, q2: the questions in ground-truth order (sale_price, volume)
+        "answers": [{"key": "q1", "answer": "16,990원"}, {"key": "q2", "answer": None}]
     }
 
 

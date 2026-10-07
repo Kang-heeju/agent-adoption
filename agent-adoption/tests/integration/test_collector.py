@@ -1,13 +1,16 @@
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 import pytest
 from playwright.async_api import Browser, BrowserType
 from playwright.async_api import Error as PlaywrightError
 
+from agent_adoption import collector
 from agent_adoption.collector import collect_many, collect_page
 from agent_adoption.config import CollectConfig, RenderConfig
 from agent_adoption.errors import InvalidUrlError
+from agent_adoption.raw_fetch import RawFetchOutcome, fetch_raw
 from agent_adoption.store import load_snapshot
 
 pytestmark = pytest.mark.integration
@@ -53,6 +56,26 @@ async def test_collects_robots_txt_and_records_a_missing_llms_txt(
     assert llms is not None and not llms.found and llms.status_code == 404
     assert llms.error is None and llms.file is None
     assert not (page.directory / "llms.txt").exists()
+
+
+async def test_site_files_come_from_the_host_the_page_redirected_to(
+    fixture_server: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """product.29cm.co.kr -> www.29cm.co.kr: robots.txt of the final host governs the page."""
+    other_host = fixture_server.replace("127.0.0.1", "localhost")
+
+    async def redirected_fetch(url: str, *args: Any, **kwargs: Any) -> RawFetchOutcome:
+        outcome = await fetch_raw(url, *args, **kwargs)
+        moved = outcome.result.updated(final_url=url.replace(fixture_server, other_host))
+        return replace(outcome, result=moved)
+
+    monkeypatch.setattr(collector, "fetch_raw", redirected_fetch)
+    config = replace(config_for(tmp_path), skip_render=True)
+    page = await collect_page(f"{fixture_server}/product_static.html", config)
+    robots = page.snapshot.robots_txt
+
+    assert robots is not None and robots.found
+    assert robots.url == f"{other_host}/robots.txt"
 
 
 async def test_skip_render_collects_only_what_the_agent_sees(

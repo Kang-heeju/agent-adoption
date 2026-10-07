@@ -137,3 +137,51 @@ def test_import_reads_a_sheet_saved_by_korean_excel(truth_dir: Path, tmp_path: P
         writer.writeheader()
         writer.writerows(rows)
     assert import_review(sheet, truth_dir).confirmed == 1
+
+
+def test_marks_for_a_value_that_has_since_changed_are_not_applied(
+    truth_dir: Path, tmp_path: Path
+) -> None:
+    sheet = tmp_path / "review.csv"
+    export_review(truth_dir, sheet, page_order=[URL_B])
+    rows = read_rows(sheet)
+    rows[0]["일치(O/X)"] = "O"
+    write_rows(sheet, rows)
+    path = truth_path(truth_dir, URL_B)  # re-extracted after the sheet went out
+    renewed = GroundTruth(url=URL_B, facts=(fact("volume", "200mL"),), extractor_model="m")
+    save_model(path.parent, path.name, renewed)
+
+    imported = import_review(sheet, truth_dir)
+
+    assert load(truth_dir, URL_B) == renewed
+    assert imported.confirmed == 0
+    assert any("200mL" in warning for warning in imported.warnings)
+
+
+def test_duplicate_rows_for_one_item_are_not_applied(truth_dir: Path, tmp_path: Path) -> None:
+    sheet = tmp_path / "review.csv"
+    export_review(truth_dir, sheet, page_order=[URL_B])
+    [row] = read_rows(sheet)
+    write_rows(sheet, [row | {"일치(O/X)": "O"}, row | {"일치(O/X)": "X", "실제 값": "1L"}])
+
+    imported = import_review(sheet, truth_dir)
+
+    assert not load(truth_dir, URL_B).facts[0].reviewed
+    assert any("중복" in warning for warning in imported.warnings)
+
+
+def test_importing_the_same_sheet_twice_changes_nothing_more(
+    truth_dir: Path, tmp_path: Path
+) -> None:
+    sheet = tmp_path / "review.csv"
+    export_review(truth_dir, sheet, page_order=[URL_A])
+    rows = read_rows(sheet)
+    rows[1]["일치(O/X)"], rows[1]["실제 값"] = "X", "12W"
+    write_rows(sheet, rows)
+    import_review(sheet, truth_dir)
+    once = load(truth_dir, URL_A)
+
+    again = import_review(sheet, truth_dir)
+
+    assert load(truth_dir, URL_A) == once
+    assert again.warnings == ()

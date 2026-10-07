@@ -39,7 +39,7 @@ FACTS = {
 def respond(request: Any) -> dict[str, Any]:
     if "facts" in request.schema["properties"]:
         return FACTS
-    return {"answers": [{"key": "sale_price", "answer": "16990원"}]}
+    return {"answers": [{"key": "q1", "answer": "16990원"}]}  # q1: sale_price
 
 
 @pytest.fixture

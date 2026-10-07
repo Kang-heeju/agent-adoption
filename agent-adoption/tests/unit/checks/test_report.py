@@ -103,3 +103,20 @@ def test_ground_truth_for_another_page_is_rejected(pages: PageBuilder) -> None:
     other = truth(fact("price", "1원")).model_copy(update={"url": "https://other.example.com/"})
     with pytest.raises(ValueError, match="URL"):
         report_for(pages, "<html></html>", None, facts=other)
+
+
+def test_failed_conversion_means_the_agent_had_nothing_to_read(pages: PageBuilder) -> None:
+    directory, snapshot = pages.build(
+        "<html><body>판매가 16,990원</body></html>", "판매가 16,990원"
+    )
+    assert snapshot.webfetch is not None
+    broken = snapshot.updated(
+        webfetch=snapshot.webfetch.updated(error="마크다운 변환 실패: RecursionError")
+    )
+    report = run_static_check(directory, broken, truth(fact("price", "16,990원")))
+    assert report.metrics is None
+    assert report.findings[0].code == "blocked"
+    assert "변환" in report.findings[0].message
+    assert (
+        report.findings[0].evidence is not None and "RecursionError" in report.findings[0].evidence
+    )

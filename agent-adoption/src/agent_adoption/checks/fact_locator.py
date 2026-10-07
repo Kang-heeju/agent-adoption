@@ -1,12 +1,13 @@
 """Cause classification: where along the web fetch pipeline each fact disappears.
 
-no usable page (blocked, error)-> BLOCKED
-in the web fetch output        -> DELIVERED
-converted, cut by the limit    -> TRUNCATED
-in raw HTML text, not converted-> LOST_IN_CONVERSION
-only in the rendered text      -> JS_DEPENDENT
-in no text, seen in screenshot -> IMAGE_ONLY
-in no text at all              -> NOT_FOUND (check how the value was written)
+no usable page (blocked, error)  -> BLOCKED
+in the web fetch output          -> DELIVERED
+converted, cut by the limit      -> TRUNCATED
+in raw HTML text, not converted  -> LOST_IN_CONVERSION
+in the rendered text only        -> JS_DEPENDENT (JavaScript put it on screen)
+in no text, seen in screenshot   -> IMAGE_ONLY
+only in raw <script> data        -> LOST_IN_CONVERSION (in the HTML, never as text)
+in no text at all                -> NOT_FOUND (check how the value was written)
 """
 
 from dataclasses import dataclass
@@ -65,9 +66,11 @@ def _cause(
         return FactCause.TRUNCATED
     if in_raw_text:
         return FactCause.LOST_IN_CONVERSION
-    if in_rendered_text or in_raw_source:
+    if in_rendered_text:
         return FactCause.JS_DEPENDENT
-    return FactCause.IMAGE_ONLY if fact.from_image else FactCause.NOT_FOUND
+    if fact.from_image:
+        return FactCause.IMAGE_ONLY
+    return FactCause.LOST_IN_CONVERSION if in_raw_source else FactCause.NOT_FOUND
 
 
 def _carries(index: TextIndex, fact: Fact) -> bool:

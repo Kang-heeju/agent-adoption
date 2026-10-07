@@ -85,6 +85,38 @@ async def test_html_body_without_a_content_type_does_not_count_either() -> None:
     assert not outcome.result.found
 
 
+async def test_a_text_file_served_as_html_still_counts() -> None:
+    outcome = await fetch(lambda request: text_response(ROBOTS, content_type="text/html"))
+    assert outcome.result.found
+    assert outcome.text == ROBOTS
+
+
+async def test_markdown_starting_with_a_comment_still_counts() -> None:
+    llms = "<!-- Generated -->\n# 몰\n"
+    outcome = await fetch(
+        lambda request: text_response(llms, content_type="text/markdown"), LLMS_TXT
+    )
+    assert outcome.result.found
+
+
+async def test_an_html_page_behind_a_leading_comment_does_not_count() -> None:
+    home = "<!-- build 42 -->\n<!DOCTYPE html><html><body>home</body></html>"
+    outcome = await fetch(lambda request: text_response(home, content_type="text/plain"), LLMS_TXT)
+    assert not outcome.result.found
+
+
+async def test_a_file_cut_at_the_size_limit_drops_its_incomplete_last_line() -> None:
+    robots = "User-agent: *\nDisallow: /admin/\n"
+    cut_at = len("User-agent: *\nDisallow: /")
+    async with client_for(lambda request: text_response(robots)) as client:
+        outcome = await fetch_site_file(
+            PAGE, ROBOTS_TXT, FetchConfig(max_bytes=cut_at), client=client
+        )
+    assert outcome.result.found
+    assert outcome.result.truncated
+    assert outcome.text == "User-agent: *\n"
+
+
 async def test_network_failure_is_recorded_not_raised() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("connection refused")

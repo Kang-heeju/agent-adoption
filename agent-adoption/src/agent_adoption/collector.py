@@ -1,5 +1,8 @@
-"""Collect one URL: raw fetch, browser render and site files in parallel, then the web
-fetch view.
+"""Collect one URL: raw fetch (then site files) and browser render in parallel, then
+the web fetch view.
+
+Site files are fetched from the host the raw fetch ended on: after a redirect to
+another host, that host's robots.txt governs the page the agent reads.
 
 Each stage records its own failure, so a snapshot is saved even when the site
 blocks us or the browser fails: "the agent got nothing" is itself a result.
@@ -57,10 +60,9 @@ async def collect_page(
     """Collect one page. Raises `InvalidUrlError` before any request for bad input."""
     normalized = validate_url(url, allow_private=config.allow_private)
     collected_at = datetime.now(UTC)
-    raw, rendered, site_files = await asyncio.gather(
-        fetch_raw(normalized, config.fetch, allow_private=config.allow_private),
+    (raw, site_files), rendered = await asyncio.gather(
+        _raw_and_site_files(normalized, config),
         _maybe_render(normalized, config, browser),
-        fetch_site_files(normalized, config.fetch, allow_private=config.allow_private),
     )
     converted, convert_error = _convert(raw, config)
     directory = claim_dir(snapshot_dir(config.out_dir, normalized, collected_at))
@@ -78,6 +80,15 @@ async def collect_page(
     )
     save_snapshot(directory, snapshot)
     return CollectedPage(snapshot=snapshot, directory=directory)
+
+
+async def _raw_and_site_files(
+    url: str, config: CollectConfig
+) -> tuple[RawFetchOutcome, dict[str, SiteFileOutcome]]:
+    raw = await fetch_raw(url, config.fetch, allow_private=config.allow_private)
+    site_url = raw.result.final_url or url  # every hop was validated by the raw fetch
+    site_files = await fetch_site_files(site_url, config.fetch, allow_private=config.allow_private)
+    return raw, site_files
 
 
 async def collect_many(

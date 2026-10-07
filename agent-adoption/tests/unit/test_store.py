@@ -3,9 +3,12 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pytest
+
 from agent_adoption.models import GroundTruth, PageSnapshot, RawFetchResult
 from agent_adoption.store import (
     Artifacts,
+    artifact_file,
     claim_dir,
     find_snapshot_dirs,
     find_truth,
@@ -140,3 +143,21 @@ class TestFindTruth:
         snapshot = load_snapshot(_write_snapshot(tmp_path / "s"))
         assert find_truth(snapshot, tmp_path / "s") is None
         assert find_truth(snapshot, tmp_path / "nope.json") is None
+
+
+class TestArtifactFile:
+    def test_plain_names_resolve_inside_the_snapshot(self, tmp_path: Path) -> None:
+        assert artifact_file(tmp_path, "webfetch.md") == tmp_path / "webfetch.md"
+        assert artifact_file(tmp_path, None) is None
+
+    @pytest.mark.parametrize("name", ["../secret.txt", "/etc/passwd", "a/b.md", "..", ""])
+    def test_names_that_leave_the_snapshot_are_rejected(self, tmp_path: Path, name: str) -> None:
+        with pytest.raises(ValueError, match="파일 이름"):
+            artifact_file(tmp_path, name)
+
+    def test_symlinks_are_rejected(self, tmp_path: Path) -> None:
+        (tmp_path / "secret.txt").write_text("x", encoding="utf-8")
+        (tmp_path / "s").mkdir()
+        (tmp_path / "s" / "webfetch.md").symlink_to(tmp_path / "secret.txt")
+        with pytest.raises(ValueError, match="링크"):
+            artifact_file(tmp_path / "s", "webfetch.md")

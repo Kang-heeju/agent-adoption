@@ -2,9 +2,10 @@
 web fetch gives it?
 
 The answering model sees only webfetch.md, the way an agent reads a fetched page,
-and must say null when the page does not tell. Answers are graded mechanically,
-and each item carries the static check's cause, so a wrong answer comes with the
-reason the information never reached the agent.
+and must say null when the page does not tell. Questions go out as q1, q2...: fact
+keys come from the extraction model and can spell the answer ("capacity_256gb").
+Answers are graded mechanically, and each item carries the static check's cause, so
+a wrong answer comes with the reason the information never reached the agent.
 """
 
 from pathlib import Path
@@ -24,6 +25,7 @@ from agent_adoption.models import (
     LlmUsage,
     PageSnapshot,
 )
+from agent_adoption.store import artifact_file
 
 NOT_FETCHED = "에이전트가 페이지를 받지 못해 질문하지 않았습니다 (모두 오답 처리)."
 
@@ -32,7 +34,7 @@ SYSTEM_PROMPT = """\
 <page> 안의 내용만 근거로 각 질문에 답하세요.
 - 페이지에 답이 없거나 확실하지 않으면 answer를 null로 둡니다.
 - 추측하거나 일반 상식으로 채우지 않습니다.
-- 답은 페이지에 적힌 표기(숫자, 단위)를 그대로 짧게 씁니다.
+- 답은 질문에 해당하는 값 하나만, 페이지에 적힌 표기(숫자, 단위) 그대로 짧게 씁니다.
 """
 
 
@@ -52,19 +54,21 @@ async def measure_accuracy(
         return AccuracyReport(model=config.answer_model, trials=0, accuracy=None)
     if markdown is None:
         return _not_fetched(truth, causes, config)
-    request = _request(snapshot.url, markdown, truth, config)
+    ids = _question_ids(truth)
+    request = _request(markdown, truth, ids, config)
     items: list[AccuracyItem] = []
     usages: list[LlmUsage] = []
     errors: list[str] = []
     for trial in range(config.trials):
         try:
             reply = await llm.complete_json(request)
+            answers = _answers(reply.data, reply.usage, ids)
         except LlmError as exc:
             errors.append(f"시행 {trial + 1}: {exc}")
             usages.extend([exc.usage] if exc.usage else [])
             continue
         usages.append(reply.usage)
-        items.extend(_grade(truth, _answers(reply.data), causes, trial))
+        items.extend(_grade(truth, answers, causes, trial))
     return AccuracyReport(
         model=config.answer_model,
         trials=len({item.trial for item in items}),
@@ -78,9 +82,8 @@ async def measure_accuracy(
 def _webfetch_markdown(directory: Path, snapshot: PageSnapshot) -> str | None:
     if not snapshot.has_agent_view or snapshot.webfetch is None:
         return None
-    name = snapshot.webfetch.markdown_file
-    path = directory / name if name else None
-    return path.read_text(encoding="utf-8") if path and path.is_file() else None
+    path = artifact_file(directory, snapshot.webfetch.markdown_file)
+    return path.read_text(encoding="utf-8") if path is not None and path.is_file() else None
 
 
 def _not_fetched(
@@ -96,14 +99,25 @@ def _not_fetched(
     )
 
 
-def _request(url: str, markdown: str, truth: GroundTruth, config: MeasureConfig) -> LlmRequest:
-    questions = "\n".join(f"- {fact.key}: {fact.question}" for fact in truth.facts)
-    prompt = f'<page url="{url}">\n{markdown}\n</page>\n\n질문 (key: 질문):\n{questions}'
+def _question_ids(truth: GroundTruth) -> dict[str, str]:
+    """Opaque question id -> fact key, in ground-truth order."""
+    return {f"q{number}": fact.key for number, fact in enumerate(truth.facts, start=1)}
+
+
+def _request(
+    markdown: str, truth: GroundTruth, ids: dict[str, str], config: MeasureConfig
+) -> LlmRequest:
+    # No URL: its slug can name the product, and only webfetch.md is measurement input.
+    questions = "\n".join(
+        f"- {question_id}: {fact.question}"
+        for question_id, fact in zip(ids, truth.facts, strict=True)
+    )
+    prompt = f"<page>\n{markdown}\n</page>\n\n질문 (key: 질문):\n{questions}"
     return LlmRequest(
         model=config.answer_model,
         system=SYSTEM_PROMPT,
         parts=(TextPart(prompt),),
-        schema=_answers_schema([fact.key for fact in truth.facts]),
+        schema=_answers_schema(list(ids)),
         max_tokens=config.answer_max_tokens,
     )
 
@@ -126,12 +140,17 @@ def _answers_schema(keys: list[str]) -> dict[str, object]:
     }
 
 
-def _answers(data: dict[str, Any]) -> dict[str, str | None]:
+def _answers(data: dict[str, Any], usage: LlmUsage, ids: dict[str, str]) -> dict[str, str | None]:
+    """Answers by fact key; ids the model made up are ignored."""
+    entries = data.get("answers")
+    if not isinstance(entries, list):
+        raise LlmError("모델 응답에 answers 목록이 없습니다.", usage)
     found: dict[str, str | None] = {}
-    for entry in data.get("answers") or []:
-        if isinstance(entry, dict) and isinstance(entry.get("key"), str):
+    for entry in entries:
+        question_id = entry.get("key") if isinstance(entry, dict) else None
+        if isinstance(question_id, str) and question_id in ids:
             answer = entry.get("answer")
-            found[entry["key"]] = answer.strip() or None if isinstance(answer, str) else None
+            found[ids[question_id]] = answer.strip() or None if isinstance(answer, str) else None
     return found
 
 

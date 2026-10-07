@@ -63,8 +63,38 @@ class TestProductJsonLd:
         assert not found.has_product
         assert found.invalid_blocks == 1
 
+    def test_accepts_a_type_with_parameters_or_odd_case(self) -> None:
+        assert product_jsonld(jsonld(PRODUCT, "application/ld+json; charset=UTF-8")).has_price
+        assert product_jsonld(jsonld(PRODUCT, " Application/LD+JSON ")).has_price
+
     def test_ignores_scripts_of_other_types(self) -> None:
         assert not product_jsonld(jsonld(PRODUCT, "application/json")).has_product
+
+    def test_json_too_deep_to_parse_counts_as_an_invalid_block(self) -> None:
+        deep = "[" * 100_000 + "]" * 100_000
+        found = product_jsonld(f'<script type="application/ld+json">{deep}</script>')
+        assert found.invalid_blocks == 1
+
+    def test_a_number_too_long_to_parse_counts_as_an_invalid_block(self) -> None:
+        huge = '{"@type": "Product", "offers": {"price": ' + "9" * 5000 + "}}"
+        found = product_jsonld(f'<script type="application/ld+json">{huge}</script>')
+        assert found.invalid_blocks == 1
+
+    def test_a_price_without_digits_is_not_a_price(self) -> None:
+        found = product_jsonld(jsonld({**PRODUCT, "offers": {"price": "품절"}}))
+        assert found.has_product
+        assert not found.has_price
+
+    def test_name_and_price_must_be_in_the_same_product(self) -> None:
+        split = [
+            {"@type": "Product", "name": "블루투스 스피커"},
+            {"@type": "Product", "offers": {"price": "24900"}},
+        ]
+        found = product_jsonld(jsonld(split))
+        assert found.has_name
+        assert found.has_price
+        assert not found.complete
+        assert product_jsonld(jsonld(PRODUCT)).complete
 
     def test_does_not_recurse_forever_on_deep_nesting(self) -> None:
         deep: dict[str, object] = {"@type": "Thing"}

@@ -88,3 +88,20 @@ def test_option_choices_are_located_one_by_one(pages: PageBuilder) -> None:
     option = fact("color", "화이트, 블랙").updated(category=FactCategory.OPTION)
     [location] = locate_facts(load_page_texts(directory, snapshot), truth(option))
     assert location.cause is FactCause.DELIVERED
+
+
+def test_values_only_in_script_data_are_lost_in_conversion_not_javascript(
+    pages: PageBuilder,
+) -> None:
+    """Script data that never shows up as rendered text is no evidence of JavaScript drawing it."""
+    jsonld = (
+        '<script type="application/ld+json">{"price": "16,990원", "output": "출력 10W"}</script>'
+    )
+    directory, snapshot = pages.build(f"<html><head>{jsonld}</head><body></body></html>", "두유")
+    facts = truth(fact("price", "16,990원"), fact("spec_image", "출력 10W", from_image=True))
+    located = {
+        loc.fact_key: loc for loc in locate_facts(load_page_texts(directory, snapshot), facts)
+    }
+    assert located["price"].in_raw_source
+    assert located["price"].cause is FactCause.LOST_IN_CONVERSION
+    assert located["spec_image"].cause is FactCause.IMAGE_ONLY

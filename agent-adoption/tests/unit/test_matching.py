@@ -42,6 +42,34 @@ class TestTextIndex:
     def test_numbers_do_not_match_inside_other_numbers(self, text: str, value: str) -> None:
         assert not TextIndex(text).contains(value)
 
+    @pytest.mark.parametrize(
+        ("text", "value"),
+        [("최대 10Wh", "10W"), ("길이 1mm", "1m"), ("XS, M, XL", "S"), ("GS600BK", "GS600B")],
+    )
+    def test_latin_units_and_codes_do_not_match_inside_longer_words(
+        self, text: str, value: str
+    ) -> None:
+        assert not TextIndex(text).contains(value)
+
+    @pytest.mark.parametrize(
+        ("text", "value"),
+        [("190mL x 24개", "190mL"), ("USB충전식", "USB충전"), ("GS600B CAMPING", "GS600B")],
+    )
+    def test_latin_words_still_match_before_spaces_and_korean(self, text: str, value: str) -> None:
+        assert TextIndex(text).contains(value)
+
+    @pytest.mark.parametrize(
+        ("text", "value"),
+        [
+            ("모델명 MW41545_5017880790\n24,900원", "MW41545_5017880790"),
+            ("블루투스 5.3\n10W", "블루투스 5.3"),
+            ("용량 190\n24개입", "190"),
+        ],
+    )
+    def test_numbers_on_separate_lines_stay_separate(self, text: str, value: str) -> None:
+        """Dropping whitespace must not glue a value to the next line's number."""
+        assert TextIndex(text).contains(value)
+
     def test_blank_value_is_never_found(self) -> None:
         assert not TextIndex("아무 텍스트").contains("  ")
 

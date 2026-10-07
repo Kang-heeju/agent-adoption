@@ -107,6 +107,22 @@ def load_snapshot(directory: Path) -> PageSnapshot:
     return PageSnapshot.model_validate_json(text)
 
 
+def artifact_file(directory: Path, name: str | None) -> Path | None:
+    """Path of a file named in snapshot.json, refusing names that leave the directory.
+
+    Snapshot files are plain names written by the collector; anything else (a path,
+    `..`, a symlink) means the snapshot was edited and must not be read or sent on.
+    """
+    if name is None:
+        return None
+    if name in ("", ".", "..") or Path(name).name != name or "\\" in name:
+        raise ValueError(f"스냅샷의 파일 이름이 올바르지 않습니다: {name!r}")
+    path = directory / name
+    if path.is_symlink():
+        raise ValueError(f"스냅샷 파일이 심볼릭 링크입니다: {path}")
+    return path
+
+
 def save_model(directory: Path, name: str, model: BaseModel) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / name

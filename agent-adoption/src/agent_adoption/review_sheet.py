@@ -76,8 +76,8 @@ def import_review(sheet: Path, truth_dir: Path) -> ImportSummary:
             warnings.append(f"정답 파일이 없습니다: {url}")
             continue
         truth = GroundTruth.model_validate_json(path.read_text(encoding="utf-8"))
-        marks = {row["key"]: row for row in rows if row["URL"] == url}
-        updated, page_warnings = _apply(truth, marks, counts)
+        page_rows = [row for row in rows if row["URL"] == url]
+        updated, page_warnings = _apply(truth, page_rows, counts)
         warnings.extend(page_warnings)
         if updated != truth:
             save_model(path.parent, path.name, updated)
@@ -117,30 +117,49 @@ def _row(number: int, truth: GroundTruth, fact: Fact) -> dict[str, str]:
 
 def _read_sheet(sheet: Path) -> list[dict[str, str]]:
     rows = list(csv.DictReader(io.StringIO(read_sheet_text(sheet.read_bytes()), newline="")))
-    needed = {"URL", "key", "실제 값", "일치(O/X)"}
+    needed = {"URL", "key", "자동 추출 값", "실제 값", "일치(O/X)"}
     if rows and not needed <= set(rows[0]):
         raise ValueError(f"검수 시트에 열이 없습니다: {', '.join(sorted(needed - set(rows[0])))}")
     return [{name: (row.get(name) or "").strip() for name in needed} for row in rows]
 
 
 def _apply(
-    truth: GroundTruth, marks: dict[str, dict[str, str]], counts: dict[str, int]
+    truth: GroundTruth, rows: list[dict[str, str]], counts: dict[str, int]
 ) -> tuple[GroundTruth, list[str]]:
+    keys = [row["key"] for row in rows]
+    duplicated = sorted({key for key in keys if keys.count(key) > 1})
+    warnings = [
+        f"{truth.url}: 없는 항목 {key}" for key in dict.fromkeys(keys) if key not in truth.fact_keys
+    ]
+    warnings += [f"{truth.url}: {key} 행이 중복되어 반영하지 않음" for key in duplicated]
+    marks = {row["key"]: row for row in rows if row["key"] not in duplicated}
     facts: list[Fact] = []
-    warnings = [f"{truth.url}: 없는 항목 {key}" for key in marks if key not in truth.fact_keys]
     for fact in truth.facts:
-        row = marks.get(fact.key)
-        mark = row["일치(O/X)"].lower() if row else ""
-        if mark in _CORRECT_MARKS:
-            counts["confirmed"] += 1
-            facts.append(fact.updated(reviewed=True))
-        elif mark in _WRONG_MARKS and row and row["실제 값"]:
-            counts["corrected"] += 1
-            facts.append(fact.updated(value=row["실제 값"], reviewed=True))
-        elif mark in _WRONG_MARKS:
-            counts["dropped"] += 1
-        else:
-            if mark:
-                warnings.append(f"{truth.url}: {fact.key}의 일치 표시를 알 수 없음 ({mark})")
-            facts.append(fact)
+        kept, outcome = _decide(fact, marks.get(fact.key))
+        if outcome in counts:
+            counts[outcome] += 1
+        elif outcome:
+            warnings.append(f"{truth.url}: {fact.key} {outcome}")
+        facts.extend([kept] if kept is not None else [])
     return truth.updated(facts=tuple(facts)), warnings
+
+
+def _decide(fact: Fact, row: dict[str, str] | None) -> tuple[Fact | None, str | None]:
+    """The fact after one sheet row, and a count name or a warning (None: unchanged)."""
+    mark = row["일치(O/X)"].lower() if row else ""
+    if row is None or not mark:
+        return fact, None
+    if mark not in _CORRECT_MARKS | _WRONG_MARKS:
+        return fact, f"일치 표시를 알 수 없음 ({mark})"
+    if fact.reviewed and row["실제 값"] and fact.value == row["실제 값"]:
+        return fact, None  # this correction was already imported
+    if row["자동 추출 값"] != fact.value:
+        return (
+            fact,
+            f"시트를 만든 뒤 값이 바뀌어 반영하지 않음 ({row['자동 추출 값']} → {fact.value})",
+        )
+    if mark in _CORRECT_MARKS:
+        return fact.updated(reviewed=True), "confirmed"
+    if row["실제 값"]:
+        return fact.updated(value=row["실제 값"], reviewed=True), "corrected"
+    return None, "dropped"

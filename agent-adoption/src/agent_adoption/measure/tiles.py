@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from PIL import Image, UnidentifiedImageError
 
 MAX_EDGE = 1568
+# Decoding allocates width x height x 3 bytes; our screenshots are at most 1280x20000.
+MAX_PIXELS = 40_000_000
 _JPEG_QUALITY = 80
 
 
@@ -19,11 +21,15 @@ class Tiles:
     cut_off: bool  # True: the page continued below the last tile
 
 
-def tile_screenshot(data: bytes, *, tile_height: int, max_tiles: int) -> Tiles:
+def tile_screenshot(
+    data: bytes, *, tile_height: int, max_tiles: int, max_pixels: int = MAX_PIXELS
+) -> Tiles:
     try:
-        image = Image.open(io.BytesIO(data))
+        image = Image.open(io.BytesIO(data))  # reads the header only
+        if image.width * image.height > max_pixels:
+            raise ValueError(f"스크린샷이 너무 큽니다: {image.width}x{image.height}")
         image.load()
-    except (UnidentifiedImageError, OSError) as exc:
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
         raise ValueError(f"스크린샷을 읽을 수 없습니다: {exc}") from None
     page = _fit_width(image.convert("RGB"))
     tops = range(0, page.height, tile_height)

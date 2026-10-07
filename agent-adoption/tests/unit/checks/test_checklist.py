@@ -1,10 +1,11 @@
 import json
+from pathlib import Path
 
 import pytest
 
 from agent_adoption.checks.checklist import run_checklist
 from agent_adoption.checks.page_texts import load_page_texts
-from agent_adoption.models import ChecklistItem, Severity, StaticFinding
+from agent_adoption.models import ChecklistItem, PageSnapshot, Severity, StaticFinding
 
 from ..pages import PageBuilder, SiteFiles
 
@@ -62,6 +63,16 @@ def test_product_without_price_is_reported_as_such(pages: PageBuilder) -> None:
     assert item.detail is not None and "가격" in item.detail
 
 
+def test_name_and_price_split_across_products_do_not_pass(pages: PageBuilder) -> None:
+    split = json.dumps(
+        [{"@type": "Product", "name": "스피커"}, {"@type": "Product", "offers": {"price": "24900"}}]
+    )
+    script = f'<script type="application/ld+json">{split}</script>'
+    item, _ = check(pages, f"<html><head>{script}</head></html>")["jsonld_product"]
+    assert item.passed is False
+    assert item.detail is not None and "같은 Product" in item.detail
+
+
 @pytest.mark.parametrize(
     ("robots", "passed", "severity"),
     [
@@ -96,3 +107,35 @@ def test_robots_file_recorded_as_found_but_missing_on_disk_is_unknown(pages: Pag
     outcomes = run_checklist(load_page_texts(directory, snapshot), snapshot)
     robots = next(outcome.item for outcome in outcomes if outcome.item.code == "robots_ai")
     assert robots.passed is None
+
+
+def robots_outcome(directory: Path, snapshot: PageSnapshot) -> ChecklistItem:
+    outcomes = run_checklist(load_page_texts(directory, snapshot), snapshot)
+    return next(outcome.item for outcome in outcomes if outcome.item.code == "robots_ai")
+
+
+def test_robots_rules_apply_to_the_page_reached_after_redirects(pages: PageBuilder) -> None:
+    robots = SiteFiles(robots_txt="User-agent: ChatGPT-User\nDisallow: /goods/\n")
+    directory, snapshot = pages.build(GOOD_PAGE, "스피커", site_files=robots)
+    redirected = snapshot.updated(
+        raw=snapshot.raw.updated(final_url="https://shop.example.com/goods/1")
+    )
+    assert robots_outcome(directory, snapshot).passed is True
+    assert robots_outcome(directory, redirected).passed is False
+
+
+def test_robots_of_another_host_than_the_final_page_is_unknown(pages: PageBuilder) -> None:
+    directory, snapshot = pages.build(GOOD_PAGE, "스피커", site_files=ALL_ALLOWED)
+    moved = snapshot.updated(raw=snapshot.raw.updated(final_url="https://m.example.com/p/1"))
+    item = robots_outcome(directory, moved)
+    assert item.passed is None
+    assert item.detail is not None and "m.example.com" in item.detail
+
+
+def test_a_truncated_robots_file_says_only_its_start_was_read(pages: PageBuilder) -> None:
+    directory, snapshot = pages.build(GOOD_PAGE, "스피커", site_files=ALL_ALLOWED)
+    assert snapshot.robots_txt is not None
+    cut = snapshot.updated(robots_txt=snapshot.robots_txt.updated(truncated=True))
+    item = robots_outcome(directory, cut)
+    assert item.passed is True
+    assert item.detail is not None and "앞부분" in item.detail

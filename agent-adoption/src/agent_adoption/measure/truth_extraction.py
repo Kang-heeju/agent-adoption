@@ -16,6 +16,7 @@ from agent_adoption.matching import TextIndex
 from agent_adoption.measure.llm import ImagePart, LlmClient, LlmError, LlmRequest, TextPart
 from agent_adoption.measure.tiles import tile_screenshot
 from agent_adoption.models import Fact, FactCategory, GroundTruth, PageSnapshot
+from agent_adoption.store import artifact_file
 
 _MAX_KEY_CHARS = 64
 _NOT_KEY_CHARS = re.compile(r"[^a-z0-9_]+")
@@ -70,7 +71,7 @@ async def extract_ground_truth(
 ) -> GroundTruth:
     """Raises ValueError without a render, LlmError when the model gives no usable list."""
     rendered = snapshot.rendered
-    text_path = directory / rendered.text_file if rendered and rendered.text_file else None
+    text_path = artifact_file(directory, rendered.text_file) if rendered else None
     if rendered is None or text_path is None or not text_path.is_file():
         raise ValueError("렌더링 결과가 없어 정답을 추출할 수 없습니다 (사람이 보는 화면이 기준).")
     text = text_path.read_text(encoding="utf-8")
@@ -88,11 +89,12 @@ async def extract_ground_truth(
     items = reply.data.get("facts")
     if not isinstance(items, list):
         raise LlmError("모델 응답에 facts 목록이 없습니다.", reply.usage)
+    facts = _facts(items, TextIndex(text))
+    if not facts:
+        message = f"쓸 수 있는 정답 항목이 없습니다 (모델이 낸 항목 {len(items)}개 모두 제외)."
+        raise LlmError(message, reply.usage)
     return GroundTruth(
-        url=snapshot.url,
-        facts=_facts(items, TextIndex(text)),
-        extractor_model=config.truth_model,
-        usage=reply.usage,
+        url=snapshot.url, facts=facts, extractor_model=config.truth_model, usage=reply.usage
     )
 
 
@@ -110,7 +112,7 @@ def _page_text(snapshot: PageSnapshot, text: str, config: MeasureConfig) -> str:
 def _screenshot_parts(
     directory: Path, screenshot_file: str | None, config: MeasureConfig
 ) -> tuple[ImagePart, ...]:
-    path = directory / screenshot_file if screenshot_file else None
+    path = artifact_file(directory, screenshot_file)
     if path is None or not path.is_file():
         return ()
     tiles = tile_screenshot(

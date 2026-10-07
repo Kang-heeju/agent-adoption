@@ -36,3 +36,8 @@ def test_scales_down_wide_screenshots() -> None:
 def test_unreadable_image_raises_value_error() -> None:
     with pytest.raises(ValueError, match="스크린샷"):
         tile_screenshot(b"not an image", tile_height=1500, max_tiles=10)
+
+
+def test_refuses_images_too_large_to_decode_safely() -> None:
+    with pytest.raises(ValueError, match="너무 큽니다"):
+        tile_screenshot(jpeg(100, 200), tile_height=1500, max_tiles=10, max_pixels=10_000)

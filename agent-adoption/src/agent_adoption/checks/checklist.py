@@ -6,6 +6,7 @@ not collected). Failed items also produce a finding with a recommendation.
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 from agent_adoption.checks import recommendations as rec
 from agent_adoption.checks.html_signals import (
@@ -44,7 +45,8 @@ def run_checklist(texts: PageTexts, snapshot: PageSnapshot) -> tuple[CheckOutcom
     )
     return (
         *html_outcomes,
-        _robots_ai(snapshot.robots_txt, texts.robots_txt, snapshot.url),
+        # Rules apply to the page the agent ended up on, after redirects.
+        _robots_ai(snapshot.robots_txt, texts.robots_txt, snapshot.raw.final_url or snapshot.url),
         _llms_txt(snapshot.llms_txt),
     )
 
@@ -61,15 +63,17 @@ _LABELS = {
 
 def _jsonld_product(html: str, texts: PageTexts) -> CheckOutcome:
     found = product_jsonld(html)
-    if found.has_product and found.has_name and found.has_price:
+    if found.complete:
         return CheckOutcome(_item("jsonld_product", True, "Product 이름·가격 있음"))
     if not found.has_product:
         detail = "Product JSON-LD 없음"
+    elif found.has_name and found.has_price:
+        detail = "이름과 가격이 같은 Product에 함께 있지 않음"
     else:
         parts = (("이름", found.has_name), ("가격", found.has_price))
         missing = [name for name, present in parts if not present]
         detail = f"Product는 있으나 {'·'.join(missing)} 없음"
-    if texts.rendered_html and product_jsonld(texts.rendered_html).has_price:
+    if texts.rendered_html and product_jsonld(texts.rendered_html).complete:
         detail += " (렌더링 후에는 있음: JavaScript로 삽입되어 에이전트는 못 봄)"
     if found.invalid_blocks:
         detail += f", JSON 문법 오류 블록 {found.invalid_blocks}개"
@@ -111,31 +115,46 @@ _HTML_CHECKS: tuple[tuple[str, Callable[[str, PageTexts], CheckOutcome]], ...] =
 
 
 def _robots_ai(site_file: SiteFile | None, robots_txt: str | None, page_url: str) -> CheckOutcome:
-    unknown = _site_file_unknown("robots_ai", site_file)
+    unknown = _site_file_unknown("robots_ai", site_file) or _robots_unusable(
+        site_file, robots_txt, page_url
+    )
     if unknown is not None:
         return unknown
-    if site_file is not None and site_file.found and robots_txt is None:
-        return CheckOutcome(_item("robots_ai", None, "robots.txt를 받았지만 저장된 파일이 없음"))
     if robots_txt is None:  # the site has no robots.txt: nothing is disallowed
         return CheckOutcome(_item("robots_ai", True, "robots.txt 없음: 모든 봇 허용"))
     try:
         blocked = blocked_ai_bots(robots_txt, page_url)
     except Exception as exc:  # third-party parser on arbitrary site content
         return CheckOutcome(_item("robots_ai", None, f"robots.txt 해석 실패: {exc}"))
+    cut = " (500KiB 초과: 앞부분만 검사)" if site_file and site_file.truncated else ""
     answering = [bot.token for bot in blocked if bot.purpose is not BotPurpose.TRAINING]
     training = [bot.token for bot in blocked if bot.purpose is BotPurpose.TRAINING]
     if answering:
         detail = f"차단: {', '.join(answering)}"
         if training:
             detail += f" (학습용 크롤러도 차단: {', '.join(training)})"
-        return _failed("robots_ai", detail, Severity.CRITICAL, rec.ROBOTS_AI)
+        return _failed("robots_ai", detail + cut, Severity.CRITICAL, rec.ROBOTS_AI)
     if training:
-        detail = f"학습용 크롤러만 차단: {', '.join(training)}"
+        detail = f"학습용 크롤러만 차단: {', '.join(training)}{cut}"
         finding = _finding(
             "robots_ai", f"{detail}. 사이트 정책이며 AI 검색·답변 노출에는 영향 없음", Severity.INFO
         )
         return CheckOutcome(_item("robots_ai", True, detail), finding)
-    return CheckOutcome(_item("robots_ai", True, "AI 봇 차단 없음"))
+    return CheckOutcome(_item("robots_ai", True, f"AI 봇 차단 없음{cut}"))
+
+
+def _robots_unusable(
+    site_file: SiteFile | None, robots_txt: str | None, page_url: str
+) -> CheckOutcome | None:
+    if site_file is None:
+        return None
+    page_site, file_site = urlsplit(page_url), urlsplit(site_file.url)
+    if (page_site.scheme, page_site.netloc) != (file_site.scheme, file_site.netloc):
+        detail = f"페이지가 다른 호스트({page_site.netloc})로 이동해 수집한 robots.txt가 맞지 않음"
+        return CheckOutcome(_item("robots_ai", None, detail))
+    if site_file.found and robots_txt is None:
+        return CheckOutcome(_item("robots_ai", None, "robots.txt를 받았지만 저장된 파일이 없음"))
+    return None
 
 
 def _llms_txt(site_file: SiteFile | None) -> CheckOutcome:

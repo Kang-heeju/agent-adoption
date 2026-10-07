@@ -918,6 +918,11 @@
           "default": null,
           "title": "File"
         },
+        "truncated": {
+          "default": false,
+          "title": "Truncated",
+          "type": "boolean"
+        },
         "error": {
           "anyOf": [
             {

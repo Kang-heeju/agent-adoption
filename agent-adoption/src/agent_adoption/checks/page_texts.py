@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup
 from agent_adoption.config import WebFetchConfig
 from agent_adoption.matching import markdown_to_text
 from agent_adoption.models import PageSnapshot
+from agent_adoption.store import artifact_file
 from agent_adoption.webfetch import html_to_markdown
 
 # <noscript> stays: without JavaScript its content is what a reader actually sees.
@@ -19,7 +20,7 @@ _UNICODE_ESCAPE = re.compile(r"\\u([0-9a-fA-F]{4})")
 @dataclass(frozen=True)
 class PageTexts:
     raw_html: str | None
-    agent_got_page: bool  # False: blocked, error status, or nothing received
+    agent_got_page: bool  # False: blocked, error status, nothing received, or no conversion
     raw_text: str  # visible text of the raw HTML, no JavaScript
     raw_source: str  # the raw HTML with \\uXXXX escapes in script data decoded
     converted_text: str  # the web fetch conversion before the length limit, markup removed
@@ -32,7 +33,7 @@ class PageTexts:
 def load_page_texts(directory: Path, snapshot: PageSnapshot) -> PageTexts:
     raw = snapshot.raw
     raw_html = _read(directory, raw.html_file)
-    agent_got_page = raw_html is not None and not raw.blocked and raw.error is None
+    agent_got_page = raw_html is not None and snapshot.has_agent_view
     rendered = snapshot.rendered
     webfetch = snapshot.webfetch
     robots = snapshot.robots_txt
@@ -78,7 +79,5 @@ def _decode_unicode_escapes(text: str) -> str:
 
 
 def _read(directory: Path, name: str | None) -> str | None:
-    if name is None:
-        return None
-    path = directory / name
-    return path.read_text(encoding="utf-8") if path.exists() else None
+    path = artifact_file(directory, name)
+    return path.read_text(encoding="utf-8") if path is not None and path.is_file() else None

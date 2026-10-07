@@ -81,6 +81,8 @@ class SiteFile(FrozenModel):
     content_type: str | None = None
     found: bool = False  # 200 with a text body, not an HTML page served in its place
     file: str | None = None  # saved copy, relative to the snapshot directory
+    # Over MAX_SITE_FILE_BYTES: only the complete lines before the cut were kept.
+    truncated: bool = False
     error: str | None = None
 
 

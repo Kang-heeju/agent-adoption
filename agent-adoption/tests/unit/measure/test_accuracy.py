@@ -19,8 +19,10 @@ FACTS = truth(
 )
 
 
-def answers(**by_key: str | None) -> dict[str, Any]:
-    return {"answers": [{"key": key, "answer": answer} for key, answer in by_key.items()]}
+def answers(facts: GroundTruth = FACTS, **by_key: str | None) -> dict[str, Any]:
+    """A reply as the model gives it: questions are numbered q1, q2... in truth order."""
+    ids = {fact.key: f"q{number}" for number, fact in enumerate(facts.facts, start=1)}
+    return {"answers": [{"key": ids[key], "answer": answer} for key, answer in by_key.items()]}
 
 
 async def measure(  # type: ignore[no-untyped-def]
@@ -39,7 +41,7 @@ async def test_asks_from_the_web_fetch_output_only_and_grades(pages: PageBuilder
     prompt = "".join(part.text for part in request.parts if isinstance(part, TextPart))
     assert "판매가 16,990원" in prompt  # from webfetch.md
     assert "블루투스" not in prompt.split("질문")[0]  # rendered-only text is not shown
-    assert "bluetooth" in prompt  # but it is asked
+    assert "bluetooth?" in prompt  # but it is asked
 
     by_key = {item.fact_key: item for item in report.items}
     assert by_key["sale_price"].correct and by_key["volume"].correct
@@ -58,7 +60,9 @@ async def test_missing_keys_in_the_reply_count_as_unanswered(pages: PageBuilder)
 async def test_options_are_graded_as_sets(pages: PageBuilder) -> None:
     option = fact("color", "화이트, 블랙").model_copy(update={"category": FactCategory.OPTION})
     facts = GroundTruth(url=FACTS.url, facts=(option,))
-    report = await measure(pages, FakeLlm(lambda request: answers(color="블랙, 화이트")), facts)
+    report = await measure(
+        pages, FakeLlm(lambda request: answers(facts, color="블랙, 화이트")), facts
+    )
     assert report.accuracy == 1.0
 
 
@@ -102,3 +106,49 @@ async def test_ground_truth_for_another_page_is_rejected(pages: PageBuilder) -> 
     other = FACTS.model_copy(update={"url": "https://other.example.com/"})
     with pytest.raises(ValueError, match="URL"):
         await measure(pages, FakeLlm(dict), other)
+
+
+async def test_the_page_url_is_not_shown_to_the_answering_model(pages: PageBuilder) -> None:
+    """The URL slug can name the product; only webfetch.md is measurement input."""
+    llm = FakeLlm(lambda request: answers(sale_price="16,990원"))
+    await measure(pages, llm)
+    prompt = "".join(part.text for part in llm.requests[0].parts if isinstance(part, TextPart))
+    assert FACTS.url not in prompt
+
+
+@pytest.mark.parametrize("reply", [{"answers": "invalid"}, {"answers": 123}, {}])
+async def test_malformed_replies_are_recorded_as_failed_trials(
+    pages: PageBuilder, reply: dict[str, Any]
+) -> None:
+    report = await measure(pages, FakeLlm(lambda request: reply))
+    assert report.accuracy is None
+    assert report.errors and "answers" in report.errors[0]
+    assert report.usage is not None  # the call was billed
+
+
+async def test_entries_with_unknown_or_odd_ids_are_ignored(pages: PageBuilder) -> None:
+    reply = {
+        "answers": [
+            {"key": ["q1"], "answer": "16,990원"},
+            {"key": "q99", "answer": "16,990원"},
+            {"key": "q2", "answer": "190mL"},
+        ]
+    }
+    report = await measure(pages, FakeLlm(lambda request: reply))
+    assert [item.answered for item in report.items] == [None, "190mL", None]
+
+
+async def test_fact_keys_are_not_shown_to_the_answering_model(pages: PageBuilder) -> None:
+    """An extracted key can spell the answer ("capacity_256gb"); questions get opaque ids."""
+    leaky = GroundTruth(url=FACTS.url, facts=(fact("capacity_256gb", "256GB"),))
+    leaky = leaky.model_copy(
+        update={"facts": (leaky.facts[0].model_copy(update={"question": "저장 용량은?"}),)}
+    )
+    llm = FakeLlm(lambda request: answers(leaky, capacity_256gb="256GB"))
+    report = await measure(pages, llm, leaky)
+    request = llm.requests[0]
+    prompt = "".join(part.text for part in request.parts if isinstance(part, TextPart))
+    assert "256" not in prompt.split("</page>")[1]
+    assert "256" not in str(request.schema)
+    assert report.items[0].fact_key == "capacity_256gb"
+    assert report.items[0].correct

@@ -118,8 +118,8 @@ class WebFetchConfig:
     """How fetched HTML becomes the markdown an agent reads.
 
     Default FULL (week 2): on the dev samples, main-content extraction dropped 6 of
-    the 20 facts readable without JavaScript (prices and spec tables sit outside the
-    "article" it looks for), while full conversion kept all 20 even at 10,000 chars.
+    the 21 facts readable without JavaScript (prices and spec tables sit outside the
+    "article" it looks for), while full conversion kept all 21 even at 10,000 chars.
     `max_chars` is a fixed character budget, not tokens, so results stay
     model-independent. `min_main_chars` only applies to MAIN_CONTENT: shorter
     extractions fall back to FULL. Re-run scripts/compare_webfetch.py to revisit.

@@ -40,15 +40,17 @@ def delivery_findings(
 
 def _blocked(snapshot: PageSnapshot) -> StaticFinding:
     raw = snapshot.raw
-    reason = raw.block_reason or raw.error or "원본 HTML을 받지 못함"
+    conversion_error = snapshot.webfetch.error if snapshot.webfetch else None
+    reason = raw.block_reason or raw.error or conversion_error or "원본 HTML을 받지 못함"
     refused = raw.blocked or raw.status_code in _ACCESS_DENIED_STATUSES
     opens = _opens_in_browser(snapshot)
     evidence = f"{reason} · 브라우저로는 열림" if opens else reason
-    message = (
-        "AI 에이전트의 요청이 거부되어 에이전트는 이 페이지를 전혀 읽지 못합니다."
-        if refused
-        else "에이전트가 상품 페이지 HTML을 받지 못했습니다."
-    )
+    if refused:
+        message = "AI 에이전트의 요청이 거부되어 에이전트는 이 페이지를 전혀 읽지 못합니다."
+    elif raw.error is None and conversion_error is not None:
+        message = "원본 HTML은 받았지만 마크다운 변환에 실패해 에이전트가 읽을 내용이 없습니다."
+    else:
+        message = "에이전트가 상품 페이지 HTML을 받지 못했습니다."
     return StaticFinding(
         code="blocked",
         stage=Stage.BLOCKED,

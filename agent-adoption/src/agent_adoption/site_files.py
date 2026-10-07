@@ -2,10 +2,12 @@
 
 Like the page fetch, failures are recorded in the result, never raised. Many
 sites answer a missing file with their home page (200, HTML); that does not
-count as having the file.
+count as having the file. The body decides, not the content type: plain robots.txt
+served as text/html is still the file.
 """
 
 import asyncio
+import re
 from dataclasses import dataclass, replace
 from urllib.parse import urlsplit, urlunsplit
 
@@ -25,6 +27,8 @@ _NOT_THERE = (404, 410)
 _ACCEPT = "text/plain,text/markdown;q=0.9,*/*;q=0.1"
 _FIRST_ERROR_STATUS = 400
 _OK = 200
+_HTML_DOCUMENT = re.compile(r"<(?:!doctype\s+html|html|head|body)[\s>]", re.IGNORECASE)
+_HTML_SNIFF_CHARS = 1024
 
 
 @dataclass(frozen=True)
@@ -67,23 +71,23 @@ async def fetch_site_file(
     except FetchError as exc:
         return SiteFileOutcome(SiteFile(url=url, error=str(exc)), None)
     response = fetched.response
-    content_type = response.headers.get("content-type")
     text = decode_text(fetched.body, response.charset_encoding)
-    found = response.status_code == _OK and not _looks_like_html(content_type, text)
+    if fetched.overflowed:  # a cut "Disallow: /admin/" must not read as "Disallow: /"
+        text = text[: text.rfind("\n") + 1]
+    found = response.status_code == _OK and not _is_html_page(text)
     result = SiteFile(
         url=url,
         status_code=response.status_code,
-        content_type=content_type,
+        content_type=response.headers.get("content-type"),
         found=found,
+        truncated=fetched.overflowed,
         error=_status_error(response.status_code),
     )
     return SiteFileOutcome(result, text if found else None)
 
 
-def _looks_like_html(content_type: str | None, text: str) -> bool:
-    if content_type is not None and "html" in content_type.lower():
-        return True
-    return text.lstrip().startswith("<")
+def _is_html_page(text: str) -> bool:
+    return _HTML_DOCUMENT.search(text[:_HTML_SNIFF_CHARS]) is not None
 
 
 def _status_error(status_code: int) -> str | None:

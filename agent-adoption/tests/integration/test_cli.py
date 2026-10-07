@@ -91,7 +91,7 @@ def _facts_then_answers(request: Any) -> dict[str, Any]:
                 },
             ]
         }
-    return {"answers": [{"key": "product_name", "answer": "에어핏 무선이어폰 AF-10"}]}
+    return {"answers": [{"key": "q1", "answer": "에어핏 무선이어폰 AF-10"}]}  # q1: product_name
 
 
 def test_analyze_runs_every_step_on_one_url(
