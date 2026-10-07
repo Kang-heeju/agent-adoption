@@ -114,6 +114,8 @@ def _robots_ai(site_file: SiteFile | None, robots_txt: str | None, page_url: str
     unknown = _site_file_unknown("robots_ai", site_file)
     if unknown is not None:
         return unknown
+    if site_file is not None and site_file.found and robots_txt is None:
+        return CheckOutcome(_item("robots_ai", None, "robots.txt를 받았지만 저장된 파일이 없음"))
     if robots_txt is None:  # the site has no robots.txt: nothing is disallowed
         return CheckOutcome(_item("robots_ai", True, "robots.txt 없음: 모든 봇 허용"))
     try:

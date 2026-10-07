@@ -1,7 +1,7 @@
 from agent_adoption.checks.fact_locator import locate_facts
 from agent_adoption.checks.page_texts import load_page_texts
 from agent_adoption.config import WebFetchConfig
-from agent_adoption.models import ExtractionMode, FactCause
+from agent_adoption.models import ExtractionMode, FactCategory, FactCause
 
 from ..pages import PageBuilder, fact, truth
 
@@ -80,3 +80,11 @@ def test_noscript_text_counts_as_visible_without_javascript(pages: PageBuilder) 
     raw = "<html><body><noscript>판매가 16,990원</noscript></body></html>"
     located = causes(pages, raw, "판매가 16,990원")
     assert located["price"].in_raw_text
+
+
+def test_option_choices_are_located_one_by_one(pages: PageBuilder) -> None:
+    raw = "<html><body><p>색상 선택</p><ul><li>화이트</li><li>블랙</li></ul></body></html>"
+    directory, snapshot = pages.build(raw, "색상 선택 화이트 블랙")
+    option = fact("color", "화이트, 블랙").updated(category=FactCategory.OPTION)
+    [location] = locate_facts(load_page_texts(directory, snapshot), truth(option))
+    assert location.cause is FactCause.DELIVERED

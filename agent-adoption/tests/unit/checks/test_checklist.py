@@ -88,3 +88,11 @@ def test_items_that_cannot_be_checked_are_none_not_failures(pages: PageBuilder) 
 def test_blocked_page_html_is_not_judged(pages: PageBuilder) -> None:
     results = check(pages, BARE_PAGE, blocked=True, status_code=403)
     assert results["title"][0].passed is None
+
+
+def test_robots_file_recorded_as_found_but_missing_on_disk_is_unknown(pages: PageBuilder) -> None:
+    directory, snapshot = pages.build(GOOD_PAGE, "스피커", site_files=ALL_ALLOWED)
+    (directory / "robots.txt").unlink()
+    outcomes = run_checklist(load_page_texts(directory, snapshot), snapshot)
+    robots = next(outcome.item for outcome in outcomes if outcome.item.code == "robots_ai")
+    assert robots.passed is None

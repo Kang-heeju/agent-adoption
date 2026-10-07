@@ -4,6 +4,7 @@ Extracted once per page by a strong model from what humans see (rendered text an
 screenshot), then reviewed by a person for the evaluation set.
 """
 
+import re
 from enum import StrEnum
 
 from pydantic import Field, model_validator
@@ -12,6 +13,12 @@ from agent_adoption.models.base import FrozenModel
 from agent_adoption.models.measurement import LlmUsage
 
 FACT_KEY_PATTERN = r"^[a-z0-9_]{1,64}$"
+_OPTION_SEPARATORS = re.compile(r"[,/·|]")
+
+
+def option_choices(value: str) -> tuple[str, ...]:
+    """The choices of an option value: "화이트, 블랙" -> ("화이트", "블랙")."""
+    return tuple(part.strip() for part in _OPTION_SEPARATORS.split(value) if part.strip())
 
 
 class FactCategory(StrEnum):
@@ -36,6 +43,14 @@ class Fact(FrozenModel):
     question: str = Field(min_length=1)
     from_image: bool = False  # the extractor saw it only in the screenshot
     reviewed: bool = False  # checked by a person
+
+    @property
+    def search_values(self) -> tuple[str, ...]:
+        """What must appear in a text for it to carry this fact: every choice of an
+        option (in any order), otherwise the value itself."""
+        if self.category is FactCategory.OPTION:
+            return option_choices(self.value) or (self.value,)
+        return (self.value,)
 
 
 class GroundTruth(FrozenModel):

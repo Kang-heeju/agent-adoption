@@ -14,10 +14,10 @@ from dataclasses import dataclass
 
 from agent_adoption.matching import TextIndex, normalize
 from agent_adoption.models import FactCategory
+from agent_adoption.models.truth import option_choices
 
 _PUNCTUATION = re.compile(r"[^\w.]")
 _QUANTITY = re.compile(r"([₩$])?(\d+(?:\.\d+)?)([a-z가-힣%]*)")
-_OPTION_SEPARATORS = re.compile(r"[,/·|]")
 _UNIT_ALIASES = {
     "원": ("원", "krw"),
     "달러": ("달러", "usd"),
@@ -55,7 +55,7 @@ def is_correct(expected: str, answer: str | None, category: FactCategory) -> boo
     if answer is None or not answer.strip():
         return False
     if category is FactCategory.OPTION:
-        choices = [part for part in _OPTION_SEPARATORS.split(expected) if part.strip()]
+        choices = option_choices(expected)
         return bool(choices) and all(_matches(choice, answer) for choice in choices)
     return _matches(expected, answer)
 

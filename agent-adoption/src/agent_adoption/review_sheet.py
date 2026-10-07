@@ -7,12 +7,14 @@ it drops the item (the page does not say that).
 """
 
 import csv
+import io
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 from agent_adoption.models import Fact, GroundTruth
 from agent_adoption.store import save_model, truth_path
+from agent_adoption.url_files import read_sheet_text
 
 REVIEW_COLUMNS = (
     "페이지 번호",
@@ -114,8 +116,7 @@ def _row(number: int, truth: GroundTruth, fact: Fact) -> dict[str, str]:
 
 
 def _read_sheet(sheet: Path) -> list[dict[str, str]]:
-    with sheet.open(encoding="utf-8-sig", newline="") as file:
-        rows = list(csv.DictReader(file))
+    rows = list(csv.DictReader(io.StringIO(read_sheet_text(sheet.read_bytes()), newline="")))
     needed = {"URL", "key", "실제 값", "일치(O/X)"}
     if rows and not needed <= set(rows[0]):
         raise ValueError(f"검수 시트에 열이 없습니다: {', '.join(sorted(needed - set(rows[0])))}")

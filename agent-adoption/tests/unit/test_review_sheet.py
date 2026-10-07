@@ -125,3 +125,15 @@ def test_import_rejects_a_sheet_without_the_needed_columns(tmp_path: Path) -> No
     sheet.write_text("a,b\n1,2\n", encoding="utf-8")
     with pytest.raises(ValueError, match="URL"):
         import_review(sheet, tmp_path)
+
+
+def test_import_reads_a_sheet_saved_by_korean_excel(truth_dir: Path, tmp_path: Path) -> None:
+    sheet = tmp_path / "review.csv"
+    export_review(truth_dir, sheet, page_order=[URL_B])
+    rows = read_rows(sheet)
+    rows[0]["일치(O/X)"] = "O"
+    with sheet.open("w", encoding="cp949", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=REVIEW_COLUMNS)
+        writer.writeheader()
+        writer.writerows(rows)
+    assert import_review(sheet, truth_dir).confirmed == 1

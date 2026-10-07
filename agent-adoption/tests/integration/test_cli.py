@@ -6,7 +6,8 @@ import pytest
 
 from agent_adoption import cli_analyze
 from agent_adoption.cli import main
-from agent_adoption.models import AnalysisResult, analysis_json_schema
+from agent_adoption.models import AnalysisResult, GroundTruth, analysis_json_schema
+from agent_adoption.store import save_model, truth_path
 
 from ..unit.measure.fakes import FakeLlm
 
@@ -115,3 +116,26 @@ def test_analyze_runs_every_step_on_one_url(
     assert result.static_check is not None and result.ground_truth is not None
     assert result.baseline is not None and result.baseline.accuracy is not None
     assert list(truth_dir.glob("*.json"))
+
+
+def test_analyze_records_a_failing_page_and_keeps_going(
+    fixture_server: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(cli_analyze, "make_llm", lambda: FakeLlm(_facts_then_answers))
+    broken, fine = (
+        f"{fixture_server}/product_js_price.html",
+        f"{fixture_server}/product_static.html",
+    )
+    truth_dir = tmp_path / "truth"
+    target = truth_path(truth_dir, broken)  # a hand-edited truth file for another URL
+    save_model(target.parent, target.name, GroundTruth(url="https://other.example.com/"))
+    args = ["analyze", broken, fine, "--out", str(tmp_path / "s"), "--truth", str(truth_dir)]
+
+    assert main([*args, "--allow-private"]) == 1
+
+    output = capsys.readouterr().out
+    assert "실패" in output and "정답 URL" in output
+    assert len(list((tmp_path / "s").rglob("analysis.json"))) == 1

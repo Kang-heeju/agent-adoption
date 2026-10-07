@@ -41,11 +41,11 @@ class _Indexes:
 
 def _locate(fact: Fact, indexes: _Indexes) -> FactLocation:
     found = {
-        "in_webfetch": indexes.webfetch.contains(fact.value),
-        "in_full_conversion": indexes.full.contains(fact.value),
-        "in_raw_text": indexes.raw_text.contains(fact.value),
-        "in_raw_source": indexes.raw_source.contains(fact.value),
-        "in_rendered_text": indexes.rendered.contains(fact.value),
+        "in_webfetch": _carries(indexes.webfetch, fact),
+        "in_full_conversion": _carries(indexes.full, fact),
+        "in_raw_text": _carries(indexes.raw_text, fact),
+        "in_raw_source": _carries(indexes.raw_source, fact),
+        "in_rendered_text": _carries(indexes.rendered, fact),
     }
     return FactLocation(fact_key=fact.key, cause=_cause(fact, **found), **found)
 
@@ -70,6 +70,10 @@ def _cause(
     return FactCause.IMAGE_ONLY if fact.from_image else FactCause.NOT_FOUND
 
 
+def _carries(index: TextIndex, fact: Fact) -> bool:
+    return all(index.contains(value) for value in fact.search_values)
+
+
 def _blocked(fact: Fact, rendered: TextIndex) -> FactLocation:
     return FactLocation(
         fact_key=fact.key,
@@ -77,6 +81,6 @@ def _blocked(fact: Fact, rendered: TextIndex) -> FactLocation:
         in_full_conversion=False,
         in_raw_text=False,
         in_raw_source=False,
-        in_rendered_text=rendered.contains(fact.value),
+        in_rendered_text=_carries(rendered, fact),
         cause=FactCause.BLOCKED,
     )

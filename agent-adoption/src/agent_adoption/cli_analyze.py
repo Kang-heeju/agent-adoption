@@ -5,6 +5,8 @@ import asyncio
 from dataclasses import replace
 from pathlib import Path
 
+from pydantic import ValidationError
+
 from agent_adoption.check_output import describe_report
 from agent_adoption.cli_measure import make_llm
 from agent_adoption.cli_output import print_result
@@ -51,9 +53,13 @@ async def _analyze(
         if item.page is None:
             continue
         print(f"\n분석: {item.url}")
-        result = await analyze_page(
-            item.page.directory, item.page.snapshot, truth_dir, measure, llm
-        )
+        try:
+            result = await analyze_page(
+                item.page.directory, item.page.snapshot, truth_dir, measure, llm
+            )
+        except (OSError, ValueError, ValidationError) as exc:
+            print(f"  실패       : {exc}")
+            continue
         _print_analysis(result)
         print(f"  저장 위치  : {item.page.directory / ANALYSIS_FILE}")
         results.append(result)
