@@ -117,11 +117,15 @@ class RenderConfig:
 class WebFetchConfig:
     """How fetched HTML becomes the markdown an agent reads.
 
-    `max_chars` mimics the length limit of real fetch tools; tune it in the pilot.
-    `min_main_chars`: if main-content extraction yields less, fall back to FULL.
+    Default FULL (week 2): on the dev samples, main-content extraction dropped 6 of
+    the 20 facts readable without JavaScript (prices and spec tables sit outside the
+    "article" it looks for), while full conversion kept all 20 even at 10,000 chars.
+    `max_chars` is a fixed character budget, not tokens, so results stay
+    model-independent. `min_main_chars` only applies to MAIN_CONTENT: shorter
+    extractions fall back to FULL. Re-run scripts/compare_webfetch.py to revisit.
     """
 
-    mode: ExtractionMode = ExtractionMode.MAIN_CONTENT
+    mode: ExtractionMode = ExtractionMode.FULL
     max_chars: int = 30_000
     min_main_chars: int = 200
 

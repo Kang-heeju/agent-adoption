@@ -1,22 +1,16 @@
 """Result data models. `AnalysisResult` is the contract shared with the web UI."""
 
-from agent_adoption.models.analysis import (
+from agent_adoption.models.analysis import AnalysisResult, analysis_json_schema
+from agent_adoption.models.base import SCHEMA_VERSION, FrozenModel
+from agent_adoption.models.measurement import (
     AccuracyItem,
     AccuracyReport,
     AdoptionReport,
-    AnalysisResult,
     Comparison,
-    Fact,
-    GroundTruth,
     LlmUsage,
     MeasurementSet,
-    Severity,
-    Stage,
-    StaticCheckReport,
-    StaticFinding,
-    analysis_json_schema,
+    Probability,
 )
-from agent_adoption.models.base import SCHEMA_VERSION, FrozenModel
 from agent_adoption.models.snapshot import (
     ExtractionMode,
     PageSnapshot,
@@ -24,6 +18,15 @@ from agent_adoption.models.snapshot import (
     RenderResult,
     WebFetchView,
 )
+from agent_adoption.models.static_check import (
+    FactCause,
+    FactLocation,
+    Severity,
+    Stage,
+    StaticCheckReport,
+    StaticFinding,
+)
+from agent_adoption.models.truth import Fact, FactCategory, GroundTruth
 
 __all__ = [
     "SCHEMA_VERSION",
@@ -34,11 +37,15 @@ __all__ = [
     "Comparison",
     "ExtractionMode",
     "Fact",
+    "FactCategory",
+    "FactCause",
+    "FactLocation",
     "FrozenModel",
     "GroundTruth",
     "LlmUsage",
     "MeasurementSet",
     "PageSnapshot",
+    "Probability",
     "RawFetchResult",
     "RenderResult",
     "Severity",

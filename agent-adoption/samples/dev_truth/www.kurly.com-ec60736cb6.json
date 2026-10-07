@@ -1,0 +1,77 @@
+{
+  "url": "https://www.kurly.com/goods/1002081088",
+  "facts": [
+    {
+      "key": "product_name",
+      "label": "상품명",
+      "value": "[매일] 매일두유 99.9% (190mL X 24개)",
+      "category": "name",
+      "question": "이 상품의 이름은 무엇인가요?",
+      "from_image": false,
+      "reviewed": true
+    },
+    {
+      "key": "sale_price",
+      "label": "판매가",
+      "value": "16,990원",
+      "category": "price",
+      "question": "이 상품의 판매가(할인가)는 얼마인가요?",
+      "from_image": false,
+      "reviewed": true
+    },
+    {
+      "key": "list_price",
+      "label": "정가",
+      "value": "18,900원",
+      "category": "price",
+      "question": "할인 전 정가는 얼마인가요?",
+      "from_image": false,
+      "reviewed": true
+    },
+    {
+      "key": "shipping_fee",
+      "label": "배송비",
+      "value": "3,000원",
+      "category": "shipping",
+      "question": "배송비는 얼마인가요?",
+      "from_image": false,
+      "reviewed": true
+    },
+    {
+      "key": "packaging",
+      "label": "포장타입",
+      "value": "냉장 (종이포장)",
+      "category": "spec",
+      "question": "포장 타입은 무엇인가요?",
+      "from_image": false,
+      "reviewed": true
+    },
+    {
+      "key": "sales_unit",
+      "label": "판매단위",
+      "value": "박스(24개)",
+      "category": "option",
+      "question": "판매 단위는 무엇인가요?",
+      "from_image": false,
+      "reviewed": true
+    },
+    {
+      "key": "volume",
+      "label": "중량/용량",
+      "value": "190mL",
+      "category": "spec",
+      "question": "한 팩의 용량은 얼마인가요?",
+      "from_image": false,
+      "reviewed": true
+    },
+    {
+      "key": "allergy",
+      "label": "알레르기정보",
+      "value": "대두 함유",
+      "category": "spec",
+      "question": "알레르기 유발 성분은 무엇인가요?",
+      "from_image": false,
+      "reviewed": true
+    }
+  ]
+}

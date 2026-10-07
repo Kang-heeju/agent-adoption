@@ -7,6 +7,10 @@
           "title": "Fact Key",
           "type": "string"
         },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
         "expected": {
           "title": "Expected",
           "type": "string"
@@ -26,10 +30,22 @@
         "correct": {
           "title": "Correct",
           "type": "boolean"
+        },
+        "cause": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FactCause"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
         "fact_key",
+        "question",
         "expected",
         "correct"
       ],
@@ -38,6 +54,7 @@
     },
     "AccuracyReport": {
       "additionalProperties": false,
+      "description": "Answers from the web fetch output only, graded against the ground truth.",
       "properties": {
         "model": {
           "title": "Model",
@@ -222,31 +239,35 @@
     },
     "Fact": {
       "additionalProperties": false,
-      "description": "One ground-truth item, e.g. key='final_price', value='89000', unit='KRW'.",
+      "description": "One item, e.g. key='sale_price', label='판매가', value='16,990원'.\n\n`value` is written as on the page, unit included, so it can be found in text.",
       "properties": {
         "key": {
+          "pattern": "^[a-z0-9_]{1,64}$",
           "title": "Key",
           "type": "string"
         },
         "label": {
+          "minLength": 1,
           "title": "Label",
           "type": "string"
         },
         "value": {
+          "minLength": 1,
           "title": "Value",
           "type": "string"
         },
-        "unit": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Unit"
+        "category": {
+          "$ref": "#/$defs/FactCategory"
+        },
+        "question": {
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        },
+        "from_image": {
+          "default": false,
+          "title": "From Image",
+          "type": "boolean"
         },
         "reviewed": {
           "default": false,
@@ -257,14 +278,90 @@
       "required": [
         "key",
         "label",
-        "value"
+        "value",
+        "category",
+        "question"
       ],
       "title": "Fact",
+      "type": "object"
+    },
+    "FactCategory": {
+      "enum": [
+        "name",
+        "price",
+        "shipping",
+        "option",
+        "spec",
+        "other"
+      ],
+      "title": "FactCategory",
+      "type": "string"
+    },
+    "FactCause": {
+      "description": "Why one ground-truth fact does or does not reach the agent (plan: 원인 분류).",
+      "enum": [
+        "delivered",
+        "blocked",
+        "js_dependent",
+        "lost_in_conversion",
+        "truncated",
+        "image_only",
+        "not_found"
+      ],
+      "title": "FactCause",
+      "type": "string"
+    },
+    "FactLocation": {
+      "additionalProperties": false,
+      "description": "Where one fact's value can be found along the way to the agent.",
+      "properties": {
+        "fact_key": {
+          "title": "Fact Key",
+          "type": "string"
+        },
+        "in_webfetch": {
+          "title": "In Webfetch",
+          "type": "boolean"
+        },
+        "in_full_conversion": {
+          "title": "In Full Conversion",
+          "type": "boolean"
+        },
+        "in_raw_text": {
+          "title": "In Raw Text",
+          "type": "boolean"
+        },
+        "in_raw_source": {
+          "title": "In Raw Source",
+          "type": "boolean"
+        },
+        "in_rendered_text": {
+          "title": "In Rendered Text",
+          "type": "boolean"
+        },
+        "cause": {
+          "$ref": "#/$defs/FactCause"
+        }
+      },
+      "required": [
+        "fact_key",
+        "in_webfetch",
+        "in_full_conversion",
+        "in_raw_text",
+        "in_raw_source",
+        "in_rendered_text",
+        "cause"
+      ],
+      "title": "FactLocation",
       "type": "object"
     },
     "GroundTruth": {
       "additionalProperties": false,
       "properties": {
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
         "facts": {
           "default": [],
           "items": {
@@ -284,8 +381,22 @@
           ],
           "default": null,
           "title": "Extractor Model"
+        },
+        "usage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LlmUsage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
+      "required": [
+        "url"
+      ],
       "title": "GroundTruth",
       "type": "object"
     },
@@ -295,6 +406,12 @@
         "model": {
           "title": "Model",
           "type": "string"
+        },
+        "calls": {
+          "default": 1,
+          "minimum": 0,
+          "title": "Calls",
+          "type": "integer"
         },
         "input_tokens": {
           "minimum": 0,
@@ -307,16 +424,23 @@
           "type": "integer"
         },
         "cost_usd": {
-          "minimum": 0.0,
-          "title": "Cost Usd",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Usd"
         }
       },
       "required": [
         "model",
         "input_tokens",
-        "output_tokens",
-        "cost_usd"
+        "output_tokens"
       ],
       "title": "LlmUsage",
       "type": "object"
@@ -354,7 +478,7 @@
       "additionalProperties": false,
       "properties": {
         "schema_version": {
-          "default": "0.1.0",
+          "default": "0.2.0",
           "title": "Schema Version",
           "type": "string"
         },
@@ -681,6 +805,14 @@
           },
           "title": "Findings",
           "type": "array"
+        },
+        "fact_locations": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FactLocation"
+          },
+          "title": "Fact Locations",
+          "type": "array"
         }
       },
       "title": "StaticCheckReport",
@@ -714,6 +846,18 @@
           ],
           "default": null,
           "title": "Evidence"
+        },
+        "recommendation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recommendation"
         }
       },
       "required": [
@@ -794,7 +938,7 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "default": "0.1.0",
+      "default": "0.2.0",
       "title": "Schema Version",
       "type": "string"
     },

@@ -1,0 +1,50 @@
+{
+  "url": "https://www.musinsa.com/products/1841337",
+  "facts": [
+    {
+      "key": "product_name",
+      "label": "상품명",
+      "value": "헤비웨이트 릴렉스드 크루 넥 티셔츠",
+      "category": "name",
+      "question": "이 상품의 이름은 무엇인가요?",
+      "from_image": false,
+      "reviewed": true
+    },
+    {
+      "key": "sale_price",
+      "label": "판매가",
+      "value": "25,900원",
+      "category": "price",
+      "question": "이 상품의 판매가는 얼마인가요?",
+      "from_image": false,
+      "reviewed": true
+    },
+    {
+      "key": "shipping_fee",
+      "label": "배송비",
+      "value": "무료배송",
+      "category": "shipping",
+      "question": "배송비는 얼마인가요?",
+      "from_image": false,
+      "reviewed": true
+    },
+    {
+      "key": "product_code",
+      "label": "품번",
+      "value": "MMATS4Z01-WH",
+      "category": "spec",
+      "question": "이 상품의 품번은 무엇인가요?",
+      "from_image": false,
+      "reviewed": true
+    },
+    {
+      "key": "season",
+      "label": "시즌",
+      "value": "2021 SS",
+      "category": "spec",
+      "question": "이 상품은 어느 시즌 상품인가요?",
+      "from_image": false,
+      "reviewed": true
+    }
+  ]
+}

@@ -8,6 +8,7 @@ from agent_adoption.webfetch import html_to_markdown
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 FULL = WebFetchConfig(mode=ExtractionMode.FULL)
+MAIN = WebFetchConfig(mode=ExtractionMode.MAIN_CONTENT)
 
 
 def load(name: str) -> str:
@@ -43,16 +44,23 @@ class TestFullMode:
         assert "가격 정보를 불러오는 중" in page.markdown
 
 
+def test_full_conversion_is_the_default() -> None:
+    """Week 2 decision: main-content extraction dropped 6 of 20 recoverable facts on the
+    dev samples (prices and spec tables sit outside the "article"); full kept all 20."""
+    assert WebFetchConfig().mode is ExtractionMode.FULL
+
+
 class TestMainContentMode:
     def test_extracts_product_text_and_spec_table(self) -> None:
-        page = html_to_markdown(load("product_static.html"), WebFetchConfig())
+        page = html_to_markdown(load("product_static.html"), MAIN)
         assert page.used_mode is ExtractionMode.MAIN_CONTENT
         assert "89,000원" in page.markdown
         assert "IPX7" in page.markdown
         assert "analyticsQueue" not in page.markdown
 
     def test_falls_back_to_full_mode_when_main_content_is_too_short(self) -> None:
-        page = html_to_markdown(load("spa_shell.html"), WebFetchConfig(min_main_chars=50))
+        config = WebFetchConfig(mode=ExtractionMode.MAIN_CONTENT, min_main_chars=50)
+        page = html_to_markdown(load("spa_shell.html"), config)
         assert page.used_mode is ExtractionMode.FULL
         assert "39,000원" not in page.markdown  # client-side rendered: invisible to fetch
 
