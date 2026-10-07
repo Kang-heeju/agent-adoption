@@ -1,9 +1,14 @@
-"""Read URL lists: a CSV/TSV export with a `URL` column, or plain text with one URL per line."""
+"""Read URL lists: a CSV/TSV export with a `URL` column, or plain text with one URL per line.
+
+Sheet exports may have title rows above the header; the first row (within the
+first few) with a `URL` cell is taken as the header.
+"""
 
 import csv
 from pathlib import Path
 
 _URL_HEADER = "url"
+_MAX_TITLE_ROWS = 10
 
 
 def read_urls_file(path: Path) -> list[str]:
@@ -12,9 +17,10 @@ def read_urls_file(path: Path) -> list[str]:
         return []
     dialect = csv.excel_tab if "\t" in lines[0] else csv.excel
     rows = list(csv.reader(lines, dialect))
-    header = [cell.strip().lower() for cell in rows[0]]
-    if _URL_HEADER in header:
-        return _column(rows[1:], header.index(_URL_HEADER))
+    for number, row in enumerate(rows[: _MAX_TITLE_ROWS + 1]):
+        header = [cell.strip().lower() for cell in row]
+        if _URL_HEADER in header:
+            return _column(rows[number + 1 :], header.index(_URL_HEADER))
     return [line.strip() for line in lines if line.strip() and not line.lstrip().startswith("#")]
 
 

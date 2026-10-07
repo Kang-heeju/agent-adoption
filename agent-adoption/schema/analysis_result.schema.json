@@ -7,6 +7,12 @@
           "title": "Fact Key",
           "type": "string"
         },
+        "trial": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Trial",
+          "type": "integer"
+        },
         "question": {
           "title": "Question",
           "type": "string"
@@ -74,10 +80,17 @@
           "type": "array"
         },
         "accuracy": {
-          "maximum": 1.0,
-          "minimum": 0.0,
-          "title": "Accuracy",
-          "type": "number"
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Accuracy"
         },
         "usage": {
           "anyOf": [
@@ -89,6 +102,14 @@
             }
           ],
           "default": null
+        },
+        "errors": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Errors",
+          "type": "array"
         }
       },
       "required": [
@@ -187,6 +208,50 @@
         "visit_rate"
       ],
       "title": "AdoptionReport",
+      "type": "object"
+    },
+    "ChecklistItem": {
+      "additionalProperties": false,
+      "description": "One Lighthouse-like check, judged on what the agent receives (the raw HTML).",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "passed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Passed"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "code",
+        "label",
+        "passed"
+      ],
+      "title": "ChecklistItem",
       "type": "object"
     },
     "Comparison": {
@@ -519,6 +584,28 @@
             }
           ],
           "default": null
+        },
+        "robots_txt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SiteFile"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "llms_txt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SiteFile"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -782,6 +869,74 @@
       "title": "Severity",
       "type": "string"
     },
+    "SiteFile": {
+      "additionalProperties": false,
+      "description": "A file at the site root that agents consult (robots.txt, llms.txt).\n\nFetched with the same AI profile as the page. A 404 is not an error: it just\nmeans the site has no such file.",
+      "properties": {
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "status_code": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status Code"
+        },
+        "content_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Content Type"
+        },
+        "found": {
+          "default": false,
+          "title": "Found",
+          "type": "boolean"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "title": "SiteFile",
+      "type": "object"
+    },
     "Stage": {
       "description": "Web fetch stage where information gets lost (plan: 1. 정적 검사).",
       "enum": [
@@ -805,6 +960,25 @@
           },
           "title": "Findings",
           "type": "array"
+        },
+        "checklist": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ChecklistItem"
+          },
+          "title": "Checklist",
+          "type": "array"
+        },
+        "metrics": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextMetrics"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "fact_locations": {
           "default": [],
@@ -867,6 +1041,47 @@
         "message"
       ],
       "title": "StaticFinding",
+      "type": "object"
+    },
+    "TextMetrics": {
+      "additionalProperties": false,
+      "description": "How much text survives each step on the way to the agent (characters).",
+      "properties": {
+        "rendered_text_chars": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rendered Text Chars"
+        },
+        "raw_text_chars": {
+          "minimum": 0,
+          "title": "Raw Text Chars",
+          "type": "integer"
+        },
+        "converted_chars": {
+          "minimum": 0,
+          "title": "Converted Chars",
+          "type": "integer"
+        },
+        "webfetch_chars": {
+          "minimum": 0,
+          "title": "Webfetch Chars",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "raw_text_chars",
+        "converted_chars",
+        "webfetch_chars"
+      ],
+      "title": "TextMetrics",
       "type": "object"
     },
     "WebFetchView": {
@@ -1001,6 +1216,14 @@
         }
       ],
       "default": null
+    },
+    "errors": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Errors",
+      "type": "array"
     }
   },
   "required": [

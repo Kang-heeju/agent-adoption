@@ -16,15 +16,18 @@ from agent_adoption.models.snapshot import (
     PageSnapshot,
     RawFetchResult,
     RenderResult,
+    SiteFile,
     WebFetchView,
 )
 from agent_adoption.models.static_check import (
+    ChecklistItem,
     FactCause,
     FactLocation,
     Severity,
     Stage,
     StaticCheckReport,
     StaticFinding,
+    TextMetrics,
 )
 from agent_adoption.models.truth import Fact, FactCategory, GroundTruth
 
@@ -34,6 +37,7 @@ __all__ = [
     "AccuracyReport",
     "AdoptionReport",
     "AnalysisResult",
+    "ChecklistItem",
     "Comparison",
     "ExtractionMode",
     "Fact",
@@ -49,9 +53,11 @@ __all__ = [
     "RawFetchResult",
     "RenderResult",
     "Severity",
+    "SiteFile",
     "Stage",
     "StaticCheckReport",
     "StaticFinding",
+    "TextMetrics",
     "WebFetchView",
     "analysis_json_schema",
 ]

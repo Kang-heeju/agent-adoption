@@ -20,6 +20,7 @@ class LlmUsage(FrozenModel):
 
 class AccuracyItem(FrozenModel):
     fact_key: str
+    trial: int = Field(default=0, ge=0)
     question: str
     expected: str
     answered: str | None = None  # None: the agent said the page does not say
@@ -31,10 +32,11 @@ class AccuracyReport(FrozenModel):
     """Answers from the web fetch output only, graded against the ground truth."""
 
     model: str
-    trials: int = Field(ge=0)
+    trials: int = Field(ge=0)  # answering runs that produced answers
     items: tuple[AccuracyItem, ...] = ()
-    accuracy: Probability
+    accuracy: Probability | None  # None: nothing to grade (no facts, every run failed)
     usage: LlmUsage | None = None
+    errors: tuple[str, ...] = ()  # failed runs, or why no question was asked
 
 
 class AdoptionReport(FrozenModel):

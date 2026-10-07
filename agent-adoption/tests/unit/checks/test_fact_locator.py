@@ -3,14 +3,11 @@ from agent_adoption.checks.page_texts import load_page_texts
 from agent_adoption.config import WebFetchConfig
 from agent_adoption.models import ExtractionMode, FactCause
 
-from .conftest import PageBuilder, fact, truth
-
-FULL = WebFetchConfig(mode=ExtractionMode.FULL)
+from ..pages import PageBuilder, fact, truth
 
 
 def causes(pages: PageBuilder, raw_html: str | None, rendered: str | None, **kwargs: object):
-    config = kwargs.pop("config", FULL)
-    directory, snapshot = pages.build(raw_html, rendered, config=config, **kwargs)  # type: ignore[arg-type]
+    directory, snapshot = pages.build(raw_html, rendered, **kwargs)  # type: ignore[arg-type]
     texts = load_page_texts(directory, snapshot)
     facts = truth(
         fact("price", "16,990원"),
@@ -18,7 +15,7 @@ def causes(pages: PageBuilder, raw_html: str | None, rendered: str | None, **kwa
         fact("spec_image", "출력 10W", from_image=True),
         fact("typo", "없는 값 123"),
     )
-    located = locate_facts(texts, facts, config)
+    located = locate_facts(texts, facts)
     return {location.fact_key: location for location in located}
 
 

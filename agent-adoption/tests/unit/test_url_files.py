@@ -38,3 +38,12 @@ def test_reads_excel_csv_saved_in_cp949(tmp_path: Path) -> None:
     path = tmp_path / "excel.csv"
     path.write_bytes("번호,URL\n1,https://a.com/상품\n".encode("cp949"))
     assert read_urls_file(path) == ["https://a.com/상품"]
+
+
+def test_finds_the_header_row_below_sheet_title_rows(tmp_path: Path) -> None:
+    path = tmp_path / "eval.csv"
+    path.write_text(
+        "평가셋 후보,,\n작성: 팀원,,\n,,\nNo.,쇼핑몰,URL\n1,무신사,https://a.com/1\n2,컬리,https://b.com/2\n",
+        encoding="utf-8",
+    )
+    assert read_urls_file(path) == ["https://a.com/1", "https://b.com/2"]

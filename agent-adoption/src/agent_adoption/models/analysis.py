@@ -24,6 +24,7 @@ class AnalysisResult(FrozenModel):
     ground_truth: GroundTruth | None = None
     baseline: MeasurementSet | None = None
     comparison: Comparison | None = None
+    errors: tuple[str, ...] = ()  # steps that failed; the others still ran
 
 
 def analysis_json_schema() -> dict[str, Any]:

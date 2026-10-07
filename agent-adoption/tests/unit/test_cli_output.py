@@ -10,6 +10,7 @@ from agent_adoption.models import (
     PageSnapshot,
     RawFetchResult,
     RenderResult,
+    SiteFile,
     WebFetchView,
 )
 
@@ -108,3 +109,17 @@ def test_flags_web_fetch_output_that_is_not_measurement_input() -> None:
     )
     lines = describe_snapshot(snapshot(raw=raw, webfetch=view))
     assert lines[-1].endswith("측정 제외 (차단·오류 응답)")
+
+
+def test_describes_site_files() -> None:
+    lines = describe_snapshot(
+        snapshot(
+            robots_txt=SiteFile(url="https://shop.example.com/robots.txt", found=True),
+            llms_txt=SiteFile(url="https://shop.example.com/llms.txt", error="HTTP 403 응답"),
+        )
+    )
+    assert lines[-1] == "사이트 파일: robots.txt 있음 · llms.txt 받지 못함 (HTTP 403 응답)"
+
+
+def test_older_snapshots_without_site_files_print_no_site_file_line() -> None:
+    assert not any(line.startswith("사이트 파일") for line in describe_snapshot(snapshot()))

@@ -1,10 +1,14 @@
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
+from agent_adoption import cli_analyze
 from agent_adoption.cli import main
-from agent_adoption.models import analysis_json_schema
+from agent_adoption.models import AnalysisResult, analysis_json_schema
+
+from ..unit.measure.fakes import FakeLlm
 
 pytestmark = pytest.mark.integration
 
@@ -62,3 +66,52 @@ def test_collect_without_urls_is_a_usage_error(capsys: pytest.CaptureFixture[str
 def test_schema_command_prints_the_analysis_schema(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["schema"]) == 0
     assert json.loads(capsys.readouterr().out) == analysis_json_schema()
+
+
+def _facts_then_answers(request: Any) -> dict[str, Any]:
+    if "facts" in request.schema["properties"]:
+        return {
+            "facts": [
+                {
+                    "key": "product_name",
+                    "label": "상품명",
+                    "value": "에어핏 무선이어폰 AF-10",
+                    "category": "name",
+                    "question": "상품명은?",
+                    "from_image": False,
+                },
+                {
+                    "key": "sale_price",
+                    "label": "판매가",
+                    "value": "129,000원",
+                    "category": "price",
+                    "question": "판매가는?",
+                    "from_image": False,
+                },
+            ]
+        }
+    return {"answers": [{"key": "product_name", "answer": "에어핏 무선이어폰 AF-10"}]}
+
+
+def test_analyze_runs_every_step_on_one_url(
+    fixture_server: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Week 2 milestone: one page gives a static check result and comprehension accuracy."""
+    monkeypatch.setattr(cli_analyze, "make_llm", lambda: FakeLlm(_facts_then_answers))
+    url = f"{fixture_server}/product_js_price.html"
+    out_dir, truth_dir = tmp_path / "snapshots", tmp_path / "truth"
+    args = ["analyze", url, "--out", str(out_dir), "--truth", str(truth_dir), "--allow-private"]
+
+    assert main(args) == 0
+
+    output = capsys.readouterr().out
+    assert "인지 정확도: 50% (1/2)" in output
+    assert "원인: JS 의존" in output  # the price is drawn by JavaScript
+    [saved] = list(out_dir.rglob("analysis.json"))
+    result = AnalysisResult.model_validate_json(saved.read_text(encoding="utf-8"))
+    assert result.static_check is not None and result.ground_truth is not None
+    assert result.baseline is not None and result.baseline.accuracy is not None
+    assert list(truth_dir.glob("*.json"))

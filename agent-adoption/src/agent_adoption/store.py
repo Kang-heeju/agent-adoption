@@ -1,7 +1,12 @@
 """Snapshot directory layout on disk.
 
     <out_dir>/<host>-<hash>/<UTC timestamp>/
-        raw.html  rendered.html  rendered.txt  screenshot.jpg  webfetch.md  snapshot.json
+        raw.html  rendered.html  rendered.txt  screenshot.jpg  webfetch.md
+        robots.txt  llms.txt  snapshot.json
+        static_check.json  accuracy.json  analysis.json   (analysis results)
+
+Ground truth is kept apart, one `<snapshot key>.json` per URL in a truth directory,
+so it survives re-collection and can be reviewed and committed (plan rule 4).
 
 Collected pages are third-party content: `data/` is gitignored and never committed.
 """
@@ -10,7 +15,9 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from agent_adoption.models import PageSnapshot
+from pydantic import BaseModel
+
+from agent_adoption.models import GroundTruth, PageSnapshot
 from agent_adoption.urls import snapshot_key
 
 RAW_HTML_FILE = "raw.html"
@@ -18,7 +25,13 @@ RENDERED_HTML_FILE = "rendered.html"
 RENDERED_TEXT_FILE = "rendered.txt"
 SCREENSHOT_FILE = "screenshot.jpg"
 WEBFETCH_FILE = "webfetch.md"
+ROBOTS_FILE = "robots.txt"
+LLMS_FILE = "llms.txt"
 SNAPSHOT_FILE = "snapshot.json"
+DEFAULT_TRUTH_DIR = Path("data/truth")
+STATIC_CHECK_FILE = "static_check.json"
+ACCURACY_FILE = "accuracy.json"
+ANALYSIS_FILE = "analysis.json"
 _TIMESTAMP_FORMAT = "%Y%m%dT%H%M%SZ"
 
 
@@ -29,6 +42,8 @@ class Artifacts:
     rendered_text: str | None = None
     screenshot: bytes | None = None
     markdown: str | None = None
+    robots_txt: str | None = None
+    llms_txt: str | None = None
 
 
 @dataclass(frozen=True)
@@ -40,6 +55,8 @@ class SavedFiles:
     rendered_text: str | None
     screenshot: str | None
     markdown: str | None
+    robots_txt: str | None = None
+    llms_txt: str | None = None
 
 
 def snapshot_dir(out_dir: Path, url: str, collected_at: datetime) -> Path:
@@ -73,6 +90,8 @@ def save_artifacts(directory: Path, artifacts: Artifacts) -> SavedFiles:
         rendered_text=_write_text(directory, RENDERED_TEXT_FILE, artifacts.rendered_text),
         screenshot=_write_bytes(directory, SCREENSHOT_FILE, artifacts.screenshot),
         markdown=_write_text(directory, WEBFETCH_FILE, artifacts.markdown),
+        robots_txt=_write_text(directory, ROBOTS_FILE, artifacts.robots_txt),
+        llms_txt=_write_text(directory, LLMS_FILE, artifacts.llms_txt),
     )
 
 
@@ -86,6 +105,43 @@ def save_snapshot(directory: Path, snapshot: PageSnapshot) -> Path:
 def load_snapshot(directory: Path) -> PageSnapshot:
     text = (directory / SNAPSHOT_FILE).read_text(encoding="utf-8")
     return PageSnapshot.model_validate_json(text)
+
+
+def save_model(directory: Path, name: str, model: BaseModel) -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / name
+    path.write_text(model.model_dump_json(indent=2), encoding="utf-8")
+    return path
+
+
+def find_snapshot_dirs(path: Path) -> list[Path]:
+    """Snapshot directories under `path`, the latest one per URL.
+
+    `path` may be a snapshot directory, a URL directory (its timestamped
+    snapshots), or a root holding URL directories.
+    """
+    if (path / SNAPSHOT_FILE).is_file():
+        return [path]
+    if not path.is_dir():
+        return []
+    children = sorted(child for child in path.iterdir() if child.is_dir())
+    snapshots = [child for child in children if (child / SNAPSHOT_FILE).is_file()]
+    if snapshots:  # a URL directory; timestamps (and -2 suffixes) sort chronologically
+        return [snapshots[-1]]
+    return [found for child in children for found in find_snapshot_dirs(child)]
+
+
+def truth_path(truth_dir: Path, url: str) -> Path:
+    return truth_dir / f"{snapshot_key(url)}.json"
+
+
+def find_truth(snapshot: PageSnapshot, source: Path) -> GroundTruth | None:
+    """Ground truth for a snapshot from `source`: a truth file, or a directory of
+    `<snapshot key>.json` files. None if there is none yet."""
+    candidate = truth_path(source, snapshot.url) if source.is_dir() else source
+    if not candidate.is_file():
+        return None
+    return GroundTruth.model_validate_json(candidate.read_text(encoding="utf-8"))
 
 
 def _write_text(directory: Path, name: str, content: str | None) -> str | None:

@@ -1,13 +1,15 @@
 """Simulate what a web-fetch AI agent reads from a page.
 
-Pipeline: original HTML (no JavaScript) -> main-content extraction -> markdown
--> length limit. Data that only lives in <script> (e.g. JSON-LD) or in images
-(except alt text) is lost along the way, as it is for any reader without a browser.
+Pipeline: original HTML (no JavaScript) -> conversion to markdown (whole page by
+default, or main-content extraction) -> length limit. Data that only lives in
+<script> (e.g. JSON-LD) or in images (except alt text) is lost along the way, as it
+is for any reader without a browser.
 
 This is a fixed, query-independent approximation, not a copy of any one product:
 real tools differ in extraction, count their limit in tokens rather than
-characters, and some pick query-relevant passages. Week 2 compares settings on the
-dev samples and fixes them; read results as "what this simulator sees".
+characters, and some pick query-relevant passages. The settings were fixed in
+week 2 on the dev samples (see WebFetchConfig); read results as "what this
+simulator sees".
 """
 
 import re
@@ -73,8 +75,21 @@ def _full_markdown(html: str) -> str:
     soup = BeautifulSoup(html, "html.parser")
     for tag in soup(_NON_CONTENT_TAGS):
         tag.decompose()
+    _drop_inline_data(soup)
     root = soup.body or soup
     return str(markdownify(str(root), heading_style="ATX", bullets="-"))
+
+
+def _drop_inline_data(soup: BeautifulSoup) -> None:
+    """Remove data: URIs (inline icons, base64 images): no words, only length.
+
+    Alt text and link text stay. Firecrawl drops base64 images by default for the
+    same reason; main-content extraction (trafilatura) already leaves them out.
+    """
+    for tag in soup.find_all(["img", "source", "a"]):
+        for attribute in ("src", "srcset", "href"):
+            if str(tag.get(attribute, "")).lstrip().lower().startswith("data:"):
+                del tag[attribute]
 
 
 def _normalize(markdown: str) -> str:

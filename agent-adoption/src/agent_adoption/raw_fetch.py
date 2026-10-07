@@ -26,8 +26,8 @@ _ACCEPT = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
 _FIRST_ERROR_STATUS = 400
 
 
-class _RedirectRefusedError(Exception):
-    """A redirect we will not follow; the message is user-facing."""
+class FetchError(Exception):
+    """The fetch got no response to use; the message is user-facing."""
 
 
 @dataclass(frozen=True)
@@ -37,7 +37,7 @@ class RawFetchOutcome:
 
 
 @dataclass(frozen=True)
-class _Download:
+class Download:
     response: httpx.Response
     body: bytes
     overflowed: bool
@@ -67,51 +67,65 @@ async def _fetch(
     }
     started = time.perf_counter()
     try:
-        async with asyncio.timeout(config.timeout_s):
-            download = await _download(client, url, config, allow_private)
-    except (TimeoutError, httpx.TimeoutException):
-        return _failure(identity, f"시간 초과 ({config.timeout_s}초 안에 받지 못함)", started)
-    except _RedirectRefusedError as exc:
+        fetched = await download(client, url, config, allow_private=allow_private)
+    except FetchError as exc:
         return _failure(identity, str(exc), started)
+    return _outcome(identity, fetched, config, started)
+
+
+async def download(
+    client: httpx.AsyncClient,
+    url: str,
+    config: FetchConfig,
+    *,
+    allow_private: bool = False,
+    accept: str = _ACCEPT,
+) -> Download:
+    """GET with the AI profile, redirects validated hop by hop, within `timeout_s`.
+
+    Raises `FetchError` with a user-facing message when there is no response to use.
+    """
+    try:
+        async with asyncio.timeout(config.timeout_s):
+            return await _follow_redirects(client, url, config, allow_private, accept)
+    except (TimeoutError, httpx.TimeoutException):
+        raise FetchError(f"시간 초과 ({config.timeout_s}초 안에 받지 못함)") from None
     except httpx.HTTPError as exc:
-        return _failure(identity, f"요청 실패: {type(exc).__name__}: {exc}", started)
-    return _outcome(identity, download, config, started)
+        raise FetchError(f"요청 실패: {type(exc).__name__}: {exc}") from None
 
 
-async def _download(
-    client: httpx.AsyncClient, url: str, config: FetchConfig, allow_private: bool
-) -> _Download:
-    headers = {"User-Agent": config.user_agent, "Accept": _ACCEPT}
+async def _follow_redirects(
+    client: httpx.AsyncClient, url: str, config: FetchConfig, allow_private: bool, accept: str
+) -> Download:
+    headers = {"User-Agent": config.user_agent, "Accept": accept}
     request = client.build_request("GET", url, headers=headers)
     for _ in range(config.max_redirects + 1):
         response = await client.send(request, stream=True, follow_redirects=False)
         try:
             if response.next_request is None:
                 body, overflowed = await _read_limited(response, config.max_bytes)
-                return _Download(response, body, overflowed)
+                return Download(response, body, overflowed)
         finally:
             await response.aclose()  # a redirect's body is discarded unread
         request = response.next_request
         _check_redirect_target(str(request.url), allow_private)
-    raise _RedirectRefusedError(f"리다이렉트가 {config.max_redirects}회를 넘었습니다.")
+    raise FetchError(f"리다이렉트가 {config.max_redirects}회를 넘었습니다.")
 
 
 def _check_redirect_target(url: str, allow_private: bool) -> None:
     try:
         validate_url(url, allow_private=allow_private)
     except InvalidUrlError as exc:
-        raise _RedirectRefusedError(
-            f"리다이렉트 대상을 따라가지 않았습니다 ({url}): {exc}"
-        ) from None
+        raise FetchError(f"리다이렉트 대상을 따라가지 않았습니다 ({url}): {exc}") from None
 
 
 def _outcome(
-    identity: dict[str, object], download: _Download, config: FetchConfig, started: float
+    identity: dict[str, object], fetched: Download, config: FetchConfig, started: float
 ) -> RawFetchOutcome:
-    response = download.response
+    response = fetched.response
     content_type = response.headers.get("content-type")
     html, encoding = (
-        decode_html(download.body, response.charset_encoding)
+        decode_html(fetched.body, response.charset_encoding)
         if _is_html(content_type)
         else (None, None)
     )
@@ -124,10 +138,10 @@ def _outcome(
             "content_type": content_type,
             "encoding": encoding,
             "elapsed_ms": _elapsed_ms(started),
-            "body_bytes": len(download.body),
+            "body_bytes": len(fetched.body),
             "blocked": verdict.blocked,
             "block_reason": verdict.reason,
-            "error": _body_error(response.status_code, html, content_type, download, config),
+            "error": _body_error(response.status_code, html, content_type, fetched, config),
         }
     )
     return RawFetchOutcome(result=result, html=html)
@@ -156,14 +170,14 @@ def _body_error(
     status_code: int,
     html: str | None,
     content_type: str | None,
-    download: _Download,
+    fetched: Download,
     config: FetchConfig,
 ) -> str | None:
     if status_code >= _FIRST_ERROR_STATUS:
         return f"HTTP {status_code} 오류 응답"
     if html is None:
         return f"HTML이 아닌 응답입니다 (content-type: {content_type})"
-    if download.overflowed:
+    if fetched.overflowed:
         return f"본문이 max_bytes({config.max_bytes})를 넘어 잘렸습니다"
     return None
 

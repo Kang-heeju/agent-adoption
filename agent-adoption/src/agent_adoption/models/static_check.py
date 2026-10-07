@@ -2,6 +2,8 @@
 
 from enum import StrEnum
 
+from pydantic import Field
+
 from agent_adoption.models.base import FrozenModel
 
 
@@ -55,6 +57,26 @@ class FactLocation(FrozenModel):
     cause: FactCause
 
 
+class ChecklistItem(FrozenModel):
+    """One Lighthouse-like check, judged on what the agent receives (the raw HTML)."""
+
+    code: str
+    label: str
+    passed: bool | None  # None: could not be checked (no raw page, file not collected)
+    detail: str | None = None
+
+
+class TextMetrics(FrozenModel):
+    """How much text survives each step on the way to the agent (characters)."""
+
+    rendered_text_chars: int | None = Field(default=None, ge=0)  # None: no render
+    raw_text_chars: int = Field(ge=0)  # visible without JavaScript
+    converted_chars: int = Field(ge=0)  # after conversion, before the length limit
+    webfetch_chars: int = Field(ge=0)  # what the agent finally reads
+
+
 class StaticCheckReport(FrozenModel):
     findings: tuple[StaticFinding, ...] = ()
+    checklist: tuple[ChecklistItem, ...] = ()
+    metrics: TextMetrics | None = None  # None: the agent got no page
     fact_locations: tuple[FactLocation, ...] = ()  # empty without ground truth

@@ -69,6 +69,21 @@ class WebFetchView(FrozenModel):
     error: str | None = None
 
 
+class SiteFile(FrozenModel):
+    """A file at the site root that agents consult (robots.txt, llms.txt).
+
+    Fetched with the same AI profile as the page. A 404 is not an error: it just
+    means the site has no such file.
+    """
+
+    url: str
+    status_code: int | None = None
+    content_type: str | None = None
+    found: bool = False  # 200 with a text body, not an HTML page served in its place
+    file: str | None = None  # saved copy, relative to the snapshot directory
+    error: str | None = None
+
+
 class PageSnapshot(FrozenModel):
     schema_version: str = SCHEMA_VERSION
     snapshot_id: str
@@ -77,6 +92,8 @@ class PageSnapshot(FrozenModel):
     raw: RawFetchResult
     rendered: RenderResult | None = None
     webfetch: WebFetchView | None = None
+    robots_txt: SiteFile | None = None  # None: not collected (snapshots before week 2)
+    llms_txt: SiteFile | None = None
 
     @property
     def has_agent_view(self) -> bool:

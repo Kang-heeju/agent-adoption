@@ -44,6 +44,10 @@ class GroundTruth(FrozenModel):
     extractor_model: str | None = None  # None: written by a person
     usage: LlmUsage | None = None
 
+    @property
+    def fact_keys(self) -> tuple[str, ...]:
+        return tuple(fact.key for fact in self.facts)
+
     @model_validator(mode="after")
     def _keys_are_unique(self) -> "GroundTruth":
         keys = [fact.key for fact in self.facts]

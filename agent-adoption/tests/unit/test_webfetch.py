@@ -116,3 +116,29 @@ class TestNoscript:
     def test_noscript_text_is_kept_in_both_modes(self, mode: ExtractionMode) -> None:
         page = html_to_markdown(self.HTML, WebFetchConfig(mode=mode, min_main_chars=0))
         assert "판매가 100,000원" in page.markdown
+
+
+class TestInlineData:
+    """Inline data: URIs carry no words, only budget-eating noise (cf. Firecrawl's
+    removeBase64Images default)."""
+
+    SVG = "data:image/svg+xml,%3csvg%20width='24'%3e%3cpath%20d='M1%202'/%3e%3c/svg%3e"
+
+    @pytest.mark.parametrize("mode", list(ExtractionMode))
+    def test_data_uri_images_keep_their_alt_but_lose_the_data(self, mode: ExtractionMode) -> None:
+        body = "<p>" + "매일두유 상품 설명입니다. " * 30 + "</p>"
+        image = f'<img src="{self.SVG}" alt="두유 사진">'
+        html = f"<html><body><article>{body}{image}</article></body></html>"
+        page = html_to_markdown(html, WebFetchConfig(mode=mode, min_main_chars=50))
+        assert "data:image" not in page.markdown
+        assert "%3csvg" not in page.markdown
+
+    def test_regular_image_urls_are_kept(self) -> None:
+        page = html_to_markdown('<img src="https://cdn.example.com/a.jpg" alt="스피커">', FULL)
+        assert "https://cdn.example.com/a.jpg" in page.markdown
+        assert "스피커" in page.markdown
+
+    def test_data_uri_links_are_dropped_too(self) -> None:
+        page = html_to_markdown(f'<a href="{self.SVG}">아이콘 받기</a>', FULL)
+        assert "아이콘 받기" in page.markdown
+        assert "data:" not in page.markdown

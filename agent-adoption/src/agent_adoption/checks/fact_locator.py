@@ -9,38 +9,25 @@ in no text, seen in screenshot -> IMAGE_ONLY
 in no text at all              -> NOT_FOUND (check how the value was written)
 """
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 from agent_adoption.checks.page_texts import PageTexts
-from agent_adoption.config import WebFetchConfig
-from agent_adoption.matching import TextIndex, markdown_to_text
+from agent_adoption.matching import TextIndex
 from agent_adoption.models import Fact, FactCause, FactLocation, GroundTruth
-from agent_adoption.webfetch import html_to_markdown
 
 
-def locate_facts(
-    texts: PageTexts, truth: GroundTruth, config: WebFetchConfig
-) -> tuple[FactLocation, ...]:
+def locate_facts(texts: PageTexts, truth: GroundTruth) -> tuple[FactLocation, ...]:
     rendered = TextIndex(texts.rendered_text or "")
-    if texts.raw_html is None or not texts.agent_got_page:
+    if not texts.agent_got_page:
         return tuple(_blocked(fact, rendered) for fact in truth.facts)
     indexes = _Indexes(
         webfetch=TextIndex(texts.webfetch_text),
-        full=TextIndex(full_conversion(texts.raw_html, config)),
+        full=TextIndex(texts.converted_text),
         raw_text=TextIndex(texts.raw_text),
         raw_source=TextIndex(texts.raw_source),
         rendered=rendered,
     )
     return tuple(_locate(fact, indexes) for fact in truth.facts)
-
-
-def full_conversion(raw_html: str, config: WebFetchConfig) -> str:
-    """The web fetch conversion with the length limit lifted ("" if conversion fails)."""
-    unlimited = replace(config, max_chars=max(len(raw_html), 1))
-    try:
-        return markdown_to_text(html_to_markdown(raw_html, unlimited).markdown)
-    except Exception:  # third-party parsers; the collector already recorded the failure
-        return ""
 
 
 @dataclass(frozen=True, kw_only=True)

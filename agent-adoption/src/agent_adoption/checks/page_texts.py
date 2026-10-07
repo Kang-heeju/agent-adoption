@@ -6,8 +6,10 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
+from agent_adoption.config import WebFetchConfig
 from agent_adoption.matching import markdown_to_text
 from agent_adoption.models import PageSnapshot
+from agent_adoption.webfetch import html_to_markdown
 
 # <noscript> stays: without JavaScript its content is what a reader actually sees.
 _INVISIBLE_TAGS = ("script", "style", "template", "head")
@@ -20,22 +22,32 @@ class PageTexts:
     agent_got_page: bool  # False: blocked, error status, or nothing received
     raw_text: str  # visible text of the raw HTML, no JavaScript
     raw_source: str  # the raw HTML with \\uXXXX escapes in script data decoded
+    converted_text: str  # the web fetch conversion before the length limit, markup removed
+    webfetch_text: str  # web fetch markdown with markup removed: what the agent reads
+    rendered_html: str | None
     rendered_text: str | None
-    webfetch_text: str  # web fetch markdown with markup removed
+    robots_txt: str | None
 
 
 def load_page_texts(directory: Path, snapshot: PageSnapshot) -> PageTexts:
-    raw_html = _read(directory, snapshot.raw.html_file)
-    rendered = snapshot.rendered
-    markdown = _read(directory, snapshot.webfetch.markdown_file if snapshot.webfetch else None)
     raw = snapshot.raw
+    raw_html = _read(directory, raw.html_file)
+    agent_got_page = raw_html is not None and not raw.blocked and raw.error is None
+    rendered = snapshot.rendered
+    webfetch = snapshot.webfetch
+    robots = snapshot.robots_txt
     return PageTexts(
         raw_html=raw_html,
-        agent_got_page=raw_html is not None and not raw.blocked and raw.error is None,
+        agent_got_page=agent_got_page,
         raw_text=visible_text(raw_html) if raw_html else "",
         raw_source=_decode_unicode_escapes(raw_html or ""),
+        converted_text=_full_conversion(raw_html, snapshot) if agent_got_page else "",
+        webfetch_text=markdown_to_text(
+            _read(directory, webfetch.markdown_file if webfetch else None) or ""
+        ),
+        rendered_html=_read(directory, rendered.html_file if rendered else None),
         rendered_text=_read(directory, rendered.text_file if rendered else None),
-        webfetch_text=markdown_to_text(markdown or ""),
+        robots_txt=_read(directory, robots.file if robots else None),
     )
 
 
@@ -44,6 +56,21 @@ def visible_text(html: str) -> str:
     for tag in soup(_INVISIBLE_TAGS):
         tag.decompose()
     return soup.get_text("\n")
+
+
+def _full_conversion(raw_html: str | None, snapshot: PageSnapshot) -> str:
+    """Repeat the snapshot's conversion with the length limit lifted ("" if it fails)."""
+    if not raw_html or snapshot.webfetch is None:
+        return ""
+    # The recorded used_mode, not the requested one: a fallback to FULL already happened.
+    unlimited = WebFetchConfig(
+        mode=snapshot.webfetch.used_mode, max_chars=max(len(raw_html), 1), min_main_chars=0
+    )
+    try:
+        converted = html_to_markdown(raw_html, unlimited, url=snapshot.raw.final_url)
+    except Exception:  # third-party parsers; the collector already recorded the failure
+        return ""
+    return markdown_to_text(converted.markdown)
 
 
 def _decode_unicode_escapes(text: str) -> str:

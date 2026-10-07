@@ -40,6 +40,21 @@ async def test_collects_raw_rendered_screenshot_and_webfetch_view(
     assert load_snapshot(page.directory) == snapshot
 
 
+async def test_collects_robots_txt_and_records_a_missing_llms_txt(
+    fixture_server: str, tmp_path: Path
+) -> None:
+    config = replace(config_for(tmp_path), skip_render=True)
+    page = await collect_page(f"{fixture_server}/product_static.html", config)
+    robots, llms = page.snapshot.robots_txt, page.snapshot.llms_txt
+
+    assert robots is not None and robots.found and robots.file == "robots.txt"
+    assert robots.url == f"{fixture_server}/robots.txt"
+    assert "GPTBot" in (page.directory / "robots.txt").read_text(encoding="utf-8")
+    assert llms is not None and not llms.found and llms.status_code == 404
+    assert llms.error is None and llms.file is None
+    assert not (page.directory / "llms.txt").exists()
+
+
 async def test_skip_render_collects_only_what_the_agent_sees(
     fixture_server: str, tmp_path: Path
 ) -> None:

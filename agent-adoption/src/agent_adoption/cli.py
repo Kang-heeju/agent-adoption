@@ -1,6 +1,11 @@
 """Command line entry point.
 
 agent-adoption collect URL [URL ...] [--urls-file pages.csv] [--no-render]
+agent-adoption check SNAPSHOT_DIR [...] [--truth DIR] [--csv summary.csv]
+agent-adoption truth SNAPSHOT_DIR [...] [--truth DIR]          (model, paid)
+agent-adoption accuracy SNAPSHOT_DIR [...] [--truth DIR]       (model, paid)
+agent-adoption analyze URL [URL ...]                           (all of the above)
+agent-adoption export-review --out review.csv / import-review review.csv
 agent-adoption schema
 """
 
@@ -11,6 +16,8 @@ from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
 
+from agent_adoption import cli_analyze, cli_check, cli_measure, cli_review
+from agent_adoption.cli_check import EXIT_OK, EXIT_SOME_FAILED, EXIT_USAGE
 from agent_adoption.cli_output import print_result
 from agent_adoption.collector import collect_many
 from agent_adoption.config import (
@@ -23,17 +30,13 @@ from agent_adoption.config import (
 from agent_adoption.models import ExtractionMode, analysis_json_schema
 from agent_adoption.url_files import read_urls_file
 
-EXIT_OK = 0
-EXIT_SOME_FAILED = 1
-EXIT_USAGE = 2
+__all__ = ["EXIT_OK", "EXIT_SOME_FAILED", "EXIT_USAGE", "main"]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
-    if args.command == "schema":
-        print(json.dumps(analysis_json_schema(), ensure_ascii=False, indent=2))
-        return EXIT_OK
-    return _run_collect(args)
+    exit_code: int = args.handler(args)
+    return exit_code
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -67,9 +70,20 @@ def _build_parser() -> argparse.ArgumentParser:
     collect.add_argument(
         "--allow-private", action="store_true", help="로컬·내부망 주소 허용 (테스트 전용)"
     )
+    collect.set_defaults(handler=_run_collect)
 
-    commands.add_parser("schema", help="분석 결과 JSON Schema를 출력합니다.")
+    cli_check.register(commands)
+    cli_measure.register(commands)
+    cli_analyze.register(commands)
+    cli_review.register(commands)
+    schema = commands.add_parser("schema", help="분석 결과 JSON Schema를 출력합니다.")
+    schema.set_defaults(handler=_run_schema)
     return parser
+
+
+def _run_schema(args: argparse.Namespace) -> int:
+    print(json.dumps(analysis_json_schema(), ensure_ascii=False, indent=2))
+    return EXIT_OK
 
 
 def _run_collect(args: argparse.Namespace) -> int:

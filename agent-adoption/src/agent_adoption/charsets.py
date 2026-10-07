@@ -15,7 +15,8 @@ _META_CHARSET = re.compile(
     rb"""<meta[^>]+charset\s*=\s*["']?\s*([A-Za-z0-9_\-.:]+)""", re.IGNORECASE
 )
 # EUC-KR pages routinely contain CP949-only characters; CP949 is the safe superset.
-_ALIASES = {"euc-kr": "cp949", "euc_kr": "cp949", "ks_c_5601-1987": "cp949"}
+_KOREAN_LEGACY = "cp949"
+_ALIASES = {"euc-kr": _KOREAN_LEGACY, "euc_kr": _KOREAN_LEGACY, "ks_c_5601-1987": _KOREAN_LEGACY}
 _BOMS = (
     (codecs.BOM_UTF8, "utf-8-sig"),
     (codecs.BOM_UTF16_LE, "utf-16"),
@@ -51,3 +52,21 @@ def _is_text_encoding(name: str) -> bool:
     except (LookupError, UnicodeError):
         return False
     return True
+
+
+def decode_text(body: bytes, header_charset: str | None) -> str:
+    """Decode a plain text file (robots.txt, llms.txt). Undecodable bytes become U+FFFD.
+
+    Text files carry no <meta> charset, and Korean sites still serve EUC-KR files
+    without declaring it, so undeclared bodies try UTF-8 first and then CP949.
+    """
+    boms = [name for bom, name in _BOMS if body.startswith(bom)]
+    header = [_ALIASES.get(header_charset.lower(), header_charset)] if header_charset else []
+    for name in (*boms, *header, DEFAULT_ENCODING, _KOREAN_LEGACY):
+        if not _is_text_encoding(name):
+            continue
+        try:
+            return body.decode(name).removeprefix("\ufeff")
+        except UnicodeDecodeError:
+            continue
+    return body.decode(DEFAULT_ENCODING, errors="replace").removeprefix("\ufeff")

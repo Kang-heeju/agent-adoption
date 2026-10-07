@@ -1,4 +1,5 @@
-"""Collect one URL: raw fetch and browser render in parallel, then the web fetch view.
+"""Collect one URL: raw fetch, browser render and site files in parallel, then the web
+fetch view.
 
 Each stage records its own failure, so a snapshot is saved even when the site
 blocks us or the browser fails: "the agent got nothing" is itself a result.
@@ -16,9 +17,10 @@ from playwright.async_api import Error as PlaywrightError
 
 from agent_adoption.config import CollectConfig
 from agent_adoption.errors import InvalidUrlError
-from agent_adoption.models import FrozenModel, PageSnapshot, RenderResult, WebFetchView
+from agent_adoption.models import PageSnapshot, RenderResult, SiteFile, WebFetchView
 from agent_adoption.raw_fetch import RawFetchOutcome, fetch_raw
 from agent_adoption.renderer import RenderOutcome, render_page
+from agent_adoption.site_files import LLMS_TXT, ROBOTS_TXT, SiteFileOutcome, fetch_site_files
 from agent_adoption.store import (
     Artifacts,
     SavedFiles,
@@ -55,20 +57,24 @@ async def collect_page(
     """Collect one page. Raises `InvalidUrlError` before any request for bad input."""
     normalized = validate_url(url, allow_private=config.allow_private)
     collected_at = datetime.now(UTC)
-    raw, rendered = await asyncio.gather(
+    raw, rendered, site_files = await asyncio.gather(
         fetch_raw(normalized, config.fetch, allow_private=config.allow_private),
         _maybe_render(normalized, config, browser),
+        fetch_site_files(normalized, config.fetch, allow_private=config.allow_private),
     )
     converted, convert_error = _convert(raw, config)
     directory = claim_dir(snapshot_dir(config.out_dir, normalized, collected_at))
-    saved = save_artifacts(directory, _artifacts(raw, rendered, converted))
+    robots, llms = site_files[ROBOTS_TXT], site_files[LLMS_TXT]
+    saved = save_artifacts(directory, _artifacts(raw, rendered, converted, robots, llms))
     snapshot = PageSnapshot(
         snapshot_id=directory.relative_to(config.out_dir).as_posix(),
         url=normalized,
         collected_at=collected_at,
-        raw=_with_updates(raw.result, html_file=saved.raw_html),
+        raw=raw.result.updated(html_file=saved.raw_html),
         rendered=_rendered_model(rendered, saved),
         webfetch=_webfetch_model(converted, convert_error, config, saved),
+        robots_txt=_site_file_model(robots, saved.robots_txt),
+        llms_txt=_site_file_model(llms, saved.llms_txt),
     )
     save_snapshot(directory, snapshot)
     return CollectedPage(snapshot=snapshot, directory=directory)
@@ -144,7 +150,11 @@ async def _maybe_render(
 
 
 def _artifacts(
-    raw: RawFetchOutcome, rendered: RenderOutcome | None, converted: ConvertedPage | None
+    raw: RawFetchOutcome,
+    rendered: RenderOutcome | None,
+    converted: ConvertedPage | None,
+    robots: SiteFileOutcome,
+    llms: SiteFileOutcome,
 ) -> Artifacts:
     return Artifacts(
         raw_html=raw.html,
@@ -152,14 +162,19 @@ def _artifacts(
         rendered_text=rendered.text if rendered else None,
         screenshot=rendered.screenshot if rendered else None,
         markdown=converted.markdown if converted else None,
+        robots_txt=robots.text,
+        llms_txt=llms.text,
     )
+
+
+def _site_file_model(outcome: SiteFileOutcome, saved_file: str | None) -> SiteFile:
+    return outcome.result.updated(file=saved_file)
 
 
 def _rendered_model(rendered: RenderOutcome | None, saved: SavedFiles) -> RenderResult | None:
     if rendered is None:
         return None
-    return _with_updates(
-        rendered.result,
+    return rendered.result.updated(
         html_file=saved.rendered_html,
         text_file=saved.rendered_text,
         screenshot_file=saved.screenshot,
@@ -202,8 +217,3 @@ def _webfetch_model(
         max_chars=config.webfetch.max_chars,
         markdown_file=saved.markdown,
     )
-
-
-def _with_updates[M: FrozenModel](model: M, **updates: object) -> M:
-    """Validated copy of a frozen model with some fields replaced."""
-    return type(model).model_validate({**model.model_dump(), **updates})

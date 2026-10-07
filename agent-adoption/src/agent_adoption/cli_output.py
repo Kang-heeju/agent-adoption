@@ -6,6 +6,7 @@ from agent_adoption.models import (
     PageSnapshot,
     RawFetchResult,
     RenderResult,
+    SiteFile,
     WebFetchView,
 )
 
@@ -29,7 +30,23 @@ def describe_snapshot(snapshot: PageSnapshot) -> list[str]:
     if snapshot.webfetch is not None:
         view = _describe_webfetch(snapshot.webfetch, snapshot.has_agent_view)
         lines.append(f"web fetch  : {view}")
+    site_files = [
+        _describe_site_file(name, site_file)
+        for name, site_file in (
+            ("robots.txt", snapshot.robots_txt),
+            ("llms.txt", snapshot.llms_txt),
+        )
+        if site_file is not None
+    ]
+    if site_files:
+        lines.append(f"사이트 파일: {' · '.join(site_files)}")
     return lines
+
+
+def _describe_site_file(name: str, site_file: SiteFile) -> str:
+    if site_file.error:
+        return f"{name} 받지 못함 ({site_file.error})"
+    return f"{name} {'있음' if site_file.found else '없음'}"
 
 
 def _describe_raw(raw: RawFetchResult) -> str:

@@ -143,3 +143,32 @@ class CollectConfig:
     out_dir: Path = Path("data/snapshots")
     allow_private: bool = False
     skip_render: bool = False
+
+
+@dataclass(frozen=True)
+class MeasureConfig:
+    """Language-model measurements (week 2): ground truth and comprehension accuracy.
+
+    Ground truth is extracted once per page by a strong model from what humans see
+    (rendered text + screenshot tiles) and then reviewed by a person. Answers come
+    from a cheaper model that sees only the web fetch output, as an agent would.
+    """
+
+    truth_model: str = "claude-opus-5-5"
+    answer_model: str = "claude-haiku-4-5-20251001"
+    tile_height: int = 1500  # px; under the ~1568px edge where models downscale images
+    max_tiles: int = 14  # covers the 20,000px screenshot cap
+    max_truth_text_chars: int = 60_000
+    truth_max_tokens: int = 4096
+    answer_max_tokens: int = 2048
+    trials: int = 1  # answering runs per page; accuracy averages over all of them
+
+    def __post_init__(self) -> None:
+        _require_positive(
+            tile_height=self.tile_height,
+            max_tiles=self.max_tiles,
+            max_truth_text_chars=self.max_truth_text_chars,
+            truth_max_tokens=self.truth_max_tokens,
+            answer_max_tokens=self.answer_max_tokens,
+            trials=self.trials,
+        )
