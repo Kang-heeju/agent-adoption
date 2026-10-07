@@ -12,12 +12,13 @@
 | `docs/` | 계획서(`weekly-plan.md`), 주간 보고(`weekly-report.md`: 작업을 마치면 계획서 주차 기준으로 해당 주차에 기록) |
 | `agent-adoption/` | 시스템 코드 (Python 패키지 `agent_adoption`) |
 | `agent-adoption/schema/` | 결과 JSON 스키마 (Pydantic 모델에서 생성, 프론트와의 계약) |
-| `agent-adoption/samples/` | 개발용 샘플 페이지 URL 목록 |
+| `agent-adoption/samples/` | 개발용 샘플 페이지 URL 목록과 검수한 정답(`dev_truth/`) |
+| `agent-adoption/eval/` | 평가셋 후보 수집·정적 검사 결과, 검수한 평가셋 정답 |
 | `agent-adoption/data/` | 수집한 페이지 (gitignore, **절대 커밋 금지**: 제3자 저작물) |
 
 ## 스택
 
-- 백엔드: Python 3.12, uv, httpx, Playwright(Chromium), trafilatura, markdownify, Pydantic v2. API는 5주차에 FastAPI로 추가
+- 백엔드: Python 3.12, uv, httpx, Playwright(Chromium), trafilatura, markdownify, Pydantic v2, Protego(robots.txt), Anthropic SDK(structured outputs), Pillow. API는 5주차에 FastAPI로 추가
 - 프론트: React + TypeScript + Vite (6주차 예정)
 
 ## 명령어 (`agent-adoption/`에서 실행)
@@ -30,13 +31,18 @@ uv run pytest --cov --cov-report=term-missing
 uv run pytest -m "not integration"        # 브라우저 없이 빠른 테스트만
 uv run ruff check . && uv run ruff format --check .
 uv run mypy
-uv run agent-adoption collect <URL>       # 페이지 수집 + web fetch 결과 생성
+uv run agent-adoption collect <URL>       # 페이지 수집 + web fetch 결과 + robots.txt·llms.txt
+uv run agent-adoption check <스냅샷 폴더> --truth samples/dev_truth   # 정적 검사 (무료)
+uv run agent-adoption truth <스냅샷 폴더>     # 정답 추출 (ANTHROPIC_API_KEY, 유료)
+uv run agent-adoption accuracy <스냅샷 폴더>  # 인지 정확도 (ANTHROPIC_API_KEY, 유료)
+uv run agent-adoption analyze <URL>       # 수집 → 정답 → 정적 검사 → 인지 정확도
+uv run agent-adoption export-review --out review.csv   # 정답 검수 시트 (import-review로 반영)
 uv run agent-adoption schema              # 결과 JSON 스키마 출력
 ```
 
 ## 핵심 설계 원칙 (계획서의 절대 규칙 요약)
 
-1. **측정 입력은 web fetch 재현 결과**(원본 HTML → 본문 추출 → 마크다운 → 길이 제한). 렌더링 HTML·스크린샷은 진단과 정답 추출에만 쓴다.
+1. **측정 입력은 web fetch 재현 결과**(원본 HTML → 마크다운 전체 변환 → 30,000자 제한, 2주차 확정). 렌더링 HTML·스크린샷은 진단과 정답 추출에만 쓴다.
 2. **수정은 표현만.** 가격·스펙 등 사실 값은 바꾸지 않는다.
 3. **평가셋은 시험용.** 개발·튜닝은 `samples/`의 개발용 페이지로 한다.
 4. **수집한 페이지는 커밋하지 않는다.** URL 목록, 질의, 정답만 커밋한다.
@@ -48,6 +54,6 @@ uv run agent-adoption schema              # 결과 JSON 스키마 출력
 - **에러 처리:** 외부 호출(HTTP, 브라우저)은 실패를 결과 객체의 `error` 필드로 기록하고, 한 단계가 실패해도 나머지 단계는 진행한다. 조용히 삼키지 않는다.
 - **입력 검증:** URL은 `agent_adoption.urls.validate_url`을 거친다 (http/https만, 사설 IP 차단).
 - **테스트:** TDD. 외부 네트워크에 의존하는 테스트는 쓰지 않는다. HTTP는 `httpx.MockTransport`, 브라우저 테스트는 로컬 HTTP 서버 + `@pytest.mark.integration`. 커버리지 80% 이상.
-- **비밀값:** API 키는 환경변수로만. 코드·커밋에 넣지 않는다.
+- **비밀값:** API 키는 환경변수(`ANTHROPIC_API_KEY`)로만. 코드·커밋에 넣지 않는다. 모델 호출은 `measure/llm.py`의 `LlmClient`를 거치고, 테스트는 `tests/unit/measure/fakes.py`의 가짜 모델을 쓴다.
 - **문서:** 한국어로 쓴다. 마크다운에서 범위는 `4–5개`처럼 `–`로 쓴다 (`~`는 GitHub에서 취소선으로 렌더링됨).
 - **커밋 메시지:** `<type>: <설명>` (feat, fix, refactor, docs, test, chore, perf, ci). 설명은 한국어.

@@ -1,0 +1,31 @@
+﻿번호,쇼핑몰,카테고리,URL,수집 가능(리드 기입),수집 불가 사유,원본/렌더링 텍스트 비율,정적 검사 주요 지적,평가셋 제안
+1,컬리 (Kurly),식품 / 냉동/간편식,https://www.kurly.com/goods/5064016,O,,0.60,alt 없는 이미지,포함
+2,올리브영,뷰티 / 클렌징,https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?dispCatNo=1000001001000040002&goodsNo=A000000231603&trackingCd=Result_5,X,접근 거부 응답 (HTTP 403) · 브라우저로는 열림,,,제외: AI 에이전트 요청이 차단되어 측정 불가
+3,11번가,가전/공구 / 주방·식품가공 기기,https://www.11st.co.kr/products/2204422300,O,,0.43,JS 의존(원본 텍스트 43%),포함
+4,무신사,생활 / 겨울용품/핫팩,https://www.musinsa.com/products/5912308,O,,0.24,"JS 의존(원본 텍스트 24%), JSON-LD 상품 정보 없음",포함
+5,29CM,리빙 / 화병/인테리어 소품,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,O,,0.00,JS 의존(원본 텍스트 0%),포함
+6,옥션,식품 / 육가공/간편식,https://itempage3.auction.co.kr/detailview.aspx?ItemNo=C336111694,X,접근 거부 응답 (HTTP 403) · 브라우저로는 열림 · robots.txt는 ChatGPT-User 허용,,,제외: AI 에이전트 요청이 차단되어 측정 불가
+7,G마켓,식품 / 과자/스낵,https://item.gmarket.co.kr/Item?goodscode=4174054918,X,접근 거부 응답 (HTTP 403) · robots.txt는 ChatGPT-User 허용,,,제외: AI 에이전트 요청이 차단되어 측정 불가
+8,지그재그,패션잡화 / 가방,https://zigzag.kr/catalog/products/139150406,O,,0.17,"JS 의존(원본 텍스트 17%), JSON-LD 상품 정보 없음",포함
+9,오늘의집,가구/리빙 / 주방수납장/렌지대,https://store.ohou.se/goods/3097767,X,접근 거부 응답 (HTTP 403),,,제외: AI 에이전트 요청이 차단되어 측정 불가
+10,삼성닷컴,디지털 / 스마트폰,https://www.samsung.com/sec/smartphones/galaxy-s26-ultra/buy/,O,,1.81,"길이 제한으로 잘림, alt 없는 이미지",포함
+11,IKEA 코리아,가구 / 가구 부품/도어,https://www.ikea.com/kr/ko/p/oxberg-panel-glass-door-black-oak-effect-00477375/,O,,0.76,JSON-LD 상품 정보 없음,포함
+12,KREAM,패션 / 스니커즈/리셀,https://kream.co.kr/products/469828,O,,1.43,alt 없는 이미지,포함
+13,롯데ON,패션잡화 / 백팩,https://www.lotteon.com/p/product/LE1222025298,X,봇 차단 챌린지 스크립트 (_incapsula_resource) · 브라우저로는 열림 · robots.txt는 ChatGPT-User 허용,,,제외: AI 에이전트 요청이 차단되어 측정 불가
+14,텐바이텐 (10x10),주방/생활 / 텀블러,https://www.10x10.co.kr/shopping/category_Prd.asp?itemid=5934893,O,,0.50,alt 없는 이미지,포함
+15,핫트랙스,뷰티/생활 / 향수,https://hottracks.kyobobook.co.kr/gift/detail/S000215615908,O,,0.23,"JS 의존(원본 텍스트 23%), JSON-LD 상품 정보 없음",포함
+16,YES24,도서 / 한국 소설,https://www.yes24.com/product/goods/13137546,O,,2.25,"길이 제한으로 잘림, alt 없는 이미지",포함
+17,아모레몰,식품 / 차/선물세트,https://www.amoremall.com/kr/ko/product/detail?onlineProdCode=411110000813&onlineProdSn=66860,O,,0.99,,포함 (대조군: 정적 검사 지적 없음)
+18,COSRX 공식몰,뷰티 / 스킨케어 패드,https://www.cosrx.co.kr/m/product.html?GfDT=aWt3UA%3D%3D&branduid=1177515&cur_code=070004001&mcode=004&scode=001&search=&sort=manual&type=Y&xcode=070,O,,1.19,alt 없는 이미지,포함
+19,라운드랩 공식몰,뷰티 / 토너,https://roundlab.co.kr/product/1025-%EB%8F%85%EB%8F%84-%ED%86%A0%EB%84%88-%EB%8C%80%EC%9A%A9%EB%9F%89-500ml/14/category/50/display/1/,O,,4.45,"alt 없는 이미지, meta description 없음",포함
+20,Apple Korea,디지털 / 스마트폰,https://www.apple.com/kr/shop/buy-iphone/iphone-17/15.9cm-%EB%94%94%EC%8A%A4%ED%94%8C%EB%A0%88%EC%9D%B4-256gb-%EB%B8%94%EB%9E%99,O,,1.04,,"예비: 정적 검사 지적 없음, 삼성닷컴과 같은 스마트폰 카테고리"
+21,이랜드몰,유아동 / 아동복 세트,https://www.elandmall.co.kr/i/item?itemNo=2403059985&lowerVendNo=LV21028071,O,,1.61,"robots.txt가 AI 검색·사용자 봇 차단, 길이 제한으로 잘림, JSON-LD 상품 정보 없음, alt 없는 이미지",포함
+22,SSF SHOP,패션 / 아우터/패딩,https://www.ssfshop.com/8-seconds/GM0025092992761/good,X,봇 차단 챌린지 스크립트 (_incapsula_resource) · 브라우저로는 열림 · robots.txt는 ChatGPT-User 허용,,,제외: AI 에이전트 요청이 차단되어 측정 불가
+23,코오롱몰,주방 / 조리도구,https://www.kolonmall.com/Product/K1738653899743019RE01,O,,0.39,"JS 의존(원본 텍스트 39%), alt 없는 이미지",포함
+24,EQL,식품 / 스낵/가공식품,https://www.eqlstore.com/product/GPA924091294321/detail,O,,3.06,"robots.txt가 AI 검색·사용자 봇 차단, alt 없는 이미지",포함
+25,LG전자,가전/부품 / 냉장고 액세서리,https://www.lge.co.kr/care-accessories/upper-lower-refrigeration/aap73693011,O,,9.75,"길이 제한으로 잘림, meta description 없음",포함
+26,Logitech Korea,디지털 / 마우스/주변기기,https://www.logitech.com/ko-kr/shop/p/m550-signature-wireless-mouse,O,,1.68,,포함 (대조군: 정적 검사 지적 없음)
+27,신세계몰,반려동물 / 고양이 사료,https://shinsegaemall.ssg.com/item/itemView.ssg?itemId=1000685285293&siteNo=6004&salestrNo=6005,X,접근 거부 응답 (HTTP 403) · robots.txt는 ChatGPT-User 허용,,robots.txt가 AI 검색·사용자 봇 차단,제외: AI 에이전트 요청이 차단되어 측정 불가
+28,Nike Korea,패션 / 남성 팬츠,https://www.nike.com/kr/t/%EB%82%98%EC%9D%B4%ED%82%A4-24-7-%ED%8D%BC%ED%8E%99%ED%8A%B8%EC%8A%A4%ED%8A%B8%EB%A0%88%EC%B9%98-%EB%82%A8%EC%84%B1-%EB%93%9C%EB%9D%BC%EC%9D%B4-%ED%95%8F-%EB%A0%88%EA%B7%A4%EB%9F%AC-%EC%B9%98%EB%85%B8-%ED%8C%AC%EC%B8%A0-KYMAS3L5,X,접근 거부 응답 (HTTP 403) · 브라우저로는 열림,,,제외: AI 에이전트 요청이 차단되어 측정 불가
+29,알라딘,도서 / 한국 SF 소설,https://www.aladin.co.kr/shop/wproduct.aspx?itemid=233986715&thankstopaperid=12136313,O,,0.68,"길이 제한으로 잘림, JSON-LD 상품 정보 없음, alt 없는 이미지",포함
+30,신세계백화점,식품 / 전통간식/선물세트,https://department.ssg.com/item/itemView.ssg?itemId=1000308116106&salestrNo=1002&siteNo=6009,X,접근 거부 응답 (HTTP 403) · robots.txt는 ChatGPT-User 허용,,robots.txt가 AI 검색·사용자 봇 차단,제외: AI 에이전트 요청이 차단되어 측정 불가

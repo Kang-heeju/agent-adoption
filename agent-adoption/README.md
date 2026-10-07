@@ -1,8 +1,10 @@
 # agent-adoption
 
-상품 상세페이지 URL을 넣으면 **AI 에이전트가 그 페이지에서 실제로 무엇을 받아 읽는지** 재현하고, 사람이 보는 화면과 비교할 수 있게 수집하는 도구. 전체 계획은 [`../docs/weekly-plan.md`](../docs/weekly-plan.md).
+상품 상세페이지 URL을 넣으면 **AI 에이전트가 그 페이지에서 실제로 무엇을 받아 읽는지** 재현하고, 사람이 보는 화면과 비교해 어디서 정보가 사라지는지 진단하고, 에이전트가 페이지 정보를 얼마나 정확히 읽는지(인지 정확도) 측정하는 도구. 전체 계획은 [`../docs/weekly-plan.md`](../docs/weekly-plan.md).
 
-1주차 범위: 수집기 + web fetch 재현 + 결과 JSON 스키마. 정적 검사, 인지 정확도, 채택률 측정은 2주차부터 이 결과 위에 붙인다.
+- 1주차: 수집기 + web fetch 재현 + 결과 JSON 스키마
+- 2주차: web fetch 설정 확정, 정적 검사 v0, 정답 자동 추출, 인지 정확도, 정답 검수 시트
+- 3주차부터: 경쟁 비교(채택률), 개선안 적용과 재측정
 
 ## 설치
 
@@ -10,97 +12,179 @@
 cd agent-adoption
 uv sync
 uv run playwright install chromium   # 최초 1회
+export ANTHROPIC_API_KEY=...          # 정답 추출·인지 정확도에만 필요 (유료)
 ```
+
+API 키는 환경변수로만 넣는다. 코드나 파일에 적지 않는다. 비용 사고를 막으려면 Claude Console에서 월 사용 한도(hard limit)를 먼저 걸어 둔다.
 
 ## 사용법
 
 ```bash
-# URL 하나 또는 여러 개
+# 1. 수집: 원본 HTML, 렌더링, 스크린샷, web fetch 결과, robots.txt, llms.txt
 uv run agent-adoption collect https://www.kurly.com/goods/1002081088
+uv run agent-adoption collect --urls-file samples/dev_pages.csv --out data/dev
 
-# URL 목록 파일 (URL 열이 있는 CSV·TSV, 또는 한 줄에 URL 하나)
-uv run agent-adoption collect --urls-file samples/dev_pages.csv
+# 2. 정적 검사 (모델 호출 없음, 무료). 정답이 있으면 정답 항목별 원인도 나온다
+uv run agent-adoption check data/dev --truth samples/dev_truth --csv data/dev/summary.csv
+
+# 3. 정답 추출 (상위 모델, 유료). data/truth/<스냅샷 키>.json에 저장
+uv run agent-adoption truth data/dev
+
+# 4. 인지 정확도 (저가 모델, 유료). 스냅샷 폴더에 accuracy.json 저장
+uv run agent-adoption accuracy data/dev --trials 3
+
+# 한 번에: 수집 → 정답(없으면 추출) → 정적 검사 → 인지 정확도 → analysis.json
+uv run agent-adoption analyze https://www.kurly.com/goods/1002081088
+
+# 정답 검수 시트: 내보내기 → 사람이 O/X 표시 → 반영
+uv run agent-adoption export-review --out review.csv --urls-file eval_set.csv  # 확정된 평가셋 시트를 CSV로 받은 파일
+uv run agent-adoption import-review review.csv
 
 # 결과 JSON 스키마 출력 (schema/analysis_result.schema.json과 같음)
 uv run agent-adoption schema
 ```
 
+`check`, `truth`, `accuracy`는 스냅샷 폴더, URL 폴더(가장 최근 스냅샷), 수집 루트(URL마다 가장 최근 스냅샷) 중 무엇을 받아도 된다. 정답은 기본으로 `data/truth/`에서 찾고 `--truth`로 바꾼다. 이미 있는 정답은 `--overwrite` 없이는 다시 추출하지 않는다(검수한 정답과 쓴 비용을 지키기 위해).
+
+`collect` 옵션:
+
 | 옵션 | 기본값 | 설명 |
 |---|---|---|
 | `--out DIR` | `data/snapshots` | 저장 폴더 (gitignore 대상) |
+| `--urls-file FILE` | 없음 | URL 목록. URL 열이 있는 CSV·TSV(시트 제목 행이 위에 있어도 됨) 또는 한 줄에 URL 하나 |
 | `--profile` | `chatgpt-user` | 원본 GET에 쓸 User-Agent: `chatgpt-user`, `claude-user`, `browser` |
-| `--mode` | `main_content` | web fetch 변환 방식: `main_content`(본문 추출), `full`(페이지 전체) |
+| `--mode` | `full` | web fetch 변환 방식: `full`(페이지 전체), `main_content`(본문 추출) |
 | `--max-chars N` | `30000` | web fetch 결과 길이 제한 |
 | `--no-render` | 꺼짐 | 브라우저 렌더링·스크린샷 생략 (원본 GET과 web fetch만) |
 | `--settle-ms N` | `1000` | 스크롤을 끝낸 뒤 기다리는 시간 |
 
-URL이 잘못됐으면(http/https가 아님, 형식 오류, 로컬·내부망 주소) 그 URL만 건너뛰고 나머지를 수집한 뒤 종료 코드 1로 끝난다. `#/product/1` 같은 fragment는 유지한다. 서버 요청에는 실리지 않지만 해시 라우팅 SPA의 브라우저 화면에는 필요하기 때문이다.
-
-출력 예:
-
-```
-[2/3] https://www.kurly.com/goods/1002081088
-  원본 HTML  : HTTP 200 · 122,217 bytes · 103ms · UA chatgpt-user
-  렌더링     : HTTP 200 · 화면 텍스트 5,837자 · 스크린샷 저장
-  web fetch  : 본문 추출 · 마크다운 3,439자
-  저장 위치  : data/snapshots/www.kurly.com-ec60736cb6/20261005T100058Z
-```
-
-차단·오류 응답(예: HTTP 403)이면 web fetch 줄 끝에 `측정 제외 (차단·오류 응답)`가 붙는다. 파일은 진단용으로 남지만 측정 입력으로 쓰지 않는다(`PageSnapshot.has_agent_view`).
+URL이 잘못됐으면(http/https가 아님, 형식 오류, 로컬·내부망 주소) 그 URL만 건너뛰고 나머지를 처리한 뒤 종료 코드 1로 끝난다.
 
 ## 무엇을 어떻게 수집하나
 
-URL 하나에 대해 두 경로를 동시에 실행한다.
+URL 하나에 대해 세 경로를 동시에 실행한다.
 
 ```
             ┌─ ① 원본 GET (AI User-Agent, JS 실행 없음) ─→ raw.html ─→ ③ web fetch 재현 ─→ webfetch.md
-URL ─ 검증 ─┤                                                          (측정 입력)
-            └─ ② 브라우저 렌더링 (Playwright Chromium) ─→ rendered.html, rendered.txt, screenshot.jpg
-                                                          (진단·정답 추출용)
+URL ─ 검증 ─┼─ ② 브라우저 렌더링 (Playwright Chromium) ─→ rendered.html, rendered.txt, screenshot.jpg
+            └─ 사이트 파일 (AI User-Agent) ─→ robots.txt, llms.txt
 ```
 
-1. **원본 GET:** ChatGPT-User 등 AI 에이전트가 공개한 User-Agent로 HTTP GET. 리다이렉트는 최대 5회까지 한 단계씩 따라가며 대상마다 URL 검증을 다시 해서 내부망으로 가는 리다이렉트를 막고, 리다이렉트 응답 본문은 받지 않는다. 시간 제한 20초는 리다이렉트를 포함한 전체 다운로드에 걸리고, 본문은 10MB에서 자른다. 문자셋은 BOM → 응답 헤더 → `<meta>` → UTF-8 순서로 정한다. **봇 차단 감지:** 응답 코드(401·403·429 등)와 Cloudflare 차단 헤더는 그것만으로 판정하고, 챌린지 페이지 제목·스크립트는 화면 글자가 적은 페이지(1,000자 미만)에서만 신호로 본다.
-2. **브라우저 렌더링:** 실제 브라우저로 열고 페이지 끝까지 단계적으로 스크롤해 지연 로딩 영역까지 불러온 뒤 HTML, 화면 텍스트, 전체 페이지 스크린샷(JPEG, 높이 20,000px 상한)을 저장한다. 바닥에 닿으면 1.5초 동안 페이지가 길어지는지 보고, 길어지면 계속 내려간다. 스크롤 한도(800px × 60회)에 먼저 걸리면 `scrolled_to_bottom: false`로 기록한다. 시간 제한 90초는 이동·스크롤·캡처 전체에 걸린다.
-3. **web fetch 재현:** 원본 HTML → 본문 추출(trafilatura) → 마크다운 → 길이 제한. 본문 추출 결과가 200자 미만이면 페이지 전체 변환(markdownify)으로 대체한다. `<script>` 안의 데이터(JSON-LD 등)와 이미지 속 글자는 이 과정에서 사라지고, JS 없이 보이는 `<noscript>` 내용은 남긴다.
+1. **원본 GET:** ChatGPT-User 등 AI 에이전트가 공개한 User-Agent로 HTTP GET. 리다이렉트는 최대 5회까지 한 단계씩 따라가며 대상마다 URL 검증을 다시 하고, 20초 시간 제한은 전체 다운로드에 걸린다. 문자셋은 BOM → 응답 헤더 → `<meta>` → UTF-8 순서로 정한다. 응답 코드(401·403·429 등)와 차단 헤더로 봇 차단을 판정하고, 챌린지 스크립트는 화면 글자가 1,000자 미만인 페이지에서만 신호로 본다.
+2. **브라우저 렌더링:** 실제 브라우저로 열고 끝까지 스크롤해 지연 로딩 영역까지 불러온 뒤 HTML, 화면 텍스트, 전체 페이지 스크린샷(JPEG, 높이 20,000px 상한)을 저장한다. 사람이 보는 화면이며 진단과 정답 추출에만 쓴다.
+3. **web fetch 재현:** 원본 HTML → 마크다운 변환 → 30,000자 제한. 기본은 페이지 전체 변환(markdownify)이고 `<script>`, `<style>`, `<svg>`, `<iframe>`, `<head>`와 이미지의 `data:` URI를 뺀다. `<noscript>` 내용은 남긴다. 아래 "web fetch 설정" 참고.
+4. **사이트 파일:** 사이트 루트의 `robots.txt`, `llms.txt`를 같은 User-Agent로 받는다. 404는 "파일 없음"이고, 없는 파일 대신 홈 HTML을 돌려주는 경우도 "없음"으로 본다. 텍스트 파일은 UTF-8, 안 되면 CP949로 읽는다.
 
-각 단계의 실패는 예외로 멈추지 않고 결과의 `error` 필드에 기록한다. 브라우저가 수집 도중 죽거나, 마크다운 변환기가 실패해도 나머지 단계와 다음 URL은 계속 진행한다. 차단·실패한 페이지도 "에이전트가 아무것도 못 받았다"는 결과로 저장된다.
+각 단계의 실패는 예외로 멈추지 않고 결과의 `error` 필드에 기록한다. 차단·실패한 페이지도 "에이전트가 아무것도 못 받았다"는 결과로 저장된다.
 
-### 알려진 한계
+## web fetch 설정 (2주차 확정)
 
-- **재현은 근사치다.** 질의와 무관한 고정 규칙으로 변환하고 길이를 문자 수로 자른다. 실제 도구는 토큰 기준으로 자르거나 질의와 관련된 부분을 고르기도 한다. `--profile`은 User-Agent만 바꾼다. 2주차에 개발용 샘플로 설정을 정할 때 이 차이를 함께 본다.
-- **원본과 렌더링의 언어 조건이 다르다.** 원본 GET은 `Accept-Language`를 보내지 않고, 브라우저는 `ko-KR`이다. 언어별로 다른 내용을 주는 사이트에서는 차이를 JS 의존으로 오해할 수 있다.
-- **`raw.html`은 UTF-8로 다시 저장한다.** 원래 문자셋은 `snapshot.json`의 `raw.encoding`에 남는다. EUC-KR 페이지는 파일 안의 `<meta charset>`과 실제 인코딩이 달라질 수 있다.
+개발용 샘플 3개의 정답 23개 중 JS 없이 원본 HTML에 있는 20개를 기준으로, 변환 방식 × 길이 제한별로 web fetch 결과에 몇 개가 남는지 비교했다 ([`scripts/compare_webfetch.py`](scripts/compare_webfetch.py)).
+
+| 방식 | 1만 자 | 2만 자 | 3만 자 | 5만 자 | 10만 자 |
+|---|---|---|---|---|---|
+| 본문 추출 (trafilatura) | 14/20 | 14/20 | 14/20 | 14/20 | 14/20 |
+| 전체 변환 (markdownify) | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 |
+
+- **전체 변환**으로 정했다. 본문 추출은 가격·스펙 표가 "본문" 밖에 있다고 보고 버렸다(하이마트 4개, 컬리 2개). 길이 제한을 늘려도 되찾지 못한다.
+- **길이 제한은 문자 수 30,000자**로 정했다. 토큰 수는 모델마다 토크나이저가 달라 측정 조건이 모델에 묶인다. 하이마트 페이지는 30,000자에서 잘리지만(원문 31,914자) 정답은 모두 앞쪽에 있다. 잘림은 정적 검사의 진단 항목으로 보여준다.
+- **본문 추출 대체 기준(200자)**은 `--mode main_content`를 쓸 때만 적용된다.
+- **`data:` URI 제거:** 컬리 페이지 web fetch 결과의 55%(8,410자)가 아이콘 SVG를 그대로 적은 `data:` 문자열이었다. 읽을 단어가 없이 길이 예산만 차지해 뺐다(Firecrawl도 base64 이미지를 기본으로 뺀다). 이미지의 alt 글자는 남는다.
+
+## 정적 검사 (`check`)
+
+모델 호출 없이 수집 결과만으로 판단한다. 결과는 스냅샷 폴더의 `static_check.json`(`StaticCheckReport`)이고, 지적마다 심각도(치명·경고·참고), 근거, 처방이 붙는다.
+
+**web fetch 단계별 진단** (계획서 ①–④). 글자 수는 공백을 빼고 센다.
+
+| 코드 | 단계 | 판정 |
+|---|---|---|
+| `blocked` | ① 차단 | AI User-Agent 요청이 거부됐거나(403, 챌린지) 오류 응답. 브라우저로는 열리면 "AI만 차단"으로 처방이 달라진다 |
+| `js_dependent` | ② JS 의존 | 원본 HTML에서 보이는 글자가 렌더링 화면의 50% 미만이면 경고, 20% 미만이면 치명 (렌더링 500자 이상일 때만) |
+| `conversion_loss` | ③ 변환 손실 | 마크다운 변환 후 원본 글자의 50% 미만만 남음 |
+| `extraction_fallback` | ③ | 본문 추출 결과가 너무 짧아 전체 변환으로 대체됨 |
+| `truncated` | ④ 잘림 | 변환 결과가 길이 제한을 넘어 뒤가 잘림 |
+
+**정답 항목별 원인** (정답이 있을 때). 정답 값을 각 단계의 텍스트에서 문자열로 찾는다(NFKC 정규화, 공백·대소문자·천 단위 쉼표 무시, 숫자는 더 긴 숫자 안에서 일치로 치지 않음, 옵션은 선택지마다).
+
+| 원인 | 정답 값이 있는 곳 | 처방 |
+|---|---|---|
+| 전달됨 | web fetch 결과 | 없음 |
+| 잘림 | 변환 결과(제한 전)에는 있고 web fetch 결과에는 없음 | 핵심 정보를 앞쪽으로 |
+| 변환 손실 | 원본 HTML 텍스트에는 있고 변환 결과에는 없음 | 본문 영역의 일반 텍스트·표로 |
+| JS 의존 | 렌더링 텍스트나 `<script>` 데이터에만 있음 | 원본 HTML에 포함 (서버 렌더링) |
+| 이미지 안에만 | 어떤 텍스트에도 없고 정답 추출 때 스크린샷에서 읽음 | 텍스트 표나 alt로 제공 |
+| 차단 | 에이전트가 페이지를 못 받음 | AI User-Agent 허용 |
+| 못 찾음 | 어디에도 없음 | 표기 차이일 수 있어 정답 검수 필요 |
+
+**Lighthouse류 점검표**는 렌더링이 아니라 **에이전트가 받은 원본 HTML**로 판단한다. JSON-LD Product(이름·가격, 렌더링 후에만 있으면 "JavaScript로 삽입"이라고 표시), 이미지 alt(alt 속성이 없는 이미지), `<title>`, meta description, robots.txt의 AI 봇 허용, llms.txt. robots.txt는 [Protego](https://github.com/scrapy/protego)(Scrapy의 파서, `*`·`$` 와일드카드 지원)로 이 URL에 대해 판정한다. AI 검색·사용자 봇(OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User) 차단은 치명, 학습용 크롤러(GPTBot, ClaudeBot, Google-Extended, CCBot)만 막은 경우는 정책 선택으로 보고 참고로만 남긴다.
+
+`--csv`를 주면 페이지마다 한 줄씩 요약(텍스트 비율, 지적 수, 점검표 O/X)을 쓴다. 평가셋 후보 선정에 썼다.
+
+## 정답 추출과 인지 정확도 (`truth`, `accuracy`)
+
+**정답 추출:** 상위 모델(기본 `claude-opus-5-5`)이 렌더링 텍스트(최대 6만 자)와 스크린샷 타일(1280×1500px, 최대 14장)을 보고 핵심 정보 5–12개를 뽑는다. 상품명, 판매가, 정가, 배송비, 옵션, 주요 스펙 순이고, 쿠폰가·리뷰 수처럼 사람마다 다르거나 자주 바뀌는 값은 뺀다. 항목마다 페이지 표기 그대로의 값, 질문, 이미지에서만 읽었는지(`from_image`)가 들어간다. 모델이 이미지라고 해도 렌더링 텍스트에 값이 있으면 텍스트로 고친다. 응답은 structured outputs(JSON Schema)로 받는다. **추출 결과는 초안이며, 평가셋은 사람이 검수한 뒤 쓴다.**
+
+**인지 정확도:** 저가 모델(기본 `claude-haiku-4-5-20251001`)에게 **`webfetch.md`만** 주고 정답 항목의 질문에 한 번에 답하게 한다. 페이지에 없으면 `null`로 답하게 한다. 채점은 모델 없이 기계적으로 한다.
+
+- 답에 정답 값이 들어 있으면 정답 (공백·대소문자·문장부호·천 단위 쉼표 무시, 숫자 경계 지킴)
+- 아니면 정답의 숫자가 모두 답에 같은 단위로 있으면 정답. 단위 표기는 맞춘다(원·₩·KRW, mL·밀리리터, g·그램 등). 답에 단위가 없으면 인정하고, 다른 단위면 오답. 단위 환산(710g ↔ 0.71kg)은 하지 않는다
+- 옵션은 선택지가 순서와 관계없이 모두 있어야 정답
+
+항목마다 정적 검사의 원인이 붙어 "판매가를 못 맞힘 · 원인: JS 의존"처럼 나온다. `--trials N`이면 N번 묻고 모두 합쳐 정확도를 낸다. 차단된 페이지는 묻지 않고 0점(원인: 차단)으로 기록한다.
+
+**비용 (2026-10-08 공식 가격, 100만 토큰당 입력/출력):** Opus 5.5 $4/$20, Haiku 4.5 $1/$5. 이미지 한 장(1280×1500)은 약 2,600토큰이다. 추정으로 정답 추출은 페이지당 약 $0.2, 인지 정확도는 시행당 약 $0.03이다. 실제 사용량은 결과의 `usage`(토큰, 비용)와 명령 끝의 합계로 나온다. 3주차 파일럿에서 실측으로 예산을 다시 잡는다.
+
+## 정답 검수 시트 (`export-review`, `import-review`)
+
+계획서의 정답 검수 시트 열(페이지 번호, 항목, 자동 추출 값, 실제 값, 일치(O/X), 비고)에 URL, key, 질문을 붙인 CSV를 만든다. `--urls-file`로 평가셋 목록을 주면 그 순서로 페이지 번호를 매긴다. 시트에 올려 검수한 뒤 CSV로 받아 `import-review`로 반영한다.
+
+| 일치(O/X) | 실제 값 | 반영 |
+|---|---|---|
+| O | (비움) | 그대로 두고 검수 완료 표시 |
+| X | 올바른 값 | 값을 고치고 검수 완료 표시 |
+| X | (비움) | 페이지에 없는 항목으로 보고 뺀다 |
+| (비움) | | 바꾸지 않음 |
+
+## 알려진 한계
+
+- **재현은 근사치다.** 질의와 무관한 고정 규칙으로 변환하고 문자 수로 자른다. 실제 도구는 토큰 기준이거나 질의와 관련된 부분을 고르기도 한다. `--profile`은 User-Agent만 바꾼다.
+- **원본과 렌더링의 언어 조건이 다르다.** 원본 GET은 `Accept-Language`를 보내지 않고 브라우저는 `ko-KR`이다.
+- **JS 의존 비율은 거친 신호다.** 원본 HTML 텍스트에는 숨은 메뉴·모바일용 중복 영역도 들어가 비율이 1을 넘기도 한다(LG전자 9.75). 사실 단위 판정은 정답 항목별 원인을 본다.
+- **문자열 매칭의 한계.** 페이지와 정답의 표기가 다르면(예: "2021 S/S"와 "2021 SS") "못 찾음"이 되고, 짧은 값은 다른 자리의 같은 글자와 우연히 일치할 수 있다. 정답 검수 때 "못 찾음" 항목을 같이 본다.
+- **채점은 보수적이다.** 단위 환산, 동의어("무료배송"과 "배송비 0원")는 오답으로 센다. 답 원문이 결과에 남으므로 필요하면 사람이 다시 본다.
+- **robots.txt는 판정만 한다.** 실제로 지키는지는 AI 서비스마다 다르다(사용자 요청 fetch는 robots.txt를 따르지 않는다고 밝힌 곳도 있다). 반대로 robots.txt로 허용하고도 실제 요청은 403으로 막는 사이트가 있다(신세계몰·신세계백화점의 ChatGPT-User).
+- **`raw.html`은 UTF-8로 다시 저장한다.** 원래 문자셋은 `snapshot.json`의 `raw.encoding`에 남는다.
 - **내부망 차단은 URL에 적힌 주소와 원본 GET의 리다이렉트까지만 막는다.** DNS 조회 결과, 브라우저의 하위 요청, 압축 해제 크기 제한은 웹에서 URL을 받는 5주차 API 전에 추가한다.
 
 ## 저장 구조
 
 ```
 data/snapshots/<호스트>-<URL 해시>/<수집 시각 UTC>/
-├── raw.html        # ① 에이전트가 받은 원본
-├── webfetch.md     # ③ 에이전트가 읽는 마크다운 (측정 입력)
-├── rendered.html   # ② 사람이 보는 페이지
-├── rendered.txt    # ② 화면에 보이는 텍스트
-├── screenshot.jpg  # ② 전체 페이지 스크린샷
-└── snapshot.json   # 위 파일 목록과 각 단계 결과 (PageSnapshot)
+├── raw.html  webfetch.md                   # ① 에이전트가 받은 원본, ③ 에이전트가 읽는 마크다운
+├── rendered.html  rendered.txt  screenshot.jpg   # ② 사람이 보는 페이지
+├── robots.txt  llms.txt                    # 사이트 파일 (있을 때만)
+├── snapshot.json                           # 수집 결과 (PageSnapshot)
+├── static_check.json  accuracy.json        # check, accuracy 결과
+└── analysis.json                           # analyze 결과 (AnalysisResult, 프론트와의 계약)
+data/truth/<호스트>-<URL 해시>.json          # 정답 (GroundTruth). 다시 수집해도 유지
 ```
 
-`snapshot.json`과 이후 분석 결과의 형식은 [`schema/analysis_result.schema.json`](schema/analysis_result.schema.json)에 있다. Pydantic 모델(`src/agent_adoption/models/`)에서 생성하며, 모델과 파일이 어긋나면 테스트가 실패한다. 모델을 고친 뒤에는 `uv run agent-adoption schema > schema/analysis_result.schema.json`으로 다시 만든다.
+결과 형식은 [`schema/analysis_result.schema.json`](schema/analysis_result.schema.json)에 있다. Pydantic 모델(`src/agent_adoption/models/`)에서 생성하며, 모델과 파일이 어긋나면 테스트가 실패한다. 모델을 고친 뒤에는 `uv run agent-adoption schema > schema/analysis_result.schema.json`으로 다시 만든다.
 
-**`data/`는 커밋하지 않는다.** 수집한 페이지는 제3자 저작물이다.
+**`data/`는 커밋하지 않는다.** 수집한 페이지는 제3자 저작물이다. URL 목록과 정답만 커밋한다(평가셋 정답은 검수 후 `eval/truth/`에 둔다).
 
-## 개발용 샘플 페이지
+## 개발용 샘플과 평가셋 후보
 
-[`samples/dev_pages.csv`](samples/dev_pages.csv)의 3개(무신사 패션, 마켓컬리 식품, 롯데하이마트 가전). 개발과 튜닝은 이 페이지로 하고, 평가셋 20개는 시험에만 쓴다(계획서 규칙 6). 팀원이 모은 25개 중 같은 페이지가 있으면 평가셋에서 뺀다.
+**개발용 샘플:** [`samples/dev_pages.csv`](samples/dev_pages.csv)의 3개(무신사 패션, 마켓컬리 식품, 롯데하이마트 가전)와 사람이 검수한 정답 [`samples/dev_truth/`](samples/dev_truth/)(23개 항목). 개발과 튜닝은 이 페이지로 하고, 평가셋은 시험에만 쓴다(계획서 규칙 6). 2026-10-08 정적 검사 결과:
 
-2026-10-05 수집 결과, 기본 설정(본문 추출)에서 세 페이지 모두 사람에게 보이는 핵심 정보 일부가 web fetch 결과에 없었다. 원인이 서로 달라 진단 기능을 개발하기에 좋다.
+| 페이지 | 정답 항목 원인 | 주요 지적 |
+|---|---|---|
+| 무신사 티셔츠 | 5개 중 전달 3, JS 의존 2 (품번, 시즌) | 원본 텍스트가 렌더링의 13%, JSON-LD를 JS로 삽입 |
+| 컬리 두유 | 8개 모두 전달 | llms.txt 없음(참고) |
+| 하이마트 스피커 | 10개 중 전달 9, JS 의존 1 (모델명) | 30,000자에서 잘림, alt 없는 이미지 8개 |
 
-| 페이지 | 빠진 정보 | 원인 (계획서의 진단 단계) | 전체 변환(`--mode full`)으로 바꾸면 |
-|---|---|---|---|
-| 무신사 티셔츠 | 품번, 사이즈표, 소재 | JS로 그려져 원본 HTML에 없음 (JS 의존) | 그대로 없음 |
-| 컬리 두유 | 판매가 16,990원 | 원본 HTML에 있지만 본문 추출이 버림 (변환 손실) | 남음 (15,230자) |
-| 하이마트 스피커 | 스펙 표 (블루투스 5.3, 출력 10W) | 원본 HTML에 있지만 본문 추출이 버림 (변환 손실) | 남지만 30,000자 제한에 걸려 잘림 |
-
-변환 방식과 길이 제한이 측정 결과를 크게 바꾸므로, 2주차에 개발용 샘플로 비교해 `--mode`, `--max-chars`, 대체 기준(200자)을 정한다. 참고로 쿠팡 상품 페이지는 AI User-Agent와 헤드리스 브라우저 모두 HTTP 403(Akamai)으로 차단돼 측정할 수 없었다.
+**평가셋 후보:** 팀원이 모은 30개를 수집·정적 검사한 결과가 [`eval/candidates.csv`](eval/candidates.csv)에 있다(수집 가능 여부, 차단 사유, 주요 지적, 평가셋 제안). 21개는 에이전트가 페이지를 받았고 9개는 AI User-Agent 요청이 차단됐다(403 7개, 봇 챌린지 2개). 차단된 9개 중 5개는 브라우저로는 열린다. 받은 21개 중 18개에 개선할 지적이 있고, 지적이 없는 3개 중 2개를 대조군으로 넣어 20개를 제안했다.
 
 ## 개발
 
@@ -112,15 +196,16 @@ uv run ruff check . && uv run ruff format --check .
 uv run mypy
 ```
 
-테스트는 외부 네트워크에 의존하지 않는다. HTTP는 `httpx.MockTransport`로, 브라우저 테스트는 `tests/fixtures/`의 페이지(JS로 가격 삽입, SPA 껍데기, 지연 로딩, 늦게 길어지는 페이지, 타이머를 망가뜨린 페이지, 깊은 중첩 등)를 로컬 HTTP 서버로 띄워 확인한다.
+테스트는 외부 네트워크와 API 키 없이 돈다. HTTP는 `httpx.MockTransport`(Anthropic SDK는 `httpx2.MockTransport`)로, 모델 호출은 `tests/unit/measure/fakes.py`의 가짜 모델로, 브라우저 테스트는 `tests/fixtures/`의 페이지를 로컬 HTTP 서버로 띄워 확인한다.
 
 | 모듈 | 역할 |
 |---|---|
-| `urls.py` | URL 검증 (http/https만, 로컬·내부망 차단), 저장 폴더 키 |
-| `config.py` | User-Agent 프로필, 수집·렌더링·변환 설정 (모두 불변) |
-| `raw_fetch.py`, `charsets.py`, `blocking.py` | 원본 GET(리다이렉트 검사, 전체 시간 제한, 크기 제한), 문자셋 판별, 봇 차단 감지 |
-| `renderer.py` | Playwright 렌더링, 자동 스크롤, 스크린샷, 전체 시간 제한 |
-| `webfetch.py` | 본문 추출 → 마크다운 → 길이 제한 |
-| `collector.py`, `store.py` | 단계 조합, 디스크 저장·불러오기 |
-| `cli.py`, `cli_output.py`, `url_files.py` | 명령줄 도구 |
-| `models/` | 결과 JSON 스키마 (수집 결과 + 2주차 이후 분석 결과 자리) |
+| `urls.py`, `config.py` | URL 검증, 설정 (모두 불변) |
+| `raw_fetch.py`, `charsets.py`, `blocking.py`, `site_files.py` | 원본 GET, 문자셋, 봇 차단 감지, robots.txt·llms.txt |
+| `renderer.py`, `webfetch.py`, `collector.py`, `store.py` | 렌더링, web fetch 재현, 수집 조합, 저장 |
+| `matching.py` | 텍스트 정규화와 값 찾기 |
+| `checks/` | 정적 검사: 단계별 진단(`delivery`), 정답 위치·원인(`fact_locator`, `fact_findings`), 점검표(`checklist`, `html_signals`, `robots`), 조합(`report`) |
+| `measure/` | 모델 호출(`llm`), 스크린샷 타일(`tiles`), 정답 추출, 채점(`grading`), 인지 정확도, 한 페이지 전체 분석(`analysis`) |
+| `review_sheet.py` | 정답 검수 시트 내보내기·반영 |
+| `cli*.py`, `*_output.py`, `url_files.py` | 명령줄 도구 |
+| `models/` | 결과 JSON 스키마 |
