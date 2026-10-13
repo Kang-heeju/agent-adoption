@@ -12,10 +12,17 @@
 cd agent-adoption
 uv sync
 uv run playwright install chromium   # 최초 1회
-export ANTHROPIC_API_KEY=...          # 정답 추출·인지 정확도에만 필요 (유료)
+claude                                # 최초 1회: Claude Code 로그인 (정답 추출·인지 정확도용)
 ```
 
-API 키는 환경변수로만 넣는다. 코드나 파일에 적지 않는다. 비용 사고를 막으려면 Claude Console에서 월 사용 한도(hard limit)를 먼저 걸어 둔다.
+모델 호출(정답 추출, 인지 정확도)은 `--backend`로 경로를 고른다.
+
+| 백엔드 | 결제 | 준비 |
+|---|---|---|
+| `max` (기본) | Claude 구독(Max 플랜) 사용량 | 이 PC에서 Claude Code에 로그인 |
+| `api` | API 크레딧 | `export ANTHROPIC_API_KEY=...` |
+
+`api`의 키는 환경변수로만 넣는다. 코드나 파일에 적지 않는다. 쓰기 전에 Claude Console에서 월 사용 한도(hard limit)를 걸어 둔다. 다른 사람이 쓰는 웹 서비스로 공개할 때는 구독 로그인을 쓸 수 없으므로 `api`를 쓴다.
 
 ## 사용법
 
@@ -27,10 +34,10 @@ uv run agent-adoption collect --urls-file samples/dev_pages.csv --out data/dev
 # 2. 정적 검사 (모델 호출 없음, 무료). 정답이 있으면 정답 항목별 원인도 나온다
 uv run agent-adoption check data/dev --truth samples/dev_truth --csv data/dev/summary.csv
 
-# 3. 정답 추출 (상위 모델, 유료). data/truth/<스냅샷 키>.json에 저장
+# 3. 정답 추출 (상위 모델). data/truth/<스냅샷 키>.json에 저장
 uv run agent-adoption truth data/dev
 
-# 4. 인지 정확도 (저가 모델, 유료). 스냅샷 폴더에 accuracy.json 저장
+# 4. 인지 정확도 (저가 모델). 스냅샷 폴더에 accuracy.json 저장
 uv run agent-adoption accuracy data/dev --trials 3
 
 # 한 번에: 수집 → 정답(없으면 추출) → 정적 검사 → 인지 정확도 → analysis.json
@@ -137,6 +144,10 @@ URL ─ 검증 ─┼─ ② 브라우저 렌더링 (Playwright Chromium) ─→
 항목마다 정적 검사의 원인이 붙어 "판매가를 못 맞힘 · 원인: JS 의존"처럼 나온다. `--trials N`이면 N번 묻고 모두 합쳐 정확도를 낸다. 차단된 페이지는 묻지 않고 0점(원인: 차단)으로 기록한다.
 
 **비용 (2026-10-08 공식 가격, 100만 토큰당 입력/출력):** Opus 5.5 $4/$20, Haiku 4.5 $1/$5. 이미지 한 장(1280×1500)은 약 2,600토큰이다. 추정으로 정답 추출은 페이지당 약 $0.2, 인지 정확도는 시행당 약 $0.03이다. 실제 사용량은 결과의 `usage`(토큰, 비용)와 명령 끝의 합계로 나온다. 3주차 파일럿에서 실측으로 예산을 다시 잡는다.
+
+**`max` 백엔드:** Claude Agent SDK로 이 PC의 Claude Code 로그인을 써서 한 번에 한 호출씩, 도구 없이(구조화 출력만) 실행한다. 이 PC의 CLAUDE.md·hook·플러그인·MCP는 불러오지 않고, 페이지 글의 `/명령`이나 `@파일`은 그대로 글로 전달하며, 빈 임시 폴더에서 돌린다. `ANTHROPIC_API_KEY`가 설정돼 있어도 자식 프로세스에서는 지워서 API로 과금되지 않는다. Claude Code가 매 호출에 고정 머리말(약 800토큰: SDK 안내, 환경, 날짜, 계정 이메일)을 붙이는데, 페이지·조건과 관계없이 같으므로 전후 비교에는 영향이 없다. 결과의 `cost_usd`는 같은 토큰을 API로 썼을 때의 추정값(정가, 캐시 할인 무시)이며 실제 청구액이 아니다. 구독의 5시간·주간 사용 한도에 걸리면 그 페이지는 실패로 기록되고 나머지는 계속 진행한다.
+
+개발용 샘플 첫 실행(2026-10-14, `max`): 정답 추출 3페이지 29초·$0.44 상당(페이지당 21k–47k 입력 토큰), 인지 정확도 3페이지 × 3회 42초·$0.14 상당.
 
 ## 정답 검수 시트 (`export-review`, `import-review`)
 

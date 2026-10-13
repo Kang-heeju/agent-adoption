@@ -18,7 +18,7 @@
 
 ## 스택
 
-- 백엔드: Python 3.12, uv, httpx, Playwright(Chromium), trafilatura, markdownify, Pydantic v2, Protego(robots.txt), Anthropic SDK(structured outputs), Pillow. API는 5주차에 FastAPI로 추가
+- 백엔드: Python 3.12, uv, httpx, Playwright(Chromium), trafilatura, markdownify, Pydantic v2, Protego(robots.txt), Anthropic SDK(structured outputs), Claude Agent SDK(Max 구독 백엔드), Pillow. API는 5주차에 FastAPI로 추가
 - 프론트: React + TypeScript + Vite (6주차 예정)
 
 ## 명령어 (`agent-adoption/`에서 실행)
@@ -33,8 +33,8 @@ uv run ruff check . && uv run ruff format --check .
 uv run mypy
 uv run agent-adoption collect <URL>       # 페이지 수집 + web fetch 결과 + robots.txt·llms.txt
 uv run agent-adoption check <스냅샷 폴더> --truth samples/dev_truth   # 정적 검사 (무료)
-uv run agent-adoption truth <스냅샷 폴더>     # 정답 추출 (ANTHROPIC_API_KEY, 유료)
-uv run agent-adoption accuracy <스냅샷 폴더>  # 인지 정확도 (ANTHROPIC_API_KEY, 유료)
+uv run agent-adoption truth <스냅샷 폴더>     # 정답 추출 (기본 --backend max: Claude Code 로그인)
+uv run agent-adoption accuracy <스냅샷 폴더>  # 인지 정확도 (--backend api면 ANTHROPIC_API_KEY)
 uv run agent-adoption analyze <URL>       # 수집 → 정답 → 정적 검사 → 인지 정확도
 uv run agent-adoption export-review --out review.csv   # 정답 검수 시트 (import-review로 반영)
 uv run agent-adoption schema              # 결과 JSON 스키마 출력
@@ -54,6 +54,6 @@ uv run agent-adoption schema              # 결과 JSON 스키마 출력
 - **에러 처리:** 외부 호출(HTTP, 브라우저)은 실패를 결과 객체의 `error` 필드로 기록하고, 한 단계가 실패해도 나머지 단계는 진행한다. 조용히 삼키지 않는다.
 - **입력 검증:** URL은 `agent_adoption.urls.validate_url`을 거친다 (http/https만, 사설 IP 차단).
 - **테스트:** TDD. 외부 네트워크에 의존하는 테스트는 쓰지 않는다. HTTP는 `httpx.MockTransport`, 브라우저 테스트는 로컬 HTTP 서버 + `@pytest.mark.integration`. 커버리지 80% 이상.
-- **비밀값:** API 키는 환경변수(`ANTHROPIC_API_KEY`)로만. 코드·커밋에 넣지 않는다. 모델 호출은 `measure/llm.py`의 `LlmClient`를 거치고, 테스트는 `tests/unit/measure/fakes.py`의 가짜 모델을 쓴다.
+- **비밀값:** API 키는 환경변수(`ANTHROPIC_API_KEY`)로만. 코드·커밋에 넣지 않는다. 모델 호출은 `measure/llm.py`의 `LlmClient`를 거치고(구현: `api` = `AnthropicLlm`, `max` = `measure/claude_code_llm.py`의 `ClaudeCodeLlm`, 기본은 `max`), 테스트는 `tests/unit/measure/fakes.py`의 가짜 모델을 쓴다.
 - **문서:** 한국어로 쓴다. 마크다운에서 범위는 `4–5개`처럼 `–`로 쓴다 (`~`는 GitHub에서 취소선으로 렌더링됨).
 - **커밋 메시지:** `<type>: <설명>` (feat, fix, refactor, docs, test, chore, perf, ci). 설명은 한국어.

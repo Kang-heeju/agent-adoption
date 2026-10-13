@@ -101,7 +101,7 @@ def test_analyze_runs_every_step_on_one_url(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Week 2 milestone: one page gives a static check result and comprehension accuracy."""
-    monkeypatch.setattr(cli_analyze, "make_llm", lambda: FakeLlm(_facts_then_answers))
+    monkeypatch.setattr(cli_analyze, "make_llm", lambda *_: FakeLlm(_facts_then_answers))
     url = f"{fixture_server}/product_js_price.html"
     out_dir, truth_dir = tmp_path / "snapshots", tmp_path / "truth"
     args = ["analyze", url, "--out", str(out_dir), "--truth", str(truth_dir), "--allow-private"]
@@ -124,7 +124,7 @@ def test_analyze_records_a_failing_page_and_keeps_going(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    monkeypatch.setattr(cli_analyze, "make_llm", lambda: FakeLlm(_facts_then_answers))
+    monkeypatch.setattr(cli_analyze, "make_llm", lambda *_: FakeLlm(_facts_then_answers))
     broken, fine = (
         f"{fixture_server}/product_js_price.html",
         f"{fixture_server}/product_static.html",

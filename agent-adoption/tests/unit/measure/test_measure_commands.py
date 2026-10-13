@@ -6,6 +6,8 @@ import pytest
 
 from agent_adoption import cli_measure
 from agent_adoption.cli import EXIT_OK, EXIT_SOME_FAILED, EXIT_USAGE, main
+from agent_adoption.measure.claude_code_llm import ClaudeCodeLlm
+from agent_adoption.measure.llm import AnthropicLlm
 from agent_adoption.models import AccuracyReport, GroundTruth
 from agent_adoption.store import ACCURACY_FILE, truth_path
 
@@ -45,7 +47,7 @@ def respond(request: Any) -> dict[str, Any]:
 @pytest.fixture
 def llm(monkeypatch: pytest.MonkeyPatch) -> FakeLlm:
     fake = FakeLlm(respond)
-    monkeypatch.setattr(cli_measure, "make_llm", lambda: fake)
+    monkeypatch.setattr(cli_measure, "make_llm", lambda *_: fake)
     return fake
 
 
@@ -90,13 +92,38 @@ def test_accuracy_without_truth_fails_that_page(
     assert "정답이 없습니다" in capsys.readouterr().out
 
 
-def test_model_commands_need_an_api_key(
+def test_api_backend_needs_an_api_key(
     pages: PageBuilder, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     directory, _ = pages.build(RAW, RENDERED)
-    assert main(["truth", str(directory)]) == EXIT_USAGE
+    assert main(["truth", str(directory), "--backend", "api"]) == EXIT_USAGE
     assert "ANTHROPIC_API_KEY" in capsys.readouterr().out
+
+
+def test_backend_picks_the_model_client(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    assert isinstance(cli_measure.make_llm("max"), ClaudeCodeLlm)  # needs no API key
+    assert cli_measure.make_llm("api") is None
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    assert isinstance(cli_measure.make_llm("api"), AnthropicLlm)
+    assert cli_measure.DEFAULT_BACKEND == "max"
+
+
+def test_backend_flag_reaches_make_llm(
+    pages: PageBuilder, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    chosen: list[str] = []
+
+    def make(backend: str) -> FakeLlm:
+        chosen.append(backend)
+        return FakeLlm(respond)
+
+    monkeypatch.setattr(cli_measure, "make_llm", make)
+    directory, _ = pages.build(RAW, RENDERED)
+    main(["truth", str(directory), "--truth", str(tmp_path)])
+    main(["truth", str(directory), "--truth", str(tmp_path), "--backend", "api", "--overwrite"])
+    assert chosen == ["max", "api"]
 
 
 def test_review_sheet_round_trip_from_the_command_line(

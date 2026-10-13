@@ -1,7 +1,9 @@
 """`truth` and `accuracy`: the language-model steps, page by page over snapshots.
 
-Both need ANTHROPIC_API_KEY. Existing ground truth is never overwritten unless
-asked, so reviewed truth and money already spent are not lost by a re-run.
+Both call a model through a backend: `max` (default) runs on the local Claude
+Code login and its subscription, `api` needs ANTHROPIC_API_KEY. Existing ground
+truth is never overwritten unless asked, so reviewed truth and money already
+spent are not lost by a re-run.
 """
 
 import argparse
@@ -13,6 +15,7 @@ from pydantic import ValidationError
 
 from agent_adoption.config import MeasureConfig
 from agent_adoption.measure.accuracy import measure_accuracy
+from agent_adoption.measure.claude_code_llm import ClaudeCodeLlm
 from agent_adoption.measure.llm import AnthropicLlm, LlmClient, LlmError
 from agent_adoption.measure.truth_extraction import extract_ground_truth
 from agent_adoption.measure_output import describe_accuracy, describe_truth, total_cost
@@ -31,12 +34,25 @@ EXIT_OK = 0
 EXIT_SOME_FAILED = 1
 EXIT_USAGE = 2
 API_KEY_ENV = "ANTHROPIC_API_KEY"
+BACKENDS = ("max", "api")
+DEFAULT_BACKEND = "max"
 _PAGE_ERRORS = (OSError, ValueError, ValidationError, LlmError)
 
 
-def make_llm() -> LlmClient | None:
-    """The real model client, or None when no API key is configured."""
+def make_llm(backend: str = DEFAULT_BACKEND) -> LlmClient | None:
+    """The real model client, or None when the `api` backend has no API key."""
+    if backend == "max":
+        return ClaudeCodeLlm()
     return AnthropicLlm() if os.environ.get(API_KEY_ENV) else None
+
+
+def add_backend_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--backend",
+        choices=BACKENDS,
+        default=DEFAULT_BACKEND,
+        help="모델 호출 경로: max = Claude Code 로그인(구독), api = ANTHROPIC_API_KEY (기본: max)",
+    )
 
 
 def register(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:
@@ -63,10 +79,11 @@ def _add_common(parser: argparse.ArgumentParser, default_model: str) -> None:
         "--truth", type=Path, default=DEFAULT_TRUTH_DIR, help="정답 폴더 (<스냅샷 키>.json)"
     )
     parser.add_argument("--model", default=default_model, help="사용할 모델")
+    add_backend_argument(parser)
 
 
 def _run_truth(args: argparse.Namespace) -> int:
-    llm = make_llm()
+    llm = make_llm(args.backend)
     if llm is None:
         return _missing_key()
     config = MeasureConfig(truth_model=args.model)
@@ -74,7 +91,7 @@ def _run_truth(args: argparse.Namespace) -> int:
 
 
 def _run_accuracy(args: argparse.Namespace) -> int:
-    llm = make_llm()
+    llm = make_llm(args.backend)
     if llm is None:
         return _missing_key()
     config = MeasureConfig(answer_model=args.model, trials=args.trials)
@@ -82,7 +99,10 @@ def _run_accuracy(args: argparse.Namespace) -> int:
 
 
 def _missing_key() -> int:
-    print(f"{API_KEY_ENV} 환경변수가 없습니다. Claude Console에서 키를 만들어 설정하세요.")
+    print(
+        f"{API_KEY_ENV} 환경변수가 없습니다. Claude Console에서 키를 만들어 설정하거나 "
+        "--backend max로 Claude Code 로그인을 쓰세요."
+    )
     return EXIT_USAGE
 
 

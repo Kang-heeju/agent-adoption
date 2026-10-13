@@ -1,9 +1,10 @@
 """One way to call a language model: a prompt in, schema-checked JSON out.
 
 Measurements depend on the `LlmClient` protocol, so tests use a fake and the
-model vendor can change without touching them. `AnthropicLlm` uses structured
-outputs (`output_config.format`) so replies always parse against the schema.
-The API key comes from the ANTHROPIC_API_KEY environment variable only.
+model vendor or billing path can change without touching them. `AnthropicLlm`
+(the `api` backend) uses structured outputs (`output_config.format`) so replies
+always parse against the schema. The API key comes from the ANTHROPIC_API_KEY
+environment variable only. `claude_code_llm.ClaudeCodeLlm` is the `max` backend.
 """
 
 import base64
@@ -84,7 +85,7 @@ class AnthropicLlm:
     async def complete_json(self, request: LlmRequest) -> LlmReply:
         message: MessageParam = {
             "role": "user",
-            "content": [_content(part) for part in request.parts],
+            "content": [content_block(part) for part in request.parts],
         }
         output: OutputConfigParam = {
             "format": {"type": "json_schema", "schema": dict(request.schema)}
@@ -116,7 +117,7 @@ class AnthropicLlm:
         return LlmReply(data=_parse(text, usage), usage=usage)
 
 
-def _content(part: TextPart | ImagePart) -> TextBlockParam | ImageBlockParam:
+def content_block(part: TextPart | ImagePart) -> TextBlockParam | ImageBlockParam:
     if isinstance(part, TextPart):
         return {"type": "text", "text": part.text}
     encoded = base64.standard_b64encode(part.jpeg).decode("ascii")

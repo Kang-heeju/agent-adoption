@@ -8,7 +8,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from agent_adoption.check_output import describe_report
-from agent_adoption.cli_measure import make_llm
+from agent_adoption.cli_measure import add_backend_argument, make_llm
 from agent_adoption.cli_output import print_result
 from agent_adoption.collector import collect_many
 from agent_adoption.config import CollectConfig, MeasureConfig
@@ -32,12 +32,15 @@ def register(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") ->
     analyze.add_argument(
         "--allow-private", action="store_true", help="로컬·내부망 주소 허용 (테스트 전용)"
     )
+    add_backend_argument(analyze)
     analyze.set_defaults(handler=_run_analyze)
 
 
 def _run_analyze(args: argparse.Namespace) -> int:
     config = replace(CollectConfig(), out_dir=args.out, allow_private=args.allow_private)
-    return asyncio.run(_analyze(args.urls, config, args.truth, MeasureConfig(), make_llm()))
+    return asyncio.run(
+        _analyze(args.urls, config, args.truth, MeasureConfig(), make_llm(args.backend))
+    )
 
 
 async def _analyze(
