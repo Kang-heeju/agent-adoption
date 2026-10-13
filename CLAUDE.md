@@ -13,7 +13,7 @@
 | `agent-adoption/` | 시스템 코드 (Python 패키지 `agent_adoption`) |
 | `agent-adoption/schema/` | 결과 JSON 스키마 (Pydantic 모델에서 생성, 프론트와의 계약) |
 | `agent-adoption/samples/` | 개발용 샘플 페이지 URL 목록과 검수한 정답(`dev_truth/`) |
-| `agent-adoption/eval/` | 평가셋 후보 수집·정적 검사 결과, 검수한 평가셋 정답 |
+| `agent-adoption/eval/` | 평가셋 후보 판정(`candidates.csv`), 확정 평가셋(`eval_set.csv`), 정답(`truth/`)과 검수 시트 |
 | `agent-adoption/data/` | 수집한 페이지 (gitignore, **절대 커밋 금지**: 제3자 저작물) |
 
 ## 스택

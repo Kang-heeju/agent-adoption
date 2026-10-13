@@ -1,0 +1,217 @@
+﻿페이지 번호,항목,자동 추출 값,실제 값,일치(O/X),비고,URL,key,질문
+1,상품명,"[Kurly's] 간편하게 바삭, 고추 김말이",,,,https://www.kurly.com/goods/5064016,product_name,이 상품의 정확한 상품명은 무엇인가요?
+1,판매가,"3,900원",,,,https://www.kurly.com/goods/5064016,sale_price,이 상품의 판매가는 얼마인가요?
+1,배송비,"3,000원 (4만원 이상 무료)",,,,https://www.kurly.com/goods/5064016,shipping_fee,이 상품의 배송비는 얼마인가요?
+1,판매단위,2봉,,,,https://www.kurly.com/goods/5064016,min_purchase_quantity,이 상품의 최소 구매 수량은 몇 봉인가요?
+1,중량/용량,300g,,,,https://www.kurly.com/goods/5064016,weight,이 상품 한 봉의 중량은 얼마인가요?
+1,포장타입,냉동 (종이포장),,,,https://www.kurly.com/goods/5064016,package_type,이 상품의 포장타입은 무엇인가요?
+1,내용량,565 kcal,,,이미지에서 읽음,https://www.kurly.com/goods/5064016,calories,이 상품 한 봉(300g)의 총 열량은 몇 kcal인가요?
+1,에어프라이어 조리,"180℃, 8~10분",,,,https://www.kurly.com/goods/5064016,airfryer_cooking,에어프라이어로 조리할 때 권장 온도와 시간은 어떻게 되나요?
+1,보관법,-18℃ 이하에서 냉동 보관,,,,https://www.kurly.com/goods/5064016,storage_method,이 상품은 어떻게 보관해야 하나요?
+1,제조원,㈜푸르온,,,이미지에서 읽음,https://www.kurly.com/goods/5064016,manufacturer,이 상품의 제조원은 어디인가요?
+1,나트륨,1210 mg,,,이미지에서 읽음,https://www.kurly.com/goods/5064016,sodium,이 상품 한 봉의 나트륨 함량은 얼마인가요?
+1,소비기한,27.07.19 이후(해당일 포함)인 상품 발송,,,,https://www.kurly.com/goods/5064016,expiration,발송되는 상품의 소비기한은 언제 이후인가요?
+2,상품명,한국 콩가는기계 전기맷돌 두부 두유기 2마력 직립식,,,,https://www.11st.co.kr/products/2204422300,product_name,이 상품의 정확한 상품명은 무엇인가요?
+2,판매가,"598,000원",,,,https://www.11st.co.kr/products/2204422300,sale_price,이 상품의 판매가는 얼마인가요?
+2,배송비,"1개당 8,000원",,,,https://www.11st.co.kr/products/2204422300,shipping_fee,이 상품의 배송비는 얼마인가요?
+2,택배사,CJ대한통운,,,,https://www.11st.co.kr/products/2204422300,courier,이 상품은 어느 택배사로 배송되나요?
+2,배송가능지역,전국(제주 도서산간지역 제외),,,,https://www.11st.co.kr/products/2204422300,delivery_area,이 상품은 어느 지역까지 배송되나요?
+2,반품/교환 배송비,"8,000원/16,000원",,,,https://www.11st.co.kr/products/2204422300,return_shipping_fee,구매자 사정으로 반품하거나 교환하면 배송비가 얼마인가요?
+2,브랜드,한국공업사,,,,https://www.11st.co.kr/products/2204422300,brand,이 두유기의 브랜드는 어디인가요?
+2,전압/소비전력,220V / 1.5kw,,,이미지에서 읽음,https://www.11st.co.kr/products/2204422300,power_consumption,이 2마력 두유기의 전압과 소비전력은 어떻게 되나요?
+2,규격,310L x 410W x 610H,,,이미지에서 읽음,https://www.11st.co.kr/products/2204422300,dimensions,이 2마력 두유기의 크기는 어떻게 되나요?
+2,중량,40kg,,,이미지에서 읽음,https://www.11st.co.kr/products/2204422300,weight,이 2마력 두유기의 무게는 얼마인가요?
+2,모터마력,2마력,,,,https://www.11st.co.kr/products/2204422300,motor_power,이 두유기의 모터 마력은 얼마인가요?
+3,상품명,포켓형 대용량 핫팩 160g 1팩,,,,https://www.musinsa.com/products/5912308,product_name,이 상품의 정확한 상품명은 무엇인가요?
+3,판매가,"1,200원",,,,https://www.musinsa.com/products/5912308,sale_price,이 핫팩의 판매가는 얼마인가요?
+3,배송비,전상품 무료배송,,,,https://www.musinsa.com/products/5912308,shipping_fee,이 상품의 배송비는 얼마인가요?
+3,구매 조건,3만원 이상 구매시 구매 가능,,,,https://www.musinsa.com/products/5912308,purchase_condition,이 핫팩은 어떤 조건에서 구매할 수 있나요?
+3,구매 제한,1인당 최대 20개 구매 가능,,,,https://www.musinsa.com/products/5912308,max_purchase_qty,한 사람당 이 상품을 최대 몇 개까지 살 수 있나요?
+3,품번,MHERE002ZE,,,,https://www.musinsa.com/products/5912308,product_code,이 상품의 품번은 무엇인가요?
+3,WEIGHT,160g,,,,https://www.musinsa.com/products/5912308,weight,이 핫팩의 중량은 얼마인가요?
+3,SIZE(cm),W12.5 x H14,,,이미지에서 읽음,https://www.musinsa.com/products/5912308,size,이 핫팩의 크기는 몇 cm인가요?
+3,INCLUDES,포켓형 핫팩 1EA,,,이미지에서 읽음,https://www.musinsa.com/products/5912308,includes,이 상품의 구성품은 무엇인가요?
+3,평균 온도,평균 온도 64도 유지,,,이미지에서 읽음,https://www.musinsa.com/products/5912308,average_temperature,이 핫팩의 평균 유지 온도는 몇 도인가요?
+3,지속 시간,15시간 이상 지속,,,이미지에서 읽음,https://www.musinsa.com/products/5912308,duration,이 핫팩의 발열은 몇 시간 동안 지속되나요?
+4,상품명,[선물포장] 라운드 베이스 샌드 스몰,,,,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,product_name,이 상품의 정확한 상품명은 무엇인가요?
+4,브랜드,엔알세라믹스,,,,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,brand,이 화병은 어느 브랜드 제품인가요?
+4,판매가,"65,000원",,,,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,sale_price,이 상품의 판매가는 얼마인가요?
+4,배송비,"3,000원",,,,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,shipping_fee,이 상품의 배송비는 얼마인가요?
+4,무료배송 조건,"70,000원 이상 구매시 무료배송",,,,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,free_shipping_threshold,얼마 이상 구매하면 무료배송이 되나요?
+4,제주/도서산간 추가 배송비,"3,000원",,,,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,remote_area_fee,제주나 도서산간 지역은 배송비가 얼마나 추가되나요?
+4,배송정보,2일 이내 배송 시작,,,,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,shipping_start,주문하면 언제 배송이 시작되나요?
+4,color,샌드,,,,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,color,현재 선택된 이 상품의 색상은 무엇인가요?
+4,SIZE(CM),Φ12 x H12,,,이미지에서 읽음,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,size,이 화병의 크기는 어떻게 되나요?
+4,품명 및 모델명,라운드 베이스 · 샌드 · 스몰,,,,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,model_name,이 상품의 품명 및 모델명은 무엇인가요?
+4,제조국 또는 원산지,대한민국,,,,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,country_of_origin,이 화병은 어느 나라에서 만들어졌나요?
+4,상품번호,904067,,,,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,product_number,이 상품의 상품번호는 무엇인가요?
+5,상품명,[지그재그 단독] iris,,,,https://zigzag.kr/catalog/products/139150406,product_name,이 상품의 정확한 상품명은 무엇인가요?
+5,브랜드,프루아,,,,https://zigzag.kr/catalog/products/139150406,brand,이 상품은 어느 브랜드 제품인가요?
+5,판매가,"97,500원",,,,https://zigzag.kr/catalog/products/139150406,sale_price,이 상품의 판매가는 얼마인가요?
+5,정가,"130,000",,,,https://zigzag.kr/catalog/products/139150406,original_price,이 상품의 할인 전 정가는 얼마인가요?
+5,할인율,25%,,,,https://zigzag.kr/catalog/products/139150406,discount_rate,이 상품은 몇 퍼센트 할인되고 있나요?
+5,배송비,무료배송,,,,https://zigzag.kr/catalog/products/139150406,shipping_fee,이 상품의 배송비는 얼마인가요?
+5,배송,직진배송,,,,https://zigzag.kr/catalog/products/139150406,delivery_type,이 상품은 어떤 배송 서비스로 배송되나요?
+5,색상,White,,,이미지에서 읽음,https://zigzag.kr/catalog/products/139150406,color,상세 이미지에 소개된 이 가방의 색상은 무엇인가요?
+5,소재,FABRIC,,,이미지에서 읽음,https://zigzag.kr/catalog/products/139150406,material,이 가방의 소재는 무엇인가요?
+6,상품명,갤럭시 S26 울트라 자급제 (삼성닷컴/삼성 강남 전용컬러),,,,https://www.samsung.com/sec/smartphones/galaxy-s26-ultra/buy/,product_name,이 상품의 정확한 상품명은 무엇인가요?
+6,모델명,SM-S948NZDWKOO,,,,https://www.samsung.com/sec/smartphones/galaxy-s26-ultra/buy/,model_code,이 상품의 모델 코드는 무엇인가요?
+6,혜택가,"2,001,000원",,,,https://www.samsung.com/sec/smartphones/galaxy-s26-ultra/buy/,sale_price,카드 할인 전 이 상품의 혜택가는 얼마인가요?
+6,기준가,"2,050,400원",,,,https://www.samsung.com/sec/smartphones/galaxy-s26-ultra/buy/,list_price,할인 전 이 상품의 기준가는 얼마인가요?
+6,용량,"256GBㅣ12GB, 512GBㅣ12GB, 1TBㅣ16GB",,,,https://www.samsung.com/sec/smartphones/galaxy-s26-ultra/buy/,storage_options,선택할 수 있는 용량 옵션에는 어떤 것들이 있나요?
+6,색상,"핑크 골드, 실버 쉐도우, 코발트 바이올렛, 블랙, 스카이 블루, 화이트",,,,https://www.samsung.com/sec/smartphones/galaxy-s26-ultra/buy/,color_options,선택할 수 있는 색상에는 어떤 것들이 있나요?
+6,메인 디스플레이 크기,174.9mm,,,,https://www.samsung.com/sec/smartphones/galaxy-s26-ultra/buy/,display_size,이 폰의 메인 디스플레이 크기는 얼마인가요?
+6,무게,214g,,,,https://www.samsung.com/sec/smartphones/galaxy-s26-ultra/buy/,weight,이 폰의 무게는 얼마인가요?
+6,배터리,"5,000mAh",,,,https://www.samsung.com/sec/smartphones/galaxy-s26-ultra/buy/,battery_capacity,이 폰의 배터리 용량은 얼마인가요?
+6,프로세서,갤럭시용 스냅드래곤 8 Elite 5세대,,,,https://www.samsung.com/sec/smartphones/galaxy-s26-ultra/buy/,processor,이 폰에는 어떤 프로세서가 탑재되어 있나요?
+6,광각 카메라,200MP,,,,https://www.samsung.com/sec/smartphones/galaxy-s26-ultra/buy/,main_camera,이 폰의 광각 카메라 화소는 얼마인가요?
+6,What's in the box,"스마트폰, 데이터 케이블, 분리핀",,,,https://www.samsung.com/sec/smartphones/galaxy-s26-ultra/buy/,in_the_box,이 상품의 구성품에는 무엇이 포함되어 있나요?
+7,상품명,OXBERG 옥스베리 패널/유리도어,,,,https://www.ikea.com/kr/ko/p/oxberg-panel-glass-door-black-oak-effect-00477375/,product_name,이 상품의 이름은 무엇인가요?
+7,판매가,"￦60,000",,,,https://www.ikea.com/kr/ko/p/oxberg-panel-glass-door-black-oak-effect-00477375/,sale_price,이 상품의 현재 판매가는 얼마인가요?
+7,기존가,"￦65,000",,,,https://www.ikea.com/kr/ko/p/oxberg-panel-glass-door-black-oak-effect-00477375/,original_price,이 상품의 할인 전 기존 가격은 얼마인가요?
+7,배송비,온라인 6만 원 이상 구매 시 택배 무료 배송,,,,https://www.ikea.com/kr/ko/p/oxberg-panel-glass-door-black-oak-effect-00477375/,shipping_fee,이 상품은 어떤 조건에서 배송비가 무료인가요?
+7,색상,블랙 참나무무늬,,,,https://www.ikea.com/kr/ko/p/oxberg-panel-glass-door-black-oak-effect-00477375/,color,현재 선택된 이 상품의 색상은 무엇인가요?
+7,크기,40x192 cm,,,,https://www.ikea.com/kr/ko/p/oxberg-panel-glass-door-black-oak-effect-00477375/,size,이 도어의 크기는 어떻게 되나요?
+7,제품 번호,004.773.75,,,,https://www.ikea.com/kr/ko/p/oxberg-panel-glass-door-black-oak-effect-00477375/,article_number,이 상품의 제품 번호는 무엇인가요?
+7,디자이너,K Hagberg/M Hagberg,,,,https://www.ikea.com/kr/ko/p/oxberg-panel-glass-door-black-oak-effect-00477375/,designer,이 상품을 디자인한 사람은 누구인가요?
+7,호환 시리즈,BILLY 빌리,,,,https://www.ikea.com/kr/ko/p/oxberg-panel-glass-door-black-oak-effect-00477375/,compatible_series,이 도어는 어떤 책장 시리즈에 맞춰 쓰는 제품인가요?
+7,반품 기간,365일,,,,https://www.ikea.com/kr/ko/p/oxberg-panel-glass-door-black-oak-effect-00477375/,return_period,이 상품은 구매 후 며칠 안에 반품하면 전액 환불받을 수 있나요?
+8,상품명,아디다스 삼바 OG 크림,,,,https://kream.co.kr/products/469828,product_name,이 상품의 이름은 무엇인가요?
+8,영문 상품명,Adidas Samba OG Cream,,,,https://kream.co.kr/products/469828,english_name,이 상품의 영문 이름은 무엇인가요?
+8,즉시 구매가,"114,000원",,,,https://kream.co.kr/products/469828,sale_price,이 상품의 판매가는 얼마인가요?
+8,일반배송,"3,000원",,,,https://kream.co.kr/products/469828,shipping_fee,일반배송의 배송비는 얼마인가요?
+8,일반배송 도착 예정,5-7영업일,,,,https://kream.co.kr/products/469828,shipping_time,일반배송으로 주문하면 도착까지 얼마나 걸리나요?
+8,해외배송,"3,000원",,,,https://kream.co.kr/products/469828,overseas_shipping_fee,해외배송의 배송비는 얼마인가요?
+8,해외배송 도착 예정,6-10영업일,,,,https://kream.co.kr/products/469828,overseas_shipping_time,해외배송으로 주문하면 도착까지 얼마나 걸리나요?
+8,모델번호,JQ0014,,,,https://kream.co.kr/products/469828,model_number,이 상품의 모델번호는 무엇인가요?
+8,색상,Cream,,,,https://kream.co.kr/products/469828,color,이 상품의 색상은 무엇인가요?
+8,브랜드,Adidas,,,,https://kream.co.kr/products/469828,brand,이 상품은 어느 브랜드 제품인가요?
+8,카테고리,스니커즈,,,,https://kream.co.kr/products/469828,category,이 상품은 어떤 카테고리에 속하나요?
+9,상품명,[피너츠] 스카우트 이중 텀블러 (2종),,,,https://www.10x10.co.kr/shopping/category_Prd.asp?itemid=5934893,product_name,이 상품의 이름은 무엇인가요?
+9,할인판매가,"8,400원",,,,https://www.10x10.co.kr/shopping/category_Prd.asp?itemid=5934893,sale_price,이 텀블러의 할인 판매가는 얼마인가요?
+9,판매가,"18,000원",,,,https://www.10x10.co.kr/shopping/category_Prd.asp?itemid=5934893,list_price,할인 전 원래 판매가는 얼마인가요?
+9,배송구분,텐텐배송,,,,https://www.10x10.co.kr/shopping/category_Prd.asp?itemid=5934893,shipping_type,이 상품은 어떤 배송 방식으로 발송되나요?
+9,캐릭터 선택,"스누피, 우드스탁",,,,https://www.10x10.co.kr/shopping/category_Prd.asp?itemid=5934893,character_option,선택할 수 있는 캐릭터 옵션은 무엇인가요?
+9,재질,"내열폴리프로필렌, 실리콘",,,,https://www.10x10.co.kr/shopping/category_Prd.asp?itemid=5934893,material,이 텀블러의 재질은 무엇인가요?
+9,용량,453ml,,,,https://www.10x10.co.kr/shopping/category_Prd.asp?itemid=5934893,capacity,이 텀블러의 용량은 얼마인가요?
+9,크기,지름 90mm / 높이 160mm,,,,https://www.10x10.co.kr/shopping/category_Prd.asp?itemid=5934893,size,이 텀블러의 크기는 어떻게 되나요?
+9,구성품,"텀블러 본체, 뚜껑",,,,https://www.10x10.co.kr/shopping/category_Prd.asp?itemid=5934893,components,이 상품의 구성품은 무엇인가요?
+9,제조국,한국,,,,https://www.10x10.co.kr/shopping/category_Prd.asp?itemid=5934893,country_of_origin,이 텀블러는 어느 나라에서 제조되었나요?
+9,내냉/내열,-40°C ~ 110°C,,,이미지에서 읽음,https://www.10x10.co.kr/shopping/category_Prd.asp?itemid=5934893,temperature_range,이 텀블러의 내냉·내열 온도 범위는 어떻게 되나요?
+9,상품코드,5934893,,,,https://www.10x10.co.kr/shopping/category_Prd.asp?itemid=5934893,product_code,이 상품의 상품코드는 무엇인가요?
+10,상품명,아트박스 Lovely bouquet 향수 30ml,,,,https://hottracks.kyobobook.co.kr/gift/detail/S000215615908,product_name,이 상품의 정확한 상품명은 무엇인가요?
+10,판매가,"9,900원",,,,https://hottracks.kyobobook.co.kr/gift/detail/S000215615908,sale_price,이 향수의 판매가는 얼마인가요?
+10,배송비,"3,000원 (30,000원 이상 구매 시 무료)",,,,https://hottracks.kyobobook.co.kr/gift/detail/S000215615908,shipping_fee,이 상품의 배송비는 얼마이고 무료배송 조건은 무엇인가요?
+10,용량,30ml,,,,https://hottracks.kyobobook.co.kr/gift/detail/S000215615908,capacity,이 향수의 용량은 얼마인가요?
+10,품번,62000897,,,,https://hottracks.kyobobook.co.kr/gift/detail/S000215615908,product_number,상세정보에 표기된 이 향수의 품번은 무엇인가요?
+10,상품코드,2315102154833,,,,https://hottracks.kyobobook.co.kr/gift/detail/S000215615908,product_code,이 상품의 상품코드는 무엇인가요?
+10,제조사,㈜쎙코,,,,https://hottracks.kyobobook.co.kr/gift/detail/S000215615908,manufacturer,이 향수의 제조사는 어디인가요?
+10,제조국,대한민국,,,,https://hottracks.kyobobook.co.kr/gift/detail/S000215615908,country_of_origin,이 향수는 어느 나라에서 제조되었나요?
+10,TOP NOTE,BLACKCURRANT / LAVENDER / AMYRIS WOOD,,,,https://hottracks.kyobobook.co.kr/gift/detail/S000215615908,top_note,이 향수의 탑 노트는 무엇인가요?
+10,MIDDLE NOTE,ROSE / YLANG YLANG / CLOVES,,,,https://hottracks.kyobobook.co.kr/gift/detail/S000215615908,middle_note,이 향수의 미들 노트는 무엇인가요?
+10,BASE NOTE,AMBER / GUAIACWOOD / GOURMAND ACCORD,,,,https://hottracks.kyobobook.co.kr/gift/detail/S000215615908,base_note,이 향수의 베이스 노트는 무엇인가요?
+10,부향률,Eau De Toilette,,,이미지에서 읽음,https://hottracks.kyobobook.co.kr/gift/detail/S000215615908,fragrance_type,이 향수의 부향률 유형은 무엇인가요?
+11,상품명,소년이 온다,,,,https://www.yes24.com/product/goods/13137546,product_name,이 책의 제목은 무엇인가요?
+11,판매가,"13,500원",,,,https://www.yes24.com/product/goods/13137546,sale_price,이 책의 판매가는 얼마인가요?
+11,정가,"15,000원",,,,https://www.yes24.com/product/goods/13137546,list_price,이 책의 할인 전 정가는 얼마인가요?
+11,배송비,"유료 (도서 15,000원 이상 무료)",,,,https://www.yes24.com/product/goods/13137546,shipping_fee,이 책의 배송비는 어떻게 되나요?
+11,저자,한강,,,,https://www.yes24.com/product/goods/13137546,author,이 책의 저자는 누구인가요?
+11,출판사,창비,,,,https://www.yes24.com/product/goods/13137546,publisher,이 책의 출판사는 어디인가요?
+11,발행일,2014년 05월 19일,,,,https://www.yes24.com/product/goods/13137546,publish_date,이 책의 발행일은 언제인가요?
+11,쪽수,216쪽,,,,https://www.yes24.com/product/goods/13137546,page_count,이 책은 몇 쪽인가요?
+11,무게,301g,,,,https://www.yes24.com/product/goods/13137546,weight,이 책의 무게는 얼마인가요?
+11,크기,153*224*20mm,,,,https://www.yes24.com/product/goods/13137546,dimensions,이 책의 크기는 어떻게 되나요?
+11,ISBN13,9788936434120,,,,https://www.yes24.com/product/goods/13137546,isbn13,이 책의 ISBN13 번호는 무엇인가요?
+11,eBook,"12,000원",,,,https://www.yes24.com/product/goods/13137546,ebook_price,이 책의 eBook 가격은 얼마인가요?
+12,상품명,마스터 블렌드 8종 (원산지:상세설명참조),,,,https://www.amoremall.com/kr/ko/product/detail?onlineProdCode=411110000813&onlineProdSn=66860,product_name,이 상품의 정확한 상품명은 무엇인가요?
+12,브랜드,오설록,,,,https://www.amoremall.com/kr/ko/product/detail?onlineProdCode=411110000813&onlineProdSn=66860,brand,이 상품은 어느 브랜드 제품인가요?
+12,판매가,"57,600원",,,,https://www.amoremall.com/kr/ko/product/detail?onlineProdCode=411110000813&onlineProdSn=66860,sale_price,이 상품의 할인 적용 판매가는 얼마인가요?
+12,정가,"64,000원",,,,https://www.amoremall.com/kr/ko/product/detail?onlineProdCode=411110000813&onlineProdSn=66860,original_price,이 상품의 할인 전 정가는 얼마인가요?
+12,할인율,10%,,,,https://www.amoremall.com/kr/ko/product/detail?onlineProdCode=411110000813&onlineProdSn=66860,discount_rate,이 상품의 할인율은 몇 퍼센트인가요?
+12,배송비,무료배송,,,,https://www.amoremall.com/kr/ko/product/detail?onlineProdCode=411110000813&onlineProdSn=66860,shipping_fee,이 상품의 배송비는 얼마인가요?
+12,오늘출발,오후 6시까지 주문 시,,,,https://www.amoremall.com/kr/ko/product/detail?onlineProdCode=411110000813&onlineProdSn=66860,dispatch_cutoff,오늘 출발하려면 몇 시까지 주문해야 하나요?
+12,옵션,마스터 블렌드 8종 (32입),,,,https://www.amoremall.com/kr/ko/product/detail?onlineProdCode=411110000813&onlineProdSn=66860,option,이 상품에서 선택할 수 있는 옵션은 무엇인가요?
+13,상품명,원스텝 오리지널 클래리파잉 모이스처 패드 100매,,,,https://www.cosrx.co.kr/m/product.html?GfDT=aWt3UA%3D%3D&branduid=1177515&cur_code=070004001&mcode=004&scode=001&search=&sort=manual&type=Y&xcode=070,product_name,이 상품의 정확한 상품명은 무엇인가요?
+13,판매가,"24,000원",,,,https://www.cosrx.co.kr/m/product.html?GfDT=aWt3UA%3D%3D&branduid=1177515&cur_code=070004001&mcode=004&scode=001&search=&sort=manual&type=Y&xcode=070,sale_price,이 상품의 판매가는 얼마인가요?
+13,배송비,"2,500원",,,,https://www.cosrx.co.kr/m/product.html?GfDT=aWt3UA%3D%3D&branduid=1177515&cur_code=070004001&mcode=004&scode=001&search=&sort=manual&type=Y&xcode=070,shipping_fee,2만원 미만 구매 시 배송비는 얼마인가요?
+13,무료 배송 기준,"20,000원",,,,https://www.cosrx.co.kr/m/product.html?GfDT=aWt3UA%3D%3D&branduid=1177515&cur_code=070004001&mcode=004&scode=001&search=&sort=manual&type=Y&xcode=070,free_shipping_threshold,총 결제금액이 얼마 이상이면 배송비가 무료인가요?
+13,용량 및 중량,100매 / 230 ml,,,,https://www.cosrx.co.kr/m/product.html?GfDT=aWt3UA%3D%3D&branduid=1177515&cur_code=070004001&mcode=004&scode=001&search=&sort=manual&type=Y&xcode=070,capacity,이 패드의 용량과 매수는 어떻게 되나요?
+13,기능성 화장품 여부,주름개선/미백 기능성 화장품,,,,https://www.cosrx.co.kr/m/product.html?GfDT=aWt3UA%3D%3D&branduid=1177515&cur_code=070004001&mcode=004&scode=001&search=&sort=manual&type=Y&xcode=070,functional_cosmetic,이 제품은 어떤 기능성 화장품인가요?
+13,제품 주요 사양,모든 피부 사용,,,,https://www.cosrx.co.kr/m/product.html?GfDT=aWt3UA%3D%3D&branduid=1177515&cur_code=070004001&mcode=004&scode=001&search=&sort=manual&type=Y&xcode=070,skin_type,이 제품은 어떤 피부 타입에 사용할 수 있나요?
+13,사용기한,유통기한 36개월 / 개봉 후 12개월,,,,https://www.cosrx.co.kr/m/product.html?GfDT=aWt3UA%3D%3D&branduid=1177515&cur_code=070004001&mcode=004&scode=001&search=&sort=manual&type=Y&xcode=070,shelf_life,이 제품의 유통기한과 개봉 후 사용 권장 기간은 어떻게 되나요?
+13,화장품제조업자,㈜엔코스,,,,https://www.cosrx.co.kr/m/product.html?GfDT=aWt3UA%3D%3D&branduid=1177515&cur_code=070004001&mcode=004&scode=001&search=&sort=manual&type=Y&xcode=070,manufacturer,이 제품의 화장품제조업자는 어디인가요?
+13,쌀겨수 함량,69%,,,이미지에서 읽음,https://www.cosrx.co.kr/m/product.html?GfDT=aWt3UA%3D%3D&branduid=1177515&cur_code=070004001&mcode=004&scode=001&search=&sort=manual&type=Y&xcode=070,rice_bran_water_content,이 패드에 함유된 쌀겨수의 비율은 얼마인가요?
+13,히알루론산,10종,,,이미지에서 읽음,https://www.cosrx.co.kr/m/product.html?GfDT=aWt3UA%3D%3D&branduid=1177515&cur_code=070004001&mcode=004&scode=001&search=&sort=manual&type=Y&xcode=070,hyaluronic_acid_types,이 패드에는 히알루론산이 몇 종 들어 있나요?
+14,상품명,1025 독도 토너 대용량 500ml,,,,https://roundlab.co.kr/product/1025-%EB%8F%85%EB%8F%84-%ED%86%A0%EB%84%88-%EB%8C%80%EC%9A%A9%EB%9F%89-500ml/14/category/50/display/1/,product_name,이 상품의 정확한 상품명은 무엇인가요?
+14,판매가,"23,000원",,,,https://roundlab.co.kr/product/1025-%EB%8F%85%EB%8F%84-%ED%86%A0%EB%84%88-%EB%8C%80%EC%9A%A9%EB%9F%89-500ml/14/category/50/display/1/,sale_price,이 상품의 판매가는 얼마인가요?
+14,소비자가,"30,000원",,,,https://roundlab.co.kr/product/1025-%EB%8F%85%EB%8F%84-%ED%86%A0%EB%84%88-%EB%8C%80%EC%9A%A9%EB%9F%89-500ml/14/category/50/display/1/,list_price,할인 전 소비자가는 얼마인가요?
+14,할인율,23%,,,,https://roundlab.co.kr/product/1025-%EB%8F%85%EB%8F%84-%ED%86%A0%EB%84%88-%EB%8C%80%EC%9A%A9%EB%9F%89-500ml/14/category/50/display/1/,discount_rate,이 상품은 몇 퍼센트 할인되나요?
+14,배송비,"2,500원 (15,000원 이상 구매 시 무료)",,,,https://roundlab.co.kr/product/1025-%EB%8F%85%EB%8F%84-%ED%86%A0%EB%84%88-%EB%8C%80%EC%9A%A9%EB%9F%89-500ml/14/category/50/display/1/,shipping_fee,배송비는 얼마이고 무료배송 조건은 무엇인가요?
+14,배송방법,택배,,,,https://roundlab.co.kr/product/1025-%EB%8F%85%EB%8F%84-%ED%86%A0%EB%84%88-%EB%8C%80%EC%9A%A9%EB%9F%89-500ml/14/category/50/display/1/,shipping_method,이 상품은 어떤 방법으로 배송되나요?
+14,배송 기간,1일 ~ 3일,,,,https://roundlab.co.kr/product/1025-%EB%8F%85%EB%8F%84-%ED%86%A0%EB%84%88-%EB%8C%80%EC%9A%A9%EB%9F%89-500ml/14/category/50/display/1/,delivery_period,배송은 보통 며칠 정도 걸리나요?
+14,용량,500ml,,,,https://roundlab.co.kr/product/1025-%EB%8F%85%EB%8F%84-%ED%86%A0%EB%84%88-%EB%8C%80%EC%9A%A9%EB%9F%89-500ml/14/category/50/display/1/,volume,이 토너의 용량은 얼마인가요?
+14,각질 케어 성분,HATCHING EX-07,,,이미지에서 읽음,https://roundlab.co.kr/product/1025-%EB%8F%85%EB%8F%84-%ED%86%A0%EB%84%88-%EB%8C%80%EC%9A%A9%EB%9F%89-500ml/14/category/50/display/1/,exfoliating_ingredient,이 토너에 들어간 저자극 각질 케어 성분의 이름은 무엇인가요?
+14,주요 원료,울릉도 해양심층수,,,이미지에서 읽음,https://roundlab.co.kr/product/1025-%EB%8F%85%EB%8F%84-%ED%86%A0%EB%84%88-%EB%8C%80%EC%9A%A9%EB%9F%89-500ml/14/category/50/display/1/,key_water_source,이 토너의 미네랄 성분은 어떤 원료에서 나오나요?
+14,안면 피지 개선 효과,4.46% 개선,,,이미지에서 읽음,https://roundlab.co.kr/product/1025-%EB%8F%85%EB%8F%84-%ED%86%A0%EB%84%88-%EB%8C%80%EC%9A%A9%EB%9F%89-500ml/14/category/50/display/1/,sebum_improvement,사용 직후 안면 피지량은 몇 퍼센트 개선되었나요?
+15,상품명,[기획상품] 올리반면모달쮸리상하복(8color),,,,https://www.elandmall.co.kr/i/item?itemNo=2403059985&lowerVendNo=LV21028071,product_name,이 상품의 이름은 무엇인가요?
+15,즉시할인가,"17,940원",,,,https://www.elandmall.co.kr/i/item?itemNo=2403059985&lowerVendNo=LV21028071,sale_price,이 상품을 할인 적용해서 사면 얼마인가요?
+15,정가,"99,000원",,,,https://www.elandmall.co.kr/i/item?itemNo=2403059985&lowerVendNo=LV21028071,original_price,이 상품의 할인 전 원래 가격은 얼마인가요?
+15,배송비,무료배송,,,,https://www.elandmall.co.kr/i/item?itemNo=2403059985&lowerVendNo=LV21028071,shipping_fee,이 상품의 배송비는 얼마인가요?
+15,제주도 추가배송비,"3,500원",,,,https://www.elandmall.co.kr/i/item?itemNo=2403059985&lowerVendNo=LV21028071,jeju_extra_shipping_fee,제주도로 배송받으면 추가 배송비가 얼마인가요?
+15,색상,"베이지, 크림, 블루, 블랙, 민트, 퍼플, 핑크, 네이비",,,,https://www.elandmall.co.kr/i/item?itemNo=2403059985&lowerVendNo=LV21028071,color_options,이 상하복은 어떤 색상으로 나오나요?
+15,사이즈,"110, 120, 130, 140, 150, 160",,,이미지에서 읽음,https://www.elandmall.co.kr/i/item?itemNo=2403059985&lowerVendNo=LV21028071,size_options,이 상하복은 어떤 사이즈로 선택할 수 있나요?
+15,제품 소재,겉감:모달96% 폴리우레탄4%,,,,https://www.elandmall.co.kr/i/item?itemNo=2403059985&lowerVendNo=LV21028071,material,이 상하복 겉감의 소재 혼용률은 어떻게 되나요?
+15,제조국,베트남,,,,https://www.elandmall.co.kr/i/item?itemNo=2403059985&lowerVendNo=LV21028071,country_of_origin,이 상품은 어느 나라에서 만들었나요?
+15,제조사,㈜제이앤에이,,,,https://www.elandmall.co.kr/i/item?itemNo=2403059985&lowerVendNo=LV21028071,manufacturer,이 상품의 제조사는 어디인가요?
+15,세탁방법 및 취급시 주의사항,손세탁 권장,,,,https://www.elandmall.co.kr/i/item?itemNo=2403059985&lowerVendNo=LV21028071,care_instructions,이 옷은 어떻게 세탁해야 하나요?
+15,반품/교환 배송비,3000원 예상 (편도기준),,,,https://www.elandmall.co.kr/i/item?itemNo=2403059985&lowerVendNo=LV21028071,return_shipping_fee,단순 변심으로 반품하거나 교환하면 배송비가 얼마인가요?
+16,상품명,드림팜 스푼(레드),,,,https://www.kolonmall.com/Product/K1738653899743019RE01,product_name,이 상품의 정확한 상품명은 무엇인가요?
+16,브랜드,드림팜,,,,https://www.kolonmall.com/Product/K1738653899743019RE01,brand,이 상품의 브랜드는 어디인가요?
+16,판매가,"35,820원",,,,https://www.kolonmall.com/Product/K1738653899743019RE01,sale_price,이 상품의 할인 적용된 판매가는 얼마인가요?
+16,정가,"39,800원",,,,https://www.kolonmall.com/Product/K1738653899743019RE01,original_price,이 상품의 할인 전 정가는 얼마인가요?
+16,할인율,10%,,,,https://www.kolonmall.com/Product/K1738653899743019RE01,discount_rate,이 상품의 할인율은 몇 퍼센트인가요?
+16,배송비,"4,000원",,,,https://www.kolonmall.com/Product/K1738653899743019RE01,shipping_fee,이 상품의 배송비는 얼마인가요?
+16,무료배송 조건,"12만원 이상 구매 시, 무료",,,,https://www.kolonmall.com/Product/K1738653899743019RE01,free_shipping_threshold,얼마 이상 구매하면 배송비가 무료가 되나요?
+16,배송방법,택배,,,,https://www.kolonmall.com/Product/K1738653899743019RE01,shipping_method,이 상품은 어떤 방법으로 배송되나요?
+16,옵션,ONE,,,,https://www.kolonmall.com/Product/K1738653899743019RE01,option,이 상품에서 선택할 수 있는 옵션은 무엇인가요?
+16,상품코드,K1738653899743019RE01,,,,https://www.kolonmall.com/Product/K1738653899743019RE01,product_code,이 상품의 상품코드는 무엇인가요?
+17,상품명,Black pork Crunchips (흑돼지 크런칩) 85g,,,,https://www.eqlstore.com/product/GPA924091294321/detail,product_name,이 상품의 정확한 상품명은 무엇인가요?
+17,브랜드,GO WITH TAIL,,,,https://www.eqlstore.com/product/GPA924091294321/detail,brand,이 상품의 브랜드는 어디인가요?
+17,판매가,"15,000",,,,https://www.eqlstore.com/product/GPA924091294321/detail,sale_price,이 상품의 판매가는 얼마인가요?
+17,배송비,"50,000원 미만 결제 시 배송비 3,000원",,,,https://www.eqlstore.com/product/GPA924091294321/detail,shipping_fee,이 상품의 배송비는 얼마인가요?
+17,추가배송비,"3,000원",,,,https://www.eqlstore.com/product/GPA924091294321/detail,remote_area_shipping_fee,제주도 등 도서/산간지역 배송 시 추가 배송비는 얼마인가요?
+17,중량,85g,,,,https://www.eqlstore.com/product/GPA924091294321/detail,weight,이 상품의 용량(중량)은 얼마인가요?
+17,상품코드,PA9BLACKPORKCHIPS001,,,,https://www.eqlstore.com/product/GPA924091294321/detail,product_code,이 상품의 상품코드는 무엇인가요?
+17,원육 함량,95% 이상,,,이미지에서 읽음,https://www.eqlstore.com/product/GPA924091294321/detail,meat_content,이 크런칩의 원육 함량은 얼마인가요?
+17,맛,Black pork & cranberry,,,이미지에서 읽음,https://www.eqlstore.com/product/GPA924091294321/detail,flavor,이 크런칩은 어떤 재료 조합의 맛인가요?
+18,상품명,냉장고 냉동실 이지 아이스 메이커,,,,https://www.lge.co.kr/care-accessories/upper-lower-refrigeration/aap73693011,product_name,이 상품의 정식 상품명은 무엇인가요?
+18,모델명,AAP73693011,,,,https://www.lge.co.kr/care-accessories/upper-lower-refrigeration/aap73693011,model_name,이 상품의 모델명은 무엇인가요?
+18,가격,"30,400원",,,,https://www.lge.co.kr/care-accessories/upper-lower-refrigeration/aap73693011,sale_price,이 상품의 할인 적용 판매가는 얼마인가요?
+18,정상가,"32,000원",,,,https://www.lge.co.kr/care-accessories/upper-lower-refrigeration/aap73693011,list_price,이 상품의 할인 전 정상가는 얼마인가요?
+18,택배배송,"3,000원",,,,https://www.lge.co.kr/care-accessories/upper-lower-refrigeration/aap73693011,shipping_fee,이 상품의 택배 배송비는 얼마인가요?
+18,무료 배송 조건,2만원 이상 무료 배송,,,,https://www.lge.co.kr/care-accessories/upper-lower-refrigeration/aap73693011,free_shipping_threshold,얼마 이상 구매하면 배송비가 무료인가요?
+18,규격,22M-Next3 Refresh Ice Maker Assy,,,,https://www.lge.co.kr/care-accessories/upper-lower-refrigeration/aap73693011,spec_standard,이 상품의 규격 표기는 무엇인가요?
+18,가로,34.7cm,,,이미지에서 읽음,https://www.lge.co.kr/care-accessories/upper-lower-refrigeration/aap73693011,width,이 아이스 메이커의 가로 길이는 얼마인가요?
+18,세로,29.5cm,,,이미지에서 읽음,https://www.lge.co.kr/care-accessories/upper-lower-refrigeration/aap73693011,height,이 아이스 메이커의 세로 길이는 얼마인가요?
+18,두께,15.2cm,,,이미지에서 읽음,https://www.lge.co.kr/care-accessories/upper-lower-refrigeration/aap73693011,depth,이 아이스 메이커의 두께는 얼마인가요?
+18,보증기간,6개월,,,,https://www.lge.co.kr/care-accessories/upper-lower-refrigeration/aap73693011,warranty_period,이 소모품의 보증기간은 얼마인가요?
+18,반품 배송비,"편도 3,000원",,,,https://www.lge.co.kr/care-accessories/upper-lower-refrigeration/aap73693011,return_shipping_fee,단순 변심으로 반품할 때 반품 배송비는 얼마인가요?
+19,상품명,시그니처 M550,,,,https://www.logitech.com/ko-kr/shop/p/m550-signature-wireless-mouse,product_name,이 상품의 이름은 무엇인가요?
+19,시리즈,시그니처 시리즈,,,,https://www.logitech.com/ko-kr/shop/p/m550-signature-wireless-mouse,series,이 마우스는 어떤 시리즈에 속하나요?
+19,색상,그래파이트,,,,https://www.logitech.com/ko-kr/shop/p/m550-signature-wireless-mouse,color,현재 선택된 색상은 무엇인가요?
+19,사이즈,"M550, M550 L",,,,https://www.logitech.com/ko-kr/shop/p/m550-signature-wireless-mouse,size_options,이 마우스는 어떤 사이즈 모델로 나오나요?
+19,내 손에 맞는 완벽한 핏,작은 손에서 중간 크기의 손,,,,https://www.logitech.com/ko-kr/shop/p/m550-signature-wireless-mouse,recommended_hand_size,M550은 어떤 손 크기에 추천되나요?
+19,SmartWheel 스크롤,SmartWheel,,,,https://www.logitech.com/ko-kr/shop/p/m550-signature-wireless-mouse,scroll_wheel,이 마우스에는 어떤 스크롤 휠이 적용되어 있나요?
+19,탄소 발자국,2.42kg CO2e,,,,https://www.logitech.com/ko-kr/shop/p/m550-signature-wireless-mouse,carbon_footprint,이 제품의 탄소 발자국은 얼마인가요?
+19,무선 마우스,무선,,,,https://www.logitech.com/ko-kr/shop/p/m550-signature-wireless-mouse,connection_type,"이 마우스의 연결 방식은 유선인가요, 무선인가요?"
+20,상품명,타워 - 배명훈 연작소설집,,,,https://www.aladin.co.kr/shop/wproduct.aspx?itemid=233986715&thankstopaperid=12136313,product_name,이 책의 정확한 제목은 무엇인가요?
+20,지은이,배명훈,,,,https://www.aladin.co.kr/shop/wproduct.aspx?itemid=233986715&thankstopaperid=12136313,author,이 책의 저자는 누구인가요?
+20,출판사,문학과지성사,,,,https://www.aladin.co.kr/shop/wproduct.aspx?itemid=233986715&thankstopaperid=12136313,publisher,이 책을 펴낸 출판사는 어디인가요?
+20,출간일,2020-02-20,,,,https://www.aladin.co.kr/shop/wproduct.aspx?itemid=233986715&thankstopaperid=12136313,publication_date,이 책은 언제 출간되었나요?
+20,정가,"15,000원",,,,https://www.aladin.co.kr/shop/wproduct.aspx?itemid=233986715&thankstopaperid=12136313,list_price,이 책의 할인 전 정가는 얼마인가요?
+20,판매가,"13,500원",,,,https://www.aladin.co.kr/shop/wproduct.aspx?itemid=233986715&thankstopaperid=12136313,sale_price,이 책의 판매가는 얼마인가요?
+20,배송료,유료 (도서 1만5천원 이상 무료),,,,https://www.aladin.co.kr/shop/wproduct.aspx?itemid=233986715&thankstopaperid=12136313,shipping_fee,이 책의 배송비는 어떻게 되나요?
+20,쪽수,316쪽,,,,https://www.aladin.co.kr/shop/wproduct.aspx?itemid=233986715&thankstopaperid=12136313,page_count,이 책은 몇 쪽인가요?
+20,크기,128*188mm (B6),,,,https://www.aladin.co.kr/shop/wproduct.aspx?itemid=233986715&thankstopaperid=12136313,dimensions,이 책의 판형 크기는 어떻게 되나요?
+20,무게,331g,,,,https://www.aladin.co.kr/shop/wproduct.aspx?itemid=233986715&thankstopaperid=12136313,weight,이 책의 무게는 얼마인가요?
+20,ISBN,9788932036014,,,,https://www.aladin.co.kr/shop/wproduct.aspx?itemid=233986715&thankstopaperid=12136313,isbn,이 책의 ISBN은 무엇인가요?

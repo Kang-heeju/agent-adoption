@@ -1,0 +1,121 @@
+{
+  "url": "https://www.samsung.com/sec/smartphones/galaxy-s26-ultra/buy/",
+  "facts": [
+    {
+      "key": "product_name",
+      "label": "상품명",
+      "value": "갤럭시 S26 울트라 자급제 (삼성닷컴/삼성 강남 전용컬러)",
+      "category": "name",
+      "question": "이 상품의 정확한 상품명은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "model_code",
+      "label": "모델명",
+      "value": "SM-S948NZDWKOO",
+      "category": "spec",
+      "question": "이 상품의 모델 코드는 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "sale_price",
+      "label": "혜택가",
+      "value": "2,001,000원",
+      "category": "price",
+      "question": "카드 할인 전 이 상품의 혜택가는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "list_price",
+      "label": "기준가",
+      "value": "2,050,400원",
+      "category": "price",
+      "question": "할인 전 이 상품의 기준가는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "storage_options",
+      "label": "용량",
+      "value": "256GBㅣ12GB, 512GBㅣ12GB, 1TBㅣ16GB",
+      "category": "option",
+      "question": "선택할 수 있는 용량 옵션에는 어떤 것들이 있나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "color_options",
+      "label": "색상",
+      "value": "핑크 골드, 실버 쉐도우, 코발트 바이올렛, 블랙, 스카이 블루, 화이트",
+      "category": "option",
+      "question": "선택할 수 있는 색상에는 어떤 것들이 있나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "display_size",
+      "label": "메인 디스플레이 크기",
+      "value": "174.9mm",
+      "category": "spec",
+      "question": "이 폰의 메인 디스플레이 크기는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "weight",
+      "label": "무게",
+      "value": "214g",
+      "category": "spec",
+      "question": "이 폰의 무게는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "battery_capacity",
+      "label": "배터리",
+      "value": "5,000mAh",
+      "category": "spec",
+      "question": "이 폰의 배터리 용량은 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "processor",
+      "label": "프로세서",
+      "value": "갤럭시용 스냅드래곤 8 Elite 5세대",
+      "category": "spec",
+      "question": "이 폰에는 어떤 프로세서가 탑재되어 있나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "main_camera",
+      "label": "광각 카메라",
+      "value": "200MP",
+      "category": "spec",
+      "question": "이 폰의 광각 카메라 화소는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "in_the_box",
+      "label": "What's in the box",
+      "value": "스마트폰, 데이터 케이블, 분리핀",
+      "category": "other",
+      "question": "이 상품의 구성품에는 무엇이 포함되어 있나요?",
+      "from_image": false,
+      "reviewed": false
+    }
+  ],
+  "extractor_model": "claude-opus-5-5",
+  "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "input_tokens": 86535,
+    "output_tokens": 1242,
+    "cost_usd": 0.37098
+  }
+}

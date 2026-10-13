@@ -1,0 +1,112 @@
+{
+  "url": "https://www.cosrx.co.kr/m/product.html?GfDT=aWt3UA%3D%3D&branduid=1177515&cur_code=070004001&mcode=004&scode=001&search=&sort=manual&type=Y&xcode=070",
+  "facts": [
+    {
+      "key": "product_name",
+      "label": "상품명",
+      "value": "원스텝 오리지널 클래리파잉 모이스처 패드 100매",
+      "category": "name",
+      "question": "이 상품의 정확한 상품명은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "sale_price",
+      "label": "판매가",
+      "value": "24,000원",
+      "category": "price",
+      "question": "이 상품의 판매가는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "shipping_fee",
+      "label": "배송비",
+      "value": "2,500원",
+      "category": "shipping",
+      "question": "2만원 미만 구매 시 배송비는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "free_shipping_threshold",
+      "label": "무료 배송 기준",
+      "value": "20,000원",
+      "category": "shipping",
+      "question": "총 결제금액이 얼마 이상이면 배송비가 무료인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "capacity",
+      "label": "용량 및 중량",
+      "value": "100매 / 230 ml",
+      "category": "spec",
+      "question": "이 패드의 용량과 매수는 어떻게 되나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "functional_cosmetic",
+      "label": "기능성 화장품 여부",
+      "value": "주름개선/미백 기능성 화장품",
+      "category": "spec",
+      "question": "이 제품은 어떤 기능성 화장품인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "skin_type",
+      "label": "제품 주요 사양",
+      "value": "모든 피부 사용",
+      "category": "spec",
+      "question": "이 제품은 어떤 피부 타입에 사용할 수 있나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "shelf_life",
+      "label": "사용기한",
+      "value": "유통기한 36개월 / 개봉 후 12개월",
+      "category": "spec",
+      "question": "이 제품의 유통기한과 개봉 후 사용 권장 기간은 어떻게 되나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "manufacturer",
+      "label": "화장품제조업자",
+      "value": "㈜엔코스",
+      "category": "spec",
+      "question": "이 제품의 화장품제조업자는 어디인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "rice_bran_water_content",
+      "label": "쌀겨수 함량",
+      "value": "69%",
+      "category": "spec",
+      "question": "이 패드에 함유된 쌀겨수의 비율은 얼마인가요?",
+      "from_image": true,
+      "reviewed": false
+    },
+    {
+      "key": "hyaluronic_acid_types",
+      "label": "히알루론산",
+      "value": "10종",
+      "category": "spec",
+      "question": "이 패드에는 히알루론산이 몇 종 들어 있나요?",
+      "from_image": true,
+      "reviewed": false
+    }
+  ],
+  "extractor_model": "claude-opus-5-5",
+  "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "input_tokens": 37279,
+    "output_tokens": 895,
+    "cost_usd": 0.167016
+  }
+}

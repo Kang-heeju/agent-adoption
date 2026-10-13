@@ -1,0 +1,112 @@
+{
+  "url": "https://www.musinsa.com/products/5912308",
+  "facts": [
+    {
+      "key": "product_name",
+      "label": "상품명",
+      "value": "포켓형 대용량 핫팩 160g 1팩",
+      "category": "name",
+      "question": "이 상품의 정확한 상품명은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "sale_price",
+      "label": "판매가",
+      "value": "1,200원",
+      "category": "price",
+      "question": "이 핫팩의 판매가는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "shipping_fee",
+      "label": "배송비",
+      "value": "전상품 무료배송",
+      "category": "shipping",
+      "question": "이 상품의 배송비는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "purchase_condition",
+      "label": "구매 조건",
+      "value": "3만원 이상 구매시 구매 가능",
+      "category": "other",
+      "question": "이 핫팩은 어떤 조건에서 구매할 수 있나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "max_purchase_qty",
+      "label": "구매 제한",
+      "value": "1인당 최대 20개 구매 가능",
+      "category": "other",
+      "question": "한 사람당 이 상품을 최대 몇 개까지 살 수 있나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "product_code",
+      "label": "품번",
+      "value": "MHERE002ZE",
+      "category": "spec",
+      "question": "이 상품의 품번은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "weight",
+      "label": "WEIGHT",
+      "value": "160g",
+      "category": "spec",
+      "question": "이 핫팩의 중량은 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "size",
+      "label": "SIZE(cm)",
+      "value": "W12.5 x H14",
+      "category": "spec",
+      "question": "이 핫팩의 크기는 몇 cm인가요?",
+      "from_image": true,
+      "reviewed": false
+    },
+    {
+      "key": "includes",
+      "label": "INCLUDES",
+      "value": "포켓형 핫팩 1EA",
+      "category": "spec",
+      "question": "이 상품의 구성품은 무엇인가요?",
+      "from_image": true,
+      "reviewed": false
+    },
+    {
+      "key": "average_temperature",
+      "label": "평균 온도",
+      "value": "평균 온도 64도 유지",
+      "category": "spec",
+      "question": "이 핫팩의 평균 유지 온도는 몇 도인가요?",
+      "from_image": true,
+      "reviewed": false
+    },
+    {
+      "key": "duration",
+      "label": "지속 시간",
+      "value": "15시간 이상 지속",
+      "category": "spec",
+      "question": "이 핫팩의 발열은 몇 시간 동안 지속되나요?",
+      "from_image": true,
+      "reviewed": false
+    }
+  ],
+  "extractor_model": "claude-opus-5-5",
+  "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "input_tokens": 33686,
+    "output_tokens": 1110,
+    "cost_usd": 0.156944
+  }
+}

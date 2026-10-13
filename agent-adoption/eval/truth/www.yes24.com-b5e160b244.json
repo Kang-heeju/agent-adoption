@@ -1,0 +1,121 @@
+{
+  "url": "https://www.yes24.com/product/goods/13137546",
+  "facts": [
+    {
+      "key": "product_name",
+      "label": "상품명",
+      "value": "소년이 온다",
+      "category": "name",
+      "question": "이 책의 제목은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "sale_price",
+      "label": "판매가",
+      "value": "13,500원",
+      "category": "price",
+      "question": "이 책의 판매가는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "list_price",
+      "label": "정가",
+      "value": "15,000원",
+      "category": "price",
+      "question": "이 책의 할인 전 정가는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "shipping_fee",
+      "label": "배송비",
+      "value": "유료 (도서 15,000원 이상 무료)",
+      "category": "shipping",
+      "question": "이 책의 배송비는 어떻게 되나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "author",
+      "label": "저자",
+      "value": "한강",
+      "category": "spec",
+      "question": "이 책의 저자는 누구인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "publisher",
+      "label": "출판사",
+      "value": "창비",
+      "category": "spec",
+      "question": "이 책의 출판사는 어디인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "publish_date",
+      "label": "발행일",
+      "value": "2014년 05월 19일",
+      "category": "spec",
+      "question": "이 책의 발행일은 언제인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "page_count",
+      "label": "쪽수",
+      "value": "216쪽",
+      "category": "spec",
+      "question": "이 책은 몇 쪽인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "weight",
+      "label": "무게",
+      "value": "301g",
+      "category": "spec",
+      "question": "이 책의 무게는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "dimensions",
+      "label": "크기",
+      "value": "153*224*20mm",
+      "category": "spec",
+      "question": "이 책의 크기는 어떻게 되나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "isbn13",
+      "label": "ISBN13",
+      "value": "9788936434120",
+      "category": "spec",
+      "question": "이 책의 ISBN13 번호는 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "ebook_price",
+      "label": "eBook",
+      "value": "12,000원",
+      "category": "price",
+      "question": "이 책의 eBook 가격은 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    }
+  ],
+  "extractor_model": "claude-opus-5-5",
+  "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "input_tokens": 54261,
+    "output_tokens": 765,
+    "cost_usd": 0.232344
+  }
+}

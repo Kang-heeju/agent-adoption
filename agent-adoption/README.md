@@ -47,6 +47,9 @@ uv run agent-adoption analyze https://www.kurly.com/goods/1002081088
 uv run agent-adoption export-review --out review.csv --urls-file eval_set.csv  # 확정된 평가셋 시트를 CSV로 받은 파일
 uv run agent-adoption import-review review.csv
 
+# 평가셋 정답 준비 한 번에: eval/eval_set.csv 수집(data/eval) → 정답 추출(eval/truth) → 검수 시트(eval/review_sheet.csv)
+scripts/prepare_eval_truth.sh                  # --skip-collect: 수집 생략, BACKEND=api: API 키로 실행
+
 # 결과 JSON 스키마 출력 (schema/analysis_result.schema.json과 같음)
 uv run agent-adoption schema
 ```

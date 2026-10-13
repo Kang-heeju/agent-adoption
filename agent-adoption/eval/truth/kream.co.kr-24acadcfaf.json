@@ -1,0 +1,112 @@
+{
+  "url": "https://kream.co.kr/products/469828",
+  "facts": [
+    {
+      "key": "product_name",
+      "label": "상품명",
+      "value": "아디다스 삼바 OG 크림",
+      "category": "name",
+      "question": "이 상품의 이름은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "english_name",
+      "label": "영문 상품명",
+      "value": "Adidas Samba OG Cream",
+      "category": "name",
+      "question": "이 상품의 영문 이름은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "sale_price",
+      "label": "즉시 구매가",
+      "value": "114,000원",
+      "category": "price",
+      "question": "이 상품의 판매가는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "shipping_fee",
+      "label": "일반배송",
+      "value": "3,000원",
+      "category": "shipping",
+      "question": "일반배송의 배송비는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "shipping_time",
+      "label": "일반배송 도착 예정",
+      "value": "5-7영업일",
+      "category": "shipping",
+      "question": "일반배송으로 주문하면 도착까지 얼마나 걸리나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "overseas_shipping_fee",
+      "label": "해외배송",
+      "value": "3,000원",
+      "category": "shipping",
+      "question": "해외배송의 배송비는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "overseas_shipping_time",
+      "label": "해외배송 도착 예정",
+      "value": "6-10영업일",
+      "category": "shipping",
+      "question": "해외배송으로 주문하면 도착까지 얼마나 걸리나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "model_number",
+      "label": "모델번호",
+      "value": "JQ0014",
+      "category": "spec",
+      "question": "이 상품의 모델번호는 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "color",
+      "label": "색상",
+      "value": "Cream",
+      "category": "spec",
+      "question": "이 상품의 색상은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "brand",
+      "label": "브랜드",
+      "value": "Adidas",
+      "category": "spec",
+      "question": "이 상품은 어느 브랜드 제품인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "category",
+      "label": "카테고리",
+      "value": "스니커즈",
+      "category": "other",
+      "question": "이 상품은 어떤 카테고리에 속하나요?",
+      "from_image": false,
+      "reviewed": false
+    }
+  ],
+  "extractor_model": "claude-opus-5-5",
+  "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "input_tokens": 8057,
+    "output_tokens": 954,
+    "cost_usd": 0.051308
+  }
+}

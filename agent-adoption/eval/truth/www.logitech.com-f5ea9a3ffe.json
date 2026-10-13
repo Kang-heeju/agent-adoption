@@ -1,0 +1,85 @@
+{
+  "url": "https://www.logitech.com/ko-kr/shop/p/m550-signature-wireless-mouse",
+  "facts": [
+    {
+      "key": "product_name",
+      "label": "상품명",
+      "value": "시그니처 M550",
+      "category": "name",
+      "question": "이 상품의 이름은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "series",
+      "label": "시리즈",
+      "value": "시그니처 시리즈",
+      "category": "spec",
+      "question": "이 마우스는 어떤 시리즈에 속하나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "color",
+      "label": "색상",
+      "value": "그래파이트",
+      "category": "option",
+      "question": "현재 선택된 색상은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "size_options",
+      "label": "사이즈",
+      "value": "M550, M550 L",
+      "category": "option",
+      "question": "이 마우스는 어떤 사이즈 모델로 나오나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "recommended_hand_size",
+      "label": "내 손에 맞는 완벽한 핏",
+      "value": "작은 손에서 중간 크기의 손",
+      "category": "spec",
+      "question": "M550은 어떤 손 크기에 추천되나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "scroll_wheel",
+      "label": "SmartWheel 스크롤",
+      "value": "SmartWheel",
+      "category": "spec",
+      "question": "이 마우스에는 어떤 스크롤 휠이 적용되어 있나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "carbon_footprint",
+      "label": "탄소 발자국",
+      "value": "2.42kg CO2e",
+      "category": "spec",
+      "question": "이 제품의 탄소 발자국은 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "connection_type",
+      "label": "무선 마우스",
+      "value": "무선",
+      "category": "spec",
+      "question": "이 마우스의 연결 방식은 유선인가요, 무선인가요?",
+      "from_image": false,
+      "reviewed": false
+    }
+  ],
+  "extractor_model": "claude-opus-5-5",
+  "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "input_tokens": 13403,
+    "output_tokens": 1376,
+    "cost_usd": 0.081132
+  }
+}
