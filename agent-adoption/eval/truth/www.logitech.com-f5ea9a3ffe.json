@@ -8,7 +8,7 @@
       "category": "name",
       "question": "이 상품의 이름은 무엇인가요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "series",
@@ -17,7 +17,7 @@
       "category": "spec",
       "question": "이 마우스는 어떤 시리즈에 속하나요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "color",
@@ -26,7 +26,7 @@
       "category": "option",
       "question": "현재 선택된 색상은 무엇인가요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "size_options",
@@ -35,7 +35,7 @@
       "category": "option",
       "question": "이 마우스는 어떤 사이즈 모델로 나오나요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "recommended_hand_size",
@@ -44,7 +44,7 @@
       "category": "spec",
       "question": "M550은 어떤 손 크기에 추천되나요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "scroll_wheel",
@@ -53,7 +53,7 @@
       "category": "spec",
       "question": "이 마우스에는 어떤 스크롤 휠이 적용되어 있나요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "carbon_footprint",
@@ -62,7 +62,7 @@
       "category": "spec",
       "question": "이 제품의 탄소 발자국은 얼마인가요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "connection_type",
@@ -71,7 +71,7 @@
       "category": "spec",
       "question": "이 마우스의 연결 방식은 유선인가요, 무선인가요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     }
   ],
   "extractor_model": "claude-opus-5-5",

@@ -1,0 +1,21 @@
+﻿번호,쇼핑몰,URL,스냅샷,인지 정확도(%),정답 수/문항 수,오답 원인
+1,컬리 (Kurly),https://www.kurly.com/goods/5064016,20261013T162923Z,58.3,21/36,"이미지에만 9, 전달됨 6"
+3,11번가,https://www.11st.co.kr/products/2204422300,20261013T162937Z,66.7,22/33,"이미지에만 9, 전달됨 2"
+4,무신사,https://www.musinsa.com/products/5912308,20261013T162950Z,27.3,9/33,"이미지에만 12, 전달됨 6, JS 의존 6"
+5,29CM,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,20261013T163003Z,0.0,0/36,"JS 의존 33, 이미지에만 3"
+8,지그재그,https://zigzag.kr/catalog/products/139150406,20261013T163014Z,48.1,13/27,"JS 의존 6, 이미지에만 6, 전달됨 2"
+10,삼성닷컴,https://www.samsung.com/sec/smartphones/galaxy-s26-ultra/buy/,20261013T163025Z,63.9,23/36,"잘림 6, JS 의존 3, 못 찾음 3, 전달됨 1"
+11,IKEA 코리아,https://www.ikea.com/kr/ko/p/oxberg-panel-glass-door-black-oak-effect-00477375/,20261013T163046Z,86.7,26/30,전달됨 4
+12,KREAM,https://kream.co.kr/products/469828,20261013T163056Z,100.0,33/33,
+14,텐바이텐 (10x10),https://www.10x10.co.kr/shopping/category_Prd.asp?itemid=5934893,20261013T163128Z,91.7,33/36,이미지에만 3
+15,핫트랙스,https://hottracks.kyobobook.co.kr/gift/detail/S000215615908,20261013T163149Z,33.3,12/36,"JS 의존 21, 이미지에만 3"
+16,YES24,https://www.yes24.com/product/goods/13137546,20261013T163158Z,58.3,21/36,"잘림 9, JS 의존 3, 변환 손실 3"
+17,아모레몰,https://www.amoremall.com/kr/ko/product/detail?onlineProdCode=411110000813&onlineProdSn=66860,20261013T163215Z,75.0,18/24,전달됨 6
+18,COSRX 공식몰,https://www.cosrx.co.kr/m/product.html?GfDT=aWt3UA%3D%3D&branduid=1177515&cur_code=070004001&mcode=004&scode=001&search=&sort=manual&type=Y&xcode=070,20261013T163225Z,63.6,21/33,"전달됨 6, 이미지에만 6"
+19,라운드랩 공식몰,https://roundlab.co.kr/product/1025-%EB%8F%85%EB%8F%84-%ED%86%A0%EB%84%88-%EB%8C%80%EC%9A%A9%EB%9F%89-500ml/14/category/50/display/1/,20261013T163245Z,63.6,21/33,"이미지에만 9, JS 의존 3"
+21,이랜드몰,https://www.elandmall.co.kr/i/item?itemNo=2403059985&lowerVendNo=LV21028071,20261013T163301Z,0.0,0/36,"잘림 30, 이미지에만 3, JS 의존 3"
+23,코오롱몰,https://www.kolonmall.com/Product/K1738653899743019RE01,20261013T163314Z,80.0,24/30,전달됨 6
+24,EQL,https://www.eqlstore.com/product/GPA924091294321/detail,20261013T163323Z,66.7,18/27,"이미지에만 6, 전달됨 3"
+25,LG전자,https://www.lge.co.kr/care-accessories/upper-lower-refrigeration/aap73693011,20261013T163335Z,0.0,0/36,"잘림 21, 이미지에만 9, JS 의존 6"
+26,Logitech Korea,https://www.logitech.com/ko-kr/shop/p/m550-signature-wireless-mouse,20261013T163347Z,100.0,24/24,
+29,알라딘,https://www.aladin.co.kr/shop/wproduct.aspx?itemid=233986715&thankstopaperid=12136313,20261013T163358Z,0.0,0/33,"잘림 30, 변환 손실 3"

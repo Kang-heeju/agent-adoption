@@ -8,7 +8,7 @@
       "category": "name",
       "question": "이 상품의 정확한 상품명은 무엇인가요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "sale_price",
@@ -17,7 +17,7 @@
       "category": "price",
       "question": "이 상품의 판매가는 얼마인가요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "shipping_fee",
@@ -26,7 +26,7 @@
       "category": "shipping",
       "question": "이 상품의 배송비는 얼마인가요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "courier",
@@ -35,7 +35,7 @@
       "category": "shipping",
       "question": "이 상품은 어느 택배사로 배송되나요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "delivery_area",
@@ -44,7 +44,7 @@
       "category": "shipping",
       "question": "이 상품은 어느 지역까지 배송되나요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "return_shipping_fee",
@@ -53,7 +53,7 @@
       "category": "shipping",
       "question": "구매자 사정으로 반품하거나 교환하면 배송비가 얼마인가요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "brand",
@@ -62,7 +62,7 @@
       "category": "spec",
       "question": "이 두유기의 브랜드는 어디인가요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "power_consumption",
@@ -71,7 +71,7 @@
       "category": "spec",
       "question": "이 2마력 두유기의 전압과 소비전력은 어떻게 되나요?",
       "from_image": true,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "dimensions",
@@ -80,7 +80,7 @@
       "category": "spec",
       "question": "이 2마력 두유기의 크기는 어떻게 되나요?",
       "from_image": true,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "weight",
@@ -89,7 +89,7 @@
       "category": "spec",
       "question": "이 2마력 두유기의 무게는 얼마인가요?",
       "from_image": true,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "motor_power",
@@ -98,7 +98,7 @@
       "category": "spec",
       "question": "이 두유기의 모터 마력은 얼마인가요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     }
   ],
   "extractor_model": "claude-opus-5-5",

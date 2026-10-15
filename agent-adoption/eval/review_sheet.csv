@@ -10,7 +10,7 @@
 1,보관법,-18℃ 이하에서 냉동 보관,-18℃ 이하에서 냉동 보관,O,,https://www.kurly.com/goods/5064016,storage_method,이 상품은 어떻게 보관해야 하나요?
 1,제조원,㈜푸르온,㈜푸르온,O,이미지에서 읽음,https://www.kurly.com/goods/5064016,manufacturer,이 상품의 제조원은 어디인가요?
 1,나트륨,1210 mg,1210 mg,O,이미지에서 읽음,https://www.kurly.com/goods/5064016,sodium,이 상품 한 봉의 나트륨 함량은 얼마인가요?
-1,소비기한,27.07.19 이후(해당일 포함)인 상품 발송,,,,https://www.kurly.com/goods/5064016,expiration,발송되는 상품의 소비기한은 언제 이후인가요?
+1,소비기한,27.07.19 이후(해당일 포함)인 상품 발송,27.07.19 이후(해당일 포함)인 상품 발송,O,리드 확인 (렌더링 텍스트에 그대로 있음),https://www.kurly.com/goods/5064016,expiration,발송되는 상품의 소비기한은 언제 이후인가요?
 2,상품명,한국 콩가는기계 전기맷돌 두부 두유기 2마력 직립식,한국 콩가는기계 전기맷돌 두부 두유기 2마력 직립식,O,,https://www.11st.co.kr/products/2204422300,product_name,이 상품의 정확한 상품명은 무엇인가요?
 2,판매가,"598,000원","598,000원",O,,https://www.11st.co.kr/products/2204422300,sale_price,이 상품의 판매가는 얼마인가요?
 2,배송비,"1개당 8,000원","1개당 8,000원",O,,https://www.11st.co.kr/products/2204422300,shipping_fee,이 상품의 배송비는 얼마인가요?
@@ -35,7 +35,7 @@
 3,지속 시간,15시간 이상 지속,15시간 이상 지속,O,이미지에서 읽음,https://www.musinsa.com/products/5912308,duration,이 핫팩의 발열은 몇 시간 동안 지속되나요?
 4,상품명,[선물포장] 라운드 베이스 샌드 스몰,[선물포장] 라운드 베이스 샌드 스몰,O,,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,product_name,이 상품의 정확한 상품명은 무엇인가요?
 4,브랜드,엔알세라믹스,엔알세라믹스,O,,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,brand,이 화병은 어느 브랜드 제품인가요?
-4,판매가,"65,000원","51,390원",X,"정가 65,000원, 현재 할인 판매가 51,390원",https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,sale_price,이 상품의 판매가는 얼마인가요?
+4,판매가,"65,000원","55,250원",X,"정가 65,000원, 수집 시점(10/14) 15% 할인가 55,250원 (검수 시 51,390원은 이후 변동·쿠폰가로 보고 수집 시점 값 사용, 리드)",https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,sale_price,이 상품의 판매가는 얼마인가요?
 4,배송비,"3,000원","3,000원",O,,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,shipping_fee,이 상품의 배송비는 얼마인가요?
 4,무료배송 조건,"70,000원 이상 구매시 무료배송","70,000원 이상 구매시 무료배송",O,,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,free_shipping_threshold,얼마 이상 구매하면 무료배송이 되나요?
 4,제주/도서산간 추가 배송비,"3,000원","3,000원",O,,https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list,remote_area_fee,제주나 도서산간 지역은 배송비가 얼마나 추가되나요?

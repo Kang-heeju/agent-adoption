@@ -8,7 +8,7 @@
       "category": "name",
       "question": "이 상품의 이름은 무엇인가요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "sale_price",
@@ -17,7 +17,7 @@
       "category": "price",
       "question": "이 상품을 할인 적용해서 사면 얼마인가요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "original_price",
@@ -26,7 +26,7 @@
       "category": "price",
       "question": "이 상품의 할인 전 원래 가격은 얼마인가요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "shipping_fee",
@@ -35,7 +35,7 @@
       "category": "shipping",
       "question": "이 상품의 배송비는 얼마인가요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "jeju_extra_shipping_fee",
@@ -44,7 +44,7 @@
       "category": "shipping",
       "question": "제주도로 배송받으면 추가 배송비가 얼마인가요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "color_options",
@@ -53,7 +53,7 @@
       "category": "option",
       "question": "이 상하복은 어떤 색상으로 나오나요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "size_options",
@@ -62,7 +62,7 @@
       "category": "option",
       "question": "이 상하복은 어떤 사이즈로 선택할 수 있나요?",
       "from_image": true,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "material",
@@ -71,7 +71,7 @@
       "category": "spec",
       "question": "이 상하복 겉감의 소재 혼용률은 어떻게 되나요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "country_of_origin",
@@ -80,7 +80,7 @@
       "category": "spec",
       "question": "이 상품은 어느 나라에서 만들었나요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "manufacturer",
@@ -89,7 +89,7 @@
       "category": "spec",
       "question": "이 상품의 제조사는 어디인가요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "care_instructions",
@@ -98,7 +98,7 @@
       "category": "spec",
       "question": "이 옷은 어떻게 세탁해야 하나요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "key": "return_shipping_fee",
@@ -107,7 +107,7 @@
       "category": "shipping",
       "question": "단순 변심으로 반품하거나 교환하면 배송비가 얼마인가요?",
       "from_image": false,
-      "reviewed": false
+      "reviewed": true
     }
   ],
   "extractor_model": "claude-opus-5-5",
