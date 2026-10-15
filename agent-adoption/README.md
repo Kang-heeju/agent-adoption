@@ -22,7 +22,7 @@ claude                                # 최초 1회: Claude Code 로그인 (정�
 | `max` (기본) | Claude 구독(Max 플랜) 사용량 | 이 PC에서 Claude Code에 로그인 |
 | `api` | API 크레딧 | `export ANTHROPIC_API_KEY=...` |
 
-`api`의 키는 환경변수로만 넣는다. 코드나 파일에 적지 않는다. 쓰기 전에 Claude Console에서 월 사용 한도(hard limit)를 걸어 둔다. 다른 사람이 쓰는 웹 서비스로 공개할 때는 구독 로그인을 쓸 수 없으므로 `api`를 쓴다.
+API 키(`SERPAPI_API_KEY`, `api` 백엔드의 `ANTHROPIC_API_KEY`)는 `agent-adoption/.env`에 넣는다(`cp .env.example .env` 후 값 채우기). `.env`는 gitignore 대상이고 `agent-adoption` 명령을 실행할 때만 읽으며, 셸에 같은 변수가 있으면 셸 값이 우선한다. 코드에는 키를 적지 않는다. 쓰기 전에 Claude Console에서 월 사용 한도(hard limit)를 걸어 둔다. 다른 사람이 쓰는 웹 서비스로 공개할 때는 구독 로그인을 쓸 수 없으므로 `api`를 쓴다.
 
 ## 사용법
 

@@ -2,11 +2,13 @@
 
 agent-adoption collect URL [URL ...] [--urls-file pages.csv] [--no-render]
 agent-adoption check SNAPSHOT_DIR [...] [--truth DIR] [--csv summary.csv]
-agent-adoption truth SNAPSHOT_DIR [...] [--truth DIR]          (model, paid)
-agent-adoption accuracy SNAPSHOT_DIR [...] [--truth DIR]       (model, paid)
+agent-adoption truth SNAPSHOT_DIR [...] [--truth DIR]          (model)
+agent-adoption accuracy SNAPSHOT_DIR [...] [--truth DIR]       (model)
 agent-adoption analyze URL [URL ...]                           (all of the above)
 agent-adoption export-review --out review.csv / import-review review.csv
 agent-adoption schema
+
+Secrets come from the environment or agent-adoption/.env (see env_file).
 """
 
 import argparse
@@ -27,10 +29,17 @@ from agent_adoption.config import (
     FetchConfig,
     WebFetchConfig,
 )
+from agent_adoption.env_file import DEFAULT_ENV_FILE, load_env_file
 from agent_adoption.models import ExtractionMode, analysis_json_schema
 from agent_adoption.url_files import read_urls_file
 
 __all__ = ["EXIT_OK", "EXIT_SOME_FAILED", "EXIT_USAGE", "main"]
+
+
+def run() -> int:
+    """Console entry (`agent-adoption`): read `.env`, then run the command."""
+    load_env_file(DEFAULT_ENV_FILE)
+    return main()
 
 
 def main(argv: Sequence[str] | None = None) -> int:

@@ -54,6 +54,6 @@ uv run agent-adoption schema              # 결과 JSON 스키마 출력
 - **에러 처리:** 외부 호출(HTTP, 브라우저)은 실패를 결과 객체의 `error` 필드로 기록하고, 한 단계가 실패해도 나머지 단계는 진행한다. 조용히 삼키지 않는다.
 - **입력 검증:** URL은 `agent_adoption.urls.validate_url`을 거친다 (http/https만, 사설 IP 차단).
 - **테스트:** TDD. 외부 네트워크에 의존하는 테스트는 쓰지 않는다. HTTP는 `httpx.MockTransport`, 브라우저 테스트는 로컬 HTTP 서버 + `@pytest.mark.integration`. 커버리지 80% 이상.
-- **비밀값:** API 키는 환경변수(`ANTHROPIC_API_KEY`)로만. 코드·커밋에 넣지 않는다. 모델 호출은 `measure/llm.py`의 `LlmClient`를 거치고(구현: `api` = `AnthropicLlm`, `max` = `measure/claude_code_llm.py`의 `ClaudeCodeLlm`, 기본은 `max`), 테스트는 `tests/unit/measure/fakes.py`의 가짜 모델을 쓴다.
+- **비밀값:** API 키는 `agent-adoption/.env`(gitignore, 템플릿 `.env.example`) 또는 환경변수로만. 코드·커밋에 넣지 않고, `.env` 내용을 읽거나 출력하지 않는다(있는지만 확인). 모델 호출은 `measure/llm.py`의 `LlmClient`를 거치고(구현: `api` = `AnthropicLlm`, `max` = `measure/claude_code_llm.py`의 `ClaudeCodeLlm`, 기본은 `max`), 테스트는 `tests/unit/measure/fakes.py`의 가짜 모델을 쓴다.
 - **문서:** 한국어로 쓴다. 마크다운에서 범위는 `4–5개`처럼 `–`로 쓴다 (`~`는 GitHub에서 취소선으로 렌더링됨).
 - **커밋 메시지:** `<type>: <설명>` (feat, fix, refactor, docs, test, chore, perf, ci). 설명은 한국어.
