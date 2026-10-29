@@ -4,6 +4,7 @@ from agent_adoption.improve.fixes import (
     apply_fixes,
     meta_content,
     product_jsonld_data,
+    won_amount,
 )
 from agent_adoption.models import Fact, FactCategory, FixType, GroundTruth
 from agent_adoption.webfetch import html_to_markdown
@@ -99,3 +100,22 @@ def test_jsonld_needs_a_name_and_a_won_price() -> None:
     )
     assert product_jsonld_data(dollars) is None
     assert meta_content(GroundTruth(url=URL)) == ""
+
+
+def test_head_fixes_restate_only_values_this_snapshot_backs(pages: PageBuilder) -> None:
+    changed = RAW.replace("16,990원", "18,900원")  # the price changed after the review
+    directory, snapshot = pages.build(changed, RENDERED.replace("16,990원", "18,900원"))
+    report = run_static_check(directory, snapshot, TRUTH)
+    head_fixes = (FixType.PRODUCT_JSONLD, FixType.META_DESCRIPTION)
+    result = apply_fixes(changed, report, TRUTH, wanted=head_fixes)
+    assert "16,990" not in result.html and "16990" not in result.html
+    assert result.skipped[0].fix_type is FixType.PRODUCT_JSONLD  # no backed won price
+    assert "9,900" not in result.html and "화이트 3호" not in result.html
+
+
+def test_won_amount_takes_one_amount_or_none() -> None:
+    assert won_amount("16,990원 (10% 할인)") == "16990"
+    assert won_amount("₩16,990") == "16990"
+    assert won_amount("10,000원-20,000원") is None  # a range
+    assert won_amount("100g당 1,000원 / 총 16,990원") is None
+    assert won_amount("1만 6,990원") is None and won_amount("16990") is None

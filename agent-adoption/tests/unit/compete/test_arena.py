@@ -6,14 +6,17 @@ from agent_adoption.compete.arena import (
     ArenaExistsError,
     arena_dir,
     build_arena,
+    current_arenas,
     find_arenas,
     is_redirect_wrapper,
     load_arena,
+    missing_queries,
     pick_competitors,
 )
 from agent_adoption.compete.listings import competitor_listings
 from agent_adoption.config import CompeteConfig
-from agent_adoption.models import SearchQuery
+from agent_adoption.models import QuerySet, SearchQuery
+from agent_adoption.store import save_model, truth_path
 
 from ..pages import URL, PageBuilder
 from .helpers import BLOCKED_URL, FAILING_URL, FakeCollect, FakeSearch, hit
@@ -116,3 +119,32 @@ async def test_no_results_still_freezes_an_empty_arena(pages: PageBuilder, tmp_p
     )
     assert arena.competitors == () and collect.configs == []
     assert find_arenas(tmp_path / "nothing", URL) == []
+
+
+def test_products_told_apart_by_query_parameters_are_different_pages() -> None:
+    target = "https://www.e-himart.co.kr/app/goods/goodsDetail?goodsNo=0056166977"
+    hits = [
+        hit(1, "https://m.e-himart.co.kr/app/goods/goodsDetail?goodsNo=0056166977&utm_source=g"),
+        hit(2, "https://www.e-himart.co.kr/app/goods/goodsDetail?goodsNo=0011111111"),
+        hit(3, "https://www.e-himart.co.kr/app/goods/goodsDetail?gclid=x&goodsNo=0011111111"),
+        hit(4, "https://www.e-himart.co.kr/app/goods/goodsDetail?goodsNo=0022222222"),
+    ]
+    chosen, skipped = pick_competitors(hits, target, limit=5)
+    assert [hit.position for hit in chosen] == [2, 4]  # 1 is the target, 3 a repeat of 2
+    assert len(skipped) == 2
+
+
+async def test_only_the_current_queries_arenas_are_measured_or_missing(
+    pages: PageBuilder, tmp_path: Path
+) -> None:
+    root, queries_dir = tmp_path / "arenas", tmp_path / "queries"
+    for query in (QUERY, OTHER):
+        search, collect = FakeSearch(HITS), FakeCollect(pages)
+        await build_arena(URL, query, root, search=search, config=CompeteConfig(), collect=collect)
+    assert len(current_arenas(root, URL, queries_dir)) == 2  # no query file yet: all
+    replaced = QUERY.updated(text="두유 대용량 추천해줘")
+    query_set = QuerySet(url=URL, queries=(OTHER, replaced))
+    path = truth_path(queries_dir, URL)
+    save_model(path.parent, path.name, query_set)
+    assert [arena.query for _, arena in current_arenas(root, URL, queries_dir)] == ["q"]
+    assert missing_queries(root, URL, query_set.queries) == [replaced]

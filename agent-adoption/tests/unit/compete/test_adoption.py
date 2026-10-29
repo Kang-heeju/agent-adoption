@@ -143,3 +143,10 @@ def test_config_rejects_bad_values(trials: int) -> None:
         CompeteConfig(trials=trials)
     with pytest.raises(ValueError):
         CompeteConfig(max_fetches=-1)
+
+
+def test_target_listing_never_shows_the_rendered_title(pages: PageBuilder) -> None:
+    directory, snapshot = pages.build("<html><body><p>본문</p></body></html>", "본문")
+    assert snapshot.rendered is not None
+    rendered = snapshot.updated(rendered=snapshot.rendered.updated(title="JS가 넣은 상품명"))
+    assert target_listing(directory, rendered, snippet_chars=10).title == URL

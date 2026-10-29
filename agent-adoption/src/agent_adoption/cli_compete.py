@@ -22,7 +22,7 @@ from agent_adoption.cli_measure import (
     snapshot_dirs,
 )
 from agent_adoption.compete.adoption import measure_adoption
-from agent_adoption.compete.arena import ArenaExistsError, build_arena, find_arenas
+from agent_adoption.compete.arena import ArenaExistsError, build_arena, current_arenas
 from agent_adoption.compete.listings import competitor_listings, target_listing
 from agent_adoption.compete.queries import generate_queries
 from agent_adoption.compete.query_sheet import export_queries, import_queries
@@ -80,7 +80,7 @@ def register(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") ->
     adoption = commands.add_parser(
         "adoption", help="고정된 검색 결과로 쇼핑 에이전트의 채택률을 잽니다 (모델, 유료)."
     )
-    _add_paths(adoption, with_queries=False)
+    _add_paths(adoption)
     adoption.add_argument("--trials", type=int, default=defaults.trials, help="반복 횟수")
     adoption.add_argument("--model", default=defaults.agent_model, help="에이전트 모델")
     adoption.add_argument(
@@ -233,7 +233,9 @@ async def _adoption_pages(args: argparse.Namespace, config: CompeteConfig, llm: 
     for index, directory in enumerate(directories, start=1):
         print(f"\n[{index}/{len(directories)}] {directory}")
         try:
-            reports = await adoption_for_snapshot(directory, args.arenas, llm, config)
+            reports = await adoption_for_snapshot(
+                directory, args.arenas, llm, config, queries_dir=args.queries
+            )
             saved = save_model(directory, ADOPTION_FILE, MeasurementSet(adoption=reports))
         except _PAGE_ERRORS as exc:
             failed += 1
@@ -248,11 +250,16 @@ async def _adoption_pages(args: argparse.Namespace, config: CompeteConfig, llm: 
 
 
 async def adoption_for_snapshot(
-    directory: Path, arenas_root: Path, llm: LlmClient, config: CompeteConfig
+    directory: Path,
+    arenas_root: Path,
+    llm: LlmClient,
+    config: CompeteConfig,
+    *,
+    queries_dir: Path = DEFAULT_QUERIES_DIR,
 ) -> tuple[AdoptionReport, ...]:
-    """Adoption over every frozen arena of the snapshot's URL; ValueError if none."""
+    """Adoption over the frozen arenas of the page's current queries; ValueError if none."""
     snapshot = load_snapshot(directory)
-    arenas = find_arenas(arenas_root, snapshot.url)
+    arenas = current_arenas(arenas_root, snapshot.url, queries_dir)
     if not arenas:
         raise ValueError(
             f"고정된 검색 결과가 없습니다 ({arenas_root}). arena 명령을 먼저 실행하세요."

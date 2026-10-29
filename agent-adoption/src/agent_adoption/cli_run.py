@@ -14,6 +14,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from agent_adoption.check_output import describe_report
+from agent_adoption.cli_improve import describe_set
 from agent_adoption.cli_measure import (
     EXIT_OK,
     EXIT_SOME_FAILED,
@@ -24,13 +25,11 @@ from agent_adoption.cli_measure import (
     snapshot_dirs,
 )
 from agent_adoption.compete.serp import SERPAPI_KEY_ENV, SearchFn, SerpApiSearch
-from agent_adoption.compete_output import describe_adoption
 from agent_adoption.config import CollectConfig, CompeteConfig, MeasureConfig
 from agent_adoption.errors import InvalidUrlError
 from agent_adoption.improve.effects import fix_effects
 from agent_adoption.improve_output import describe_comparison, describe_improvement, describe_test
 from agent_adoption.measure.llm import LlmClient, LlmError
-from agent_adoption.measure_output import describe_accuracy
 from agent_adoption.models import AnalysisResult, EffectsReport, LlmUsage
 from agent_adoption.pipeline import Progress, RunOptions, RunResult, run_pipeline
 from agent_adoption.store import (
@@ -116,7 +115,7 @@ async def _run_urls(
         print(f"\n[{index}/{len(urls)}] {url}")
         try:
             outcome = await run_pipeline(url, options, llm=llm, search=search, progress=_print_step)
-        except (InvalidUrlError, OSError) as exc:
+        except (InvalidUrlError, OSError, ValueError) as exc:  # ValueError: bad saved file
             failed += 1
             print(f"  실패       : {exc}")
             continue
@@ -134,10 +133,7 @@ def describe_run(outcome: RunResult) -> list[str]:
     result: AnalysisResult = outcome.result
     lines = describe_report(result.static_check)[:1] if result.static_check else []
     if result.baseline is not None:
-        if result.baseline.accuracy is not None:
-            lines.extend(describe_accuracy(result.baseline.accuracy)[:1])
-        for report in result.baseline.adoption:
-            lines.extend(describe_adoption(report)[:1])
+        lines.extend(describe_set(result.baseline))
     if result.comparison is not None:
         lines.extend(describe_improvement(result.comparison.improvement)[:1])
         lines.extend(describe_comparison(result.comparison))

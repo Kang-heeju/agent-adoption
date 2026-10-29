@@ -98,9 +98,11 @@ def test_identifying_tokens_are_model_numbers_not_prices_or_quantities() -> None
         url=URL,
         facts=tuple(
             Fact(key=f"s{n}", label="스펙", value=value, category=FactCategory.SPEC, question="?")
-            for n, value in enumerate(("256GB", "190mL x 24", "5000mAh", "SM-S921N", "15.9cm"))
+            for n, value in enumerate(
+                ("256GB", "190mL x 24", "5000mAh", "SM-S921N", "15.9cm", "EOS 2000D", "65W")
+            )
         ),
     )
-    assert identifying_tokens(specs) == frozenset({"sm-s921n"})
+    assert identifying_tokens(specs) == frozenset({"sm-s921n", "2000d"})  # 2000D is a model
     assert names_product("gs600b 추천", tokens)
     assert not names_product("5만원대 스피커", tokens)

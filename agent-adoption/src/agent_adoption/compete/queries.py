@@ -19,7 +19,10 @@ MAX_QUERY_CHARS = 200
 # number with a unit ("256GB", "190mL", "5000mAh") describes, not identifies: the
 # week 5 run dropped every iPhone query for saying "256GB".
 _MODEL_NUMBER = re.compile(r"(?=[A-Za-z0-9-]*\d)(?=[A-Za-z0-9-]*[A-Za-z])[A-Za-z0-9-]{4,}|\d{5,}")
-_QUANTITY = re.compile(r"\d+(?:[.,]\d+)*[A-Za-z]{1,4}")
+# A number with a unit of measure, not letters in general: "2000D" is a model.
+_QUANTITY = re.compile(
+    r"\d+(?:[.,]\d+)*(?:[KMGT]B|m[lL]|[kKmM]?[gG]|[cmk]?m|[lL]|[kK]?W|mAh|Wh|V|[MG]?Hz|inch|K)",
+)
 _IDENTIFYING = (FactCategory.NAME, FactCategory.SPEC, FactCategory.OTHER)
 
 SYSTEM_PROMPT = """\

@@ -1,8 +1,10 @@
 """질의 검수 sheet: export generated queries for people to judge, import their marks.
 
 Columns follow the plan's sheet (페이지 번호, 자동 생성 질의, 자연스러움(O/X),
-수정 제안) plus URL and 근거. O confirms a query; X with 수정 제안 replaces it;
-X without a suggestion drops it; a blank mark changes nothing.
+수정 제안) plus URL, 검색어 and 근거. O confirms a query; X with 수정 제안 replaces it;
+X without a suggestion drops it; a blank mark changes nothing. An edited 검색어 is
+what gets searched; a replaced question whose 검색어 was not edited searches by
+the question itself (the old terms carried the old question's conditions).
 """
 
 import csv
@@ -103,11 +105,24 @@ def _apply(
             kept.append(query)
         elif mark in _GOOD_MARKS:
             counts["confirmed"] += 0 if query.reviewed else 1
-            kept.append(query.updated(reviewed=True))
+            kept.append(query.updated(reviewed=True, search_terms=_terms(query, row)))
         elif mark in _BAD_MARKS and row["수정 제안"]:
             counts["replaced"] += 1
+            terms = _terms(query, row)
+            if terms == query.search_terms:
+                # The old terms were written for the old question's conditions.
+                terms = None
+                warnings.append(
+                    f"{query_set.url}: '{row['수정 제안']}'의 검색어를 고치지 않아 "
+                    "질문 문장으로 검색합니다 (검색어 열을 고치면 그것으로 검색)"
+                )
             kept.append(
-                query.updated(text=row["수정 제안"], rationale="검수자 수정", reviewed=True)
+                query.updated(
+                    text=row["수정 제안"],
+                    search_terms=terms,
+                    rationale="검수자 수정",
+                    reviewed=True,
+                )
             )
         elif mark in _BAD_MARKS:
             counts["dropped"] += 1
@@ -115,6 +130,12 @@ def _apply(
             warnings.append(f"{query_set.url}: 자연스러움 표시를 알 수 없음 ({mark})")
             kept.append(query)
     return query_set.updated(queries=tuple(kept))
+
+
+def _terms(query: SearchQuery, row: dict[str, str]) -> str | None:
+    """The sheet's 검색어 if the reviewer edited it, else the query's own."""
+    edited = (row.get("검색어") or "").strip()
+    return edited if edited and edited != query.search_text else query.search_terms
 
 
 def _load(queries_dir: Path, page_order: Sequence[str] | None) -> dict[str, QuerySet | None]:
@@ -136,4 +157,5 @@ def _read_sheet(sheet: Path) -> list[dict[str, str]]:
         raise ValueError(
             f"질의 검수 시트에 열이 없습니다: {', '.join(sorted(needed - set(rows[0])))}"
         )
-    return [{name: (row.get(name) or "").strip() for name in needed} for row in rows]
+    kept = (*needed, "검색어")  # 검색어 is optional: older sheets lack it
+    return [{name: (row.get(name) or "").strip() for name in kept} for row in rows]

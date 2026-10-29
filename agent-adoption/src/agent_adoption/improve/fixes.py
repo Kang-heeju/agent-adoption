@@ -31,6 +31,9 @@ from agent_adoption.models import Fact, FactCategory, FactCause, GroundTruth, St
 from agent_adoption.models.improve import AppliedFix, FixType, SkippedFix
 
 _TEXT_CAUSES = frozenset({FactCause.JS_DEPENDENT, FactCause.LOST_IN_CONVERSION})
+_BACKED_CAUSES = _TEXT_CAUSES | {FactCause.DELIVERED, FactCause.TRUNCATED}
+_KOREAN_UNIT = re.compile(r"\d\s*[만억천]")
+_WON_AMOUNT = re.compile(r"(?:₩\s*)?(\d{1,3}(?:,\d{3})+|\d+)\s*원?")
 _DIGITS = re.compile(r"\d")
 _META_CHARS = 160
 NOT_RECEIVED = "에이전트가 페이지를 받지 못함(차단·오류): 서버 설정 문제라 사본 수정으로 못 고침"
@@ -80,14 +83,27 @@ def apply_fixes(
                 inserted_chars=len(summary),
             )
         )
+    supported = truth.updated(facts=tuple(_supported(truth, causes)))
     for fix_type in (FixType.PRODUCT_JSONLD, FixType.META_DESCRIPTION):
         if fix_type in wanted:
-            html, outcome = _head_fix(fix_type, html, raw_html, truth)
+            html, outcome = _head_fix(fix_type, html, raw_html, supported)
             if isinstance(outcome, AppliedFix):
                 applied.append(outcome)
             else:
                 skipped.append(outcome)
     return FixResult(html=html, applied=tuple(applied), skipped=tuple(skipped))
+
+
+def _supported(truth: GroundTruth, causes: dict[str, FactCause]) -> list[Fact]:
+    """Facts some text of this snapshot backs (or a person read off an image): the
+    only ones the head fixes may restate, like the table (a NOT_FOUND value may
+    be stale, and nothing checks what goes into <head> afterwards)."""
+    return [
+        fact
+        for fact in truth.facts
+        if causes.get(fact.key) in _BACKED_CAUSES
+        or (causes.get(fact.key) is FactCause.IMAGE_ONLY and fact.reviewed)
+    ]
 
 
 def _fact_fixes(
@@ -147,8 +163,8 @@ def product_jsonld_data(truth: GroundTruth) -> dict[str, object] | None:
     price = _sale_price(truth)
     if name is None or price is None:
         return None
-    amount = re.sub(r"[^\d]", "", price.value)
-    if not amount or not ("원" in price.value or "₩" in price.value):
+    amount = won_amount(price.value)
+    if amount is None:
         return None
     return {
         "@context": "https://schema.org",
@@ -156,6 +172,19 @@ def product_jsonld_data(truth: GroundTruth) -> dict[str, object] | None:
         "name": name.value,
         "offers": {"@type": "Offer", "price": amount, "priceCurrency": "KRW"},
     }
+
+
+def won_amount(value: str) -> str | None:
+    """The one won amount in `value` as digits, or None when there is none or more
+    than one ("16,990원 (10% 할인)" -> "16990"; a range or a per-unit price -> None)."""
+    if ("원" not in value and "₩" not in value) or _KOREAN_UNIT.search(value):
+        return None  # "1만 6,990원" is not 6,990: leave Korean-unit amounts alone
+    amounts = {
+        match.group(1).replace(",", "")
+        for match in _WON_AMOUNT.finditer(value)
+        if "원" in match.group(0) or "₩" in match.group(0)
+    }
+    return amounts.pop() if len(amounts) == 1 else None
 
 
 def meta_content(truth: GroundTruth) -> str:

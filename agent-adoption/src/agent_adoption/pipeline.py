@@ -21,7 +21,7 @@ from pydantic import ValidationError
 
 from agent_adoption.checks.report import run_static_check
 from agent_adoption.collector import collect_many, collect_page
-from agent_adoption.compete.arena import build_arena, find_arenas
+from agent_adoption.compete.arena import build_arena, missing_queries
 from agent_adoption.compete.queries import generate_queries
 from agent_adoption.compete.serp import SearchError, SearchFn
 from agent_adoption.config import CollectConfig, CompeteConfig, ImproveConfig, MeasureConfig
@@ -137,7 +137,12 @@ async def _truth(
     llm: LlmClient | None,
     errors: list[str],
 ) -> GroundTruth | None:
-    truth = find_truth(snapshot, options.truth_dir)
+    try:
+        truth = find_truth(snapshot, options.truth_dir)
+    except _STEP_ERRORS as exc:
+        # Never extract over it: the saved file may hold a person's review.
+        errors.append(f"저장된 정답 파일을 읽지 못했습니다: {exc}")
+        return None
     if truth is not None:
         return truth
     if llm is None:
@@ -162,20 +167,25 @@ async def _competition(
     guard: Resolver | None,
     errors: list[str],
 ) -> None:
-    """Queries and frozen search results, reusing whatever already exists."""
-    if find_arenas(options.arenas_dir, snapshot.url):
-        return
-    if search is None:
-        errors.append("SERPAPI_API_KEY가 없어 채택률 측정을 건너뛰었습니다.")
-        return
+    """Queries and frozen search results, building only what does not exist yet."""
     try:
         query_set = find_queries(snapshot.url, options.queries_dir)
-        if query_set is None:
+        if query_set is None and search is not None:
             query_set = await generate_queries(truth, llm, options.compete)
             target = truth_path(options.queries_dir, snapshot.url)
             save_model(target.parent, target.name, query_set)
+        missing = (
+            missing_queries(options.arenas_dir, snapshot.url, query_set.queries)
+            if query_set is not None
+            else None
+        )
+        if missing == []:
+            return
+        if search is None:
+            errors.append("SERPAPI_API_KEY가 없어 채택률 측정을 건너뛰었습니다.")
+            return
         collect = functools.partial(collect_many, guard=guard)  # result URLs are web input too
-        for query in query_set.queries:
+        for query in missing or ():
             await build_arena(
                 snapshot.url,
                 query,
@@ -200,7 +210,14 @@ async def _measure(
     arenas = options.arenas_dir if options.adoption else None
     try:
         return await measure_set(
-            directory, snapshot, truth, llm, arenas, options.measure, options.compete
+            directory,
+            snapshot,
+            truth,
+            llm,
+            arenas,
+            options.measure,
+            options.compete,
+            options.queries_dir,
         )
     except _STEP_ERRORS as exc:
         errors.append(f"측정 실패: {exc}")

@@ -52,10 +52,32 @@ def test_round_trip_confirms_replaces_and_drops(tmp_path: Path) -> None:
     assert (result.confirmed, result.replaced, result.dropped) == (1, 1, 1)
     a = find_queries(URL_A, queries_dir)
     b = find_queries(URL_B, queries_dir)
+    # The old 검색어 was written for the old question: search by the new question.
     assert a is not None and [(q.text, q.search_terms, q.reviewed) for q in a.queries] == [
-        ("두유 대용량 추천해줘", "검색어", True)
+        ("두유 대용량 추천해줘", None, True)
     ]
+    assert any("검색어를 고치지 않아" in warning for warning in result.warnings)
     assert b is not None and b.queries[0].reviewed
+
+
+def test_edited_search_terms_are_what_gets_searched(tmp_path: Path) -> None:
+    queries_dir = tmp_path / "queries"
+    save(queries_dir, URL_A, "10만원 이하 스피커 추천", "캠핑 스피커")
+    sheet = tmp_path / "sheet.csv"
+    export_queries(queries_dir, sheet)
+    rows = read(sheet)
+    rows[0].update({"자연스러움(O/X)": "X", "수정 제안": "3만원 이하 스피커 추천"})
+    rows[0]["검색어"] = "3만원 이하 블루투스 스피커"
+    rows[1].update({"자연스러움(O/X)": "O", "검색어": "캠핑용 블루투스 스피커"})
+    write(sheet, rows)
+
+    result = import_queries(sheet, queries_dir)
+    a = find_queries(URL_A, queries_dir)
+    assert a is not None and [(q.text, q.search_text) for q in a.queries] == [
+        ("3만원 이하 스피커 추천", "3만원 이하 블루투스 스피커"),
+        ("캠핑 스피커", "캠핑용 블루투스 스피커"),
+    ]
+    assert result.warnings == ()
 
 
 def test_import_warns_about_unknown_pages_queries_and_marks(tmp_path: Path) -> None:

@@ -7,7 +7,7 @@ from agent_adoption import pipeline
 from agent_adoption.collector import CollectedPage
 from agent_adoption.config import CollectConfig, CompeteConfig, MeasureConfig
 from agent_adoption.errors import InvalidUrlError
-from agent_adoption.models import AnalysisResult
+from agent_adoption.models import AnalysisResult, QuerySet, SearchQuery
 from agent_adoption.pipeline import STEPS, RunOptions, run_pipeline
 from agent_adoption.store import ANALYSIS_FILE, find_queries, save_model, truth_path
 
@@ -146,3 +146,30 @@ async def test_bad_urls_are_raised(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(pipeline, "collect_page", collect_page)
     with pytest.raises(InvalidUrlError):
         await run_pipeline("ftp://x", RunOptions(), llm=None, search=None)
+
+
+async def test_a_broken_truth_file_is_recorded_not_overwritten(options: RunOptions) -> None:
+    path = truth_path(options.truth_dir, URL)
+    path.write_text("{not json", encoding="utf-8")
+    outcome = await run_pipeline(URL, options, llm=FakeLlm(respond), search=None)
+    assert "저장된 정답 파일을 읽지 못했습니다" in outcome.result.errors[0]
+    assert outcome.result.static_check is not None and outcome.result.baseline is None
+    assert path.read_text(encoding="utf-8") == "{not json"  # a person's review is never replaced
+
+
+async def test_only_missing_arenas_are_built(options: RunOptions) -> None:
+    first = SearchQuery(text="두유 추천해줘", search_terms="두유")
+    second = SearchQuery(text="대용량 두유", search_terms="두유 24팩")
+    target = truth_path(options.queries_dir, URL)
+    save_model(target.parent, target.name, QuerySet(url=URL, queries=(first,)))
+    search = FakeSearch((hit(1, "https://rival.example.com/p"),))
+    await run_pipeline(URL, options, llm=FakeLlm(respond), search=search)
+    save_model(target.parent, target.name, QuerySet(url=URL, queries=(first, second)))
+
+    outcome = await run_pipeline(URL, options, llm=FakeLlm(respond), search=search)
+    assert [call[0] for call in search.calls] == ["두유", "두유 24팩"]  # the first is reused
+    assert outcome.result.baseline is not None
+    assert {report.query for report in outcome.result.baseline.adoption} == {
+        "두유 추천해줘",
+        "대용량 두유",
+    }

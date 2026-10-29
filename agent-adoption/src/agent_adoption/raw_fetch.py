@@ -199,7 +199,7 @@ async def _read_stream(response: httpx.Response, max_bytes: int) -> tuple[bytes,
             if inflater is None:
                 piece, pending = pending[: room + 1], b""
             else:
-                piece = _inflate(inflater, pending, room + 1)
+                piece = inflater.decompress(pending, room + 1)
                 pending = inflater.unconsumed_tail
             if len(piece) > room:
                 chunks.append(piece[:room])
@@ -209,20 +209,40 @@ async def _read_stream(response: httpx.Response, max_bytes: int) -> tuple[bytes,
     return b"".join(chunks), False
 
 
-def _inflater(encoding: str | None) -> "zlib._Decompress | None":
+def _inflater(encoding: str | None) -> "_Inflater | None":
     name = (encoding or "identity").strip().lower()
     if name in ("", "identity"):
         return None
     if name in ("gzip", "x-gzip", "deflate"):
-        return zlib.decompressobj(_GZIP_OR_ZLIB)
+        return _Inflater(raw_fallback=name == "deflate")
     raise FetchError(f"지원하지 않는 압축 방식입니다 (content-encoding: {encoding})")
 
 
-def _inflate(inflater: "zlib._Decompress", data: bytes, limit: int) -> bytes:
-    try:
-        return inflater.decompress(data, limit)
-    except zlib.error as exc:
-        raise FetchError(f"압축 해제 실패: {exc}") from None
+class _Inflater:
+    """gzip/zlib decompression with an output limit per call. For `deflate`, a
+    body without the zlib header (raw DEFLATE, sent by some servers) is retried
+    as such, the way httpx's own decoder does."""
+
+    def __init__(self, *, raw_fallback: bool) -> None:
+        self._decompressor = zlib.decompressobj(_GZIP_OR_ZLIB)
+        self._raw_fallback = raw_fallback
+        self._started = False
+
+    @property
+    def unconsumed_tail(self) -> bytes:
+        return self._decompressor.unconsumed_tail
+
+    def decompress(self, data: bytes, limit: int) -> bytes:
+        try:
+            piece = self._decompressor.decompress(data, limit)
+        except zlib.error as exc:
+            if self._raw_fallback and not self._started:
+                self._raw_fallback = False
+                self._decompressor = zlib.decompressobj(-zlib.MAX_WBITS)
+                return self.decompress(data, limit)
+            raise FetchError(f"압축 해제 실패: {exc}") from None
+        self._started = True
+        return piece
 
 
 def _is_html(content_type: str | None) -> bool:

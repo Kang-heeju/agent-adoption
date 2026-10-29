@@ -15,20 +15,24 @@ from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
-from urllib.parse import parse_qsl, urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from agent_adoption.collector import CollectResult, collect_many
 from agent_adoption.compete.serp import ENGINE, SearchFn
 from agent_adoption.config import CollectConfig, CompeteConfig
 from agent_adoption.errors import InvalidUrlError
 from agent_adoption.models import Arena, ArenaPage, SearchHit, SearchQuery
-from agent_adoption.store import ARENA_FILE, save_model
+from agent_adoption.store import ARENA_FILE, find_queries, save_model
 from agent_adoption.urls import snapshot_key, validate_url
 
 PAGES_DIR = "pages"
 _SPARE_RESULTS = 10  # asked for beyond `results`: the target, wrappers, bad URLs are skipped
 _PAGE_SIZE = 10  # Google's results per page
 _REDIRECT_PATHS = frozenset({"/goto", "/url"})
+_TRACKING_PREFIXES = ("utm_", "nt_", "n_")  # analytics campaigns, Naver ad tags
+_TRACKING_PARAMS = frozenset(
+    {"gclid", "fbclid", "srsltid", "ref", "referrer", "source", "nap", "napm", "_ga", "_gl"}
+)
 
 CollectFn = Callable[[Sequence[str], CollectConfig], Awaitable[list[CollectResult]]]
 
@@ -58,6 +62,30 @@ def find_arenas(arenas_root: Path, target_url: str) -> list[tuple[Path, Arena]]:
         return []
     found = sorted(child for child in root.iterdir() if (child / ARENA_FILE).is_file())
     return [(directory, load_arena(directory)) for directory in found]
+
+
+def current_arenas(
+    arenas_root: Path, target_url: str, queries_dir: Path
+) -> list[tuple[Path, Arena]]:
+    """The arenas of the page's current queries. A replaced or dropped query's arena
+    stays on disk (it is frozen) but is not measured. Without a query file, all."""
+    query_set = find_queries(target_url, queries_dir)
+    found = find_arenas(arenas_root, target_url)
+    if query_set is None:
+        return found
+    keys = {query_key(query) for query in query_set.queries}
+    return [(directory, arena) for directory, arena in found if directory.name in keys]
+
+
+def missing_queries(
+    arenas_root: Path, target_url: str, queries: Sequence[SearchQuery]
+) -> list[SearchQuery]:
+    """Queries whose arena has not been frozen yet (e.g. an earlier build failed)."""
+    return [
+        query
+        for query in queries
+        if not (arena_dir(arenas_root, target_url, query) / ARENA_FILE).is_file()
+    ]
 
 
 async def build_arena(
@@ -129,7 +157,7 @@ def pick_competitors(
     allow_private = collect_config.allow_private if collect_config else False
     target = _page_identity(target_url)
     chosen: list[SearchHit] = []
-    seen: set[tuple[str, str]] = set()
+    seen: set[tuple[str, str, str]] = set()
     skipped: list[str] = []
     for hit in sorted(hits, key=lambda hit: hit.position):
         if len(chosen) == limit:
@@ -162,11 +190,19 @@ def is_redirect_wrapper(url: str) -> bool:
     return any(value.startswith(("http://", "https://")) for value in values)
 
 
-def _page_identity(url: str) -> tuple[str, str]:
-    """Host and path: the same product page with other tracking parameters is the same."""
+def _page_identity(url: str) -> tuple[str, str, str]:
+    """Host, path and the non-tracking query: the same product page with other
+    tracking parameters is the same, but `goodsDetail?goodsNo=1` and `=2` differ."""
     parts = urlsplit(url)
     host = (parts.hostname or "").lower().removeprefix("www.").removeprefix("m.")
-    return host, parts.path.rstrip("/") or "/"
+    query = sorted(
+        (name, value) for name, value in parse_qsl(parts.query) if not _is_tracking(name.lower())
+    )
+    return host, parts.path.rstrip("/") or "/", urlencode(query)
+
+
+def _is_tracking(name: str) -> bool:
+    return name.startswith(_TRACKING_PREFIXES) or name in _TRACKING_PARAMS
 
 
 def _arena_page(hit: SearchHit, result: CollectResult, directory: Path) -> ArenaPage:

@@ -7,7 +7,7 @@ import pytest
 
 from agent_adoption.config import FetchConfig
 from agent_adoption.errors import InvalidUrlError
-from agent_adoption.net_guard import ensure_public_url
+from agent_adoption.net_guard import ensure_public_url, public_addresses
 from agent_adoption.raw_fetch import fetch_raw
 from agent_adoption.site_files import fetch_site_files
 
@@ -35,6 +35,10 @@ PUBLIC = resolver(
 
 async def test_every_resolved_address_must_be_public() -> None:
     await ensure_public_url("https://shop.example.com/p", PUBLIC)
+    assert await public_addresses("shop.example.com", PUBLIC) == [
+        "93.184.215.14",
+        "2606:2800:21f:cb07:6820:80da:af6b:8b2c",
+    ]
     with pytest.raises(InvalidUrlError, match=r"10\.0\.0\.5"):
         await ensure_public_url("https://inside.example.com/p", PUBLIC)
     with pytest.raises(InvalidUrlError, match="내부망"):
@@ -96,6 +100,9 @@ async def test_compressed_bodies_are_inflated_within_the_limit() -> None:
     assert small.html == PAGE and small.result.error is None
     deflated = await fetch_streamed(zlib.compress(PAGE.encode()), "deflate")
     assert deflated.html == PAGE
+    headerless = zlib.compressobj(wbits=-zlib.MAX_WBITS)  # raw DEFLATE, as some servers send
+    raw = headerless.compress(PAGE.encode()) + headerless.flush()
+    assert (await fetch_streamed(raw, "deflate")).html == PAGE
 
     bomb = gzip.compress(b"<html>" + b"A" * 5_000_000)  # ~5 KB that inflates to 5 MB
     outcome = await fetch_streamed(bomb, "gzip", max_bytes=1000)

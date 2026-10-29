@@ -6,6 +6,7 @@ compare : the same measurements on the original and the copy, paired -> comparis
 
 import argparse
 import asyncio
+from dataclasses import dataclass
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -27,6 +28,7 @@ from agent_adoption.measure_output import describe_accuracy
 from agent_adoption.models import FixType, GroundTruth, LlmUsage, MeasurementSet, PageSnapshot
 from agent_adoption.store import (
     DEFAULT_ARENAS_DIR,
+    DEFAULT_QUERIES_DIR,
     DEFAULT_TRUTH_DIR,
     find_truth,
     load_snapshot,
@@ -55,6 +57,7 @@ def register(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") ->
     )
     _add_common(compare)
     compare.add_argument("--arenas", type=Path, default=DEFAULT_ARENAS_DIR, help="검색 결과 폴더")
+    compare.add_argument("--queries", type=Path, default=DEFAULT_QUERIES_DIR, help="질의 폴더")
     compare.add_argument("--trials", type=int, default=3, help="인지 정확도 반복 횟수")
     compare.add_argument("--adoption-trials", type=int, default=6, help="채택률 반복 횟수")
     compare.add_argument("--no-adoption", action="store_true", help="채택률은 재지 않음")
@@ -119,13 +122,20 @@ def _run_compare(args: argparse.Namespace) -> int:
     measure = MeasureConfig(trials=args.trials)
     compete = CompeteConfig(trials=args.adoption_trials)
     arenas = None if args.no_adoption else args.arenas
-    return asyncio.run(_compare_pages(args.paths, args.truth, arenas, measure, compete, llm))
+    sources = _Sources(truth=args.truth, arenas=arenas, queries=args.queries)
+    return asyncio.run(_compare_pages(args.paths, sources, measure, compete, llm))
+
+
+@dataclass(frozen=True)
+class _Sources:
+    truth: Path
+    arenas: Path | None  # None: no adoption
+    queries: Path
 
 
 async def _compare_pages(
     paths: list[Path],
-    truth_dir: Path,
-    arenas: Path | None,
+    sources: _Sources,
     measure: MeasureConfig,
     compete: CompeteConfig,
     llm: LlmClient,
@@ -136,15 +146,16 @@ async def _compare_pages(
     for index, directory in enumerate(directories, start=1):
         print(f"\n[{index}/{len(directories)}] {directory}")
         try:
-            snapshot, truth = _snapshot_and_truth(directory, truth_dir)
+            snapshot, truth = _snapshot_and_truth(directory, sources.truth)
             comparison = await compare_snapshot(
                 directory,
                 snapshot,
                 truth,
                 llm,
-                arenas_root=arenas,
+                arenas_root=sources.arenas,
                 measure=measure,
                 compete=compete,
+                queries_dir=sources.queries,
             )
             saved = save_model(directory, COMPARISON_FILE, comparison)
         except (*_PAGE_ERRORS, FileNotFoundError) as exc:
@@ -154,10 +165,13 @@ async def _compare_pages(
         for label, measured in (("수정 전", comparison.before), ("수정 후", comparison.after)):
             usages.extend(_usages(measured))
             print(f"  --- {label}")
-            for line in _describe_set(measured):
+            for line in describe_set(measured):
                 print(f"  {line}")
         for line in describe_comparison(comparison):
             print(f"  {line}")
+        if not any(test.pairs for test in comparison.tests):
+            failed += 1
+            print("  실패       : 짝지을 수 있는 측정 결과가 없습니다 (위 오류 참고).")
         print(f"  저장 위치  : {saved}")
     return finish(len(directories), failed, usages)
 
@@ -170,10 +184,15 @@ def _snapshot_and_truth(directory: Path, truth_dir: Path) -> tuple[PageSnapshot,
     return snapshot, truth
 
 
-def _describe_set(measured: MeasurementSet) -> list[str]:
-    lines = describe_accuracy(measured.accuracy)[:1] if measured.accuracy else []
+def describe_set(measured: MeasurementSet) -> list[str]:
+    """One line per measurement, plus every recorded error (failed model calls)."""
+    lines: list[str] = []
+    if measured.accuracy is not None:
+        lines.extend(describe_accuracy(measured.accuracy)[:1])
+        lines.extend(f"  오류: {error}" for error in measured.accuracy.errors)
     for report in measured.adoption:
         lines.extend(describe_adoption(report)[:1])
+        lines.extend(f"  오류: {error}" for error in report.errors)
     return lines
 
 

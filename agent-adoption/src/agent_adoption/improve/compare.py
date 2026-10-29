@@ -11,7 +11,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from agent_adoption.compete.adoption import measure_adoption
-from agent_adoption.compete.arena import find_arenas
+from agent_adoption.compete.arena import current_arenas
 from agent_adoption.compete.listings import competitor_listings, target_listing
 from agent_adoption.config import CompeteConfig, MeasureConfig
 from agent_adoption.improve.apply import ALL_FIXES, load_improvement
@@ -27,7 +27,7 @@ from agent_adoption.models import (
     PairedTest,
 )
 from agent_adoption.stats import mcnemar_exact
-from agent_adoption.store import load_snapshot
+from agent_adoption.store import DEFAULT_QUERIES_DIR, load_snapshot
 
 
 async def compare_snapshot(
@@ -40,6 +40,7 @@ async def compare_snapshot(
     measure: MeasureConfig,
     compete: CompeteConfig,
     variant: str = ALL_FIXES,
+    queries_dir: Path = DEFAULT_QUERIES_DIR,
 ) -> Comparison:
     """Raises FileNotFoundError without an improved copy, ValueError for one that
     failed the invariance check or changed nothing."""
@@ -49,8 +50,12 @@ async def compare_snapshot(
     if not improvement.fixes:
         raise ValueError("적용된 수정이 없어 재측정할 것이 없습니다.")
     improved = load_snapshot(improved_path)
-    before = await measure_set(directory, snapshot, truth, llm, arenas_root, measure, compete)
-    after = await measure_set(improved_path, improved, truth, llm, arenas_root, measure, compete)
+    before = await measure_set(
+        directory, snapshot, truth, llm, arenas_root, measure, compete, queries_dir
+    )
+    after = await measure_set(
+        improved_path, improved, truth, llm, arenas_root, measure, compete, queries_dir
+    )
     return Comparison(
         before=before, after=after, improvement=improvement, tests=paired_tests(before, after)
     )
@@ -64,9 +69,13 @@ async def measure_set(
     arenas_root: Path | None,
     measure: MeasureConfig,
     compete: CompeteConfig,
+    queries_dir: Path = DEFAULT_QUERIES_DIR,
 ) -> MeasurementSet:
+    """Accuracy, and adoption over the arenas of the page's current queries."""
     accuracy = await measure_accuracy(directory, snapshot, truth, llm, measure)
-    arenas = find_arenas(arenas_root, snapshot.url) if arenas_root is not None else []
+    arenas = (
+        current_arenas(arenas_root, snapshot.url, queries_dir) if arenas_root is not None else []
+    )
     target = target_listing(directory, snapshot, compete.snippet_chars)
     adoption = [
         await measure_adoption(

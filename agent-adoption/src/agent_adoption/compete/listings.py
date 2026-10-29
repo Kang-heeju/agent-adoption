@@ -30,13 +30,12 @@ def target_listing(directory: Path, snapshot: PageSnapshot, snippet_chars: int) 
     raw_html = _read(directory, snapshot.raw.html_file) or ""
     markdown = agent_markdown(directory, snapshot)
     title = page_title(raw_html) if raw_html else None
-    rendered_title = snapshot.rendered.title if snapshot.rendered else None
     snippet = meta_description(raw_html) if raw_html else None
     if not snippet and markdown:
         snippet = " ".join(markdown_to_text(markdown).split())[:snippet_chars]
     return Listing(
         url=snapshot.url,
-        title=title or rendered_title or snapshot.url,
+        title=title or snapshot.url,  # never the rendered title: not what agents get
         snippet=snippet or "",
         content=markdown if markdown is not None else fetch_failure(snapshot),
         is_target=True,
