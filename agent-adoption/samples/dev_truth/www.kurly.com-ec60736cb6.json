@@ -13,18 +13,9 @@
     {
       "key": "sale_price",
       "label": "판매가",
-      "value": "16,990원",
-      "category": "price",
-      "question": "이 상품의 판매가(할인가)는 얼마인가요?",
-      "from_image": false,
-      "reviewed": true
-    },
-    {
-      "key": "list_price",
-      "label": "정가",
       "value": "18,900원",
       "category": "price",
-      "question": "할인 전 정가는 얼마인가요?",
+      "question": "이 상품의 판매가(할인가)는 얼마인가요?",
       "from_image": false,
       "reviewed": true
     },
@@ -73,5 +64,7 @@
       "from_image": false,
       "reviewed": true
     }
-  ]
+  ],
+  "extractor_model": null,
+  "usage": null
 }
