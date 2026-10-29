@@ -9,6 +9,8 @@ agent-adoption queries SNAPSHOT_DIR [...] [--truth DIR]        (model)
 agent-adoption arena SNAPSHOT_DIR [...]                        (SerpApi search, frozen)
 agent-adoption adoption SNAPSHOT_DIR [...] [--trials N]        (model)
 agent-adoption export-queries --out q.csv / import-queries q.csv
+agent-adoption improve SNAPSHOT_DIR [...] [--fixes a,b]        (copy at <snapshot>/improved/all)
+agent-adoption compare SNAPSHOT_DIR [...] [--trials N]         (model, before/after)
 agent-adoption export-review --out review.csv / import-review review.csv
 agent-adoption schema
 
@@ -22,7 +24,14 @@ from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
 
-from agent_adoption import cli_analyze, cli_check, cli_compete, cli_measure, cli_review
+from agent_adoption import (
+    cli_analyze,
+    cli_check,
+    cli_compete,
+    cli_improve,
+    cli_measure,
+    cli_review,
+)
 from agent_adoption.cli_check import EXIT_OK, EXIT_SOME_FAILED, EXIT_USAGE
 from agent_adoption.cli_output import print_result
 from agent_adoption.collector import collect_many
@@ -88,6 +97,7 @@ def _build_parser() -> argparse.ArgumentParser:
     cli_check.register(commands)
     cli_measure.register(commands)
     cli_compete.register(commands)
+    cli_improve.register(commands)
     cli_analyze.register(commands)
     cli_review.register(commands)
     schema = commands.add_parser("schema", help="분석 결과 JSON Schema를 출력합니다.")

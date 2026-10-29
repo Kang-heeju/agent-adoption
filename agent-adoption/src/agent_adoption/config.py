@@ -210,3 +210,14 @@ class CompeteConfig:
         )
         if self.max_fetches < 0:
             raise ValueError("max_fetches는 0 이상이어야 합니다.")
+
+
+@dataclass(frozen=True)
+class ImproveConfig:
+    """Improvements (week 4): the LLM-written summary uses a mid-tier model."""
+
+    summary_model: str = "claude-sonnet-5-5"
+    summary_max_tokens: int = 1024
+
+    def __post_init__(self) -> None:
+        _require_positive(summary_max_tokens=self.summary_max_tokens)

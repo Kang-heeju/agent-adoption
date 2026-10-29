@@ -72,10 +72,3 @@ class AdoptionReport(FrozenModel):
 class MeasurementSet(FrozenModel):
     accuracy: AccuracyReport | None = None
     adoption: tuple[AdoptionReport, ...] = ()  # one per search query
-
-
-class Comparison(FrozenModel):
-    before: MeasurementSet
-    after: MeasurementSet
-    applied_fixes: tuple[str, ...] = ()
-    p_value: Probability | None = None

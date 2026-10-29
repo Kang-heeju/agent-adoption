@@ -311,6 +311,38 @@
       "title": "AdoptionTrial",
       "type": "object"
     },
+    "AppliedFix": {
+      "additionalProperties": false,
+      "properties": {
+        "fix_type": {
+          "$ref": "#/$defs/FixType"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "fact_keys": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Fact Keys",
+          "type": "array"
+        },
+        "inserted_chars": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Inserted Chars",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "fix_type",
+        "description"
+      ],
+      "title": "AppliedFix",
+      "type": "object"
+    },
     "ChecklistItem": {
       "additionalProperties": false,
       "description": "One Lighthouse-like check, judged on what the agent receives (the raw HTML).",
@@ -357,6 +389,7 @@
     },
     "Comparison": {
       "additionalProperties": false,
+      "description": "The same measurements on the original and the improved copy, paired.",
       "properties": {
         "before": {
           "$ref": "#/$defs/MeasurementSet"
@@ -364,32 +397,22 @@
         "after": {
           "$ref": "#/$defs/MeasurementSet"
         },
-        "applied_fixes": {
+        "improvement": {
+          "$ref": "#/$defs/Improvement"
+        },
+        "tests": {
           "default": [],
           "items": {
-            "type": "string"
+            "$ref": "#/$defs/PairedTest"
           },
-          "title": "Applied Fixes",
+          "title": "Tests",
           "type": "array"
-        },
-        "p_value": {
-          "anyOf": [
-            {
-              "maximum": 1.0,
-              "minimum": 0.0,
-              "type": "number"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "P Value"
         }
       },
       "required": [
         "before",
-        "after"
+        "after",
+        "improvement"
       ],
       "title": "Comparison",
       "type": "object"
@@ -521,6 +544,18 @@
       "title": "FactLocation",
       "type": "object"
     },
+    "FixType": {
+      "description": "One kind of presentation fix, chosen from static check results.",
+      "enum": [
+        "text_for_hidden",
+        "front_load",
+        "llm_summary",
+        "product_jsonld",
+        "meta_description"
+      ],
+      "title": "FixType",
+      "type": "string"
+    },
     "GroundTruth": {
       "additionalProperties": false,
       "properties": {
@@ -564,6 +599,137 @@
         "url"
       ],
       "title": "GroundTruth",
+      "type": "object"
+    },
+    "Improvement": {
+      "additionalProperties": false,
+      "description": "An improved copy of one snapshot (raw HTML edited, web fetch view rebuilt).",
+      "properties": {
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "source_snapshot": {
+          "title": "Source Snapshot",
+          "type": "string"
+        },
+        "variant": {
+          "title": "Variant",
+          "type": "string"
+        },
+        "fixes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AppliedFix"
+          },
+          "title": "Fixes",
+          "type": "array"
+        },
+        "skipped": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SkippedFix"
+          },
+          "title": "Skipped",
+          "type": "array"
+        },
+        "invariance": {
+          "$ref": "#/$defs/InvarianceReport"
+        },
+        "webfetch_chars_before": {
+          "minimum": 0,
+          "title": "Webfetch Chars Before",
+          "type": "integer"
+        },
+        "webfetch_chars_after": {
+          "minimum": 0,
+          "title": "Webfetch Chars After",
+          "type": "integer"
+        },
+        "usage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LlmUsage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "url",
+        "source_snapshot",
+        "variant",
+        "invariance",
+        "webfetch_chars_before",
+        "webfetch_chars_after"
+      ],
+      "title": "Improvement",
+      "type": "object"
+    },
+    "InvarianceReport": {
+      "additionalProperties": false,
+      "description": "Did the edit keep every fact? Any finding fails the improved copy.",
+      "properties": {
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "added_numbers": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Added Numbers",
+          "type": "array"
+        },
+        "removed_numbers": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Removed Numbers",
+          "type": "array"
+        },
+        "injections": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Injections",
+          "type": "array"
+        },
+        "hype": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Hype",
+          "type": "array"
+        },
+        "hidden_texts": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Hidden Texts",
+          "type": "array"
+        },
+        "changed_values": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Changed Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "passed"
+      ],
+      "title": "InvarianceReport",
       "type": "object"
     },
     "LlmUsage": {
@@ -641,7 +807,7 @@
       "additionalProperties": false,
       "properties": {
         "schema_version": {
-          "default": "0.3.0",
+          "default": "0.4.0",
           "title": "Schema Version",
           "type": "string"
         },
@@ -713,6 +879,93 @@
         "raw"
       ],
       "title": "PageSnapshot",
+      "type": "object"
+    },
+    "PairedTest": {
+      "additionalProperties": false,
+      "description": "Before/after on the same items and trials: exact McNemar test on the flips.",
+      "properties": {
+        "metric": {
+          "title": "Metric",
+          "type": "string"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query"
+        },
+        "pairs": {
+          "minimum": 0,
+          "title": "Pairs",
+          "type": "integer"
+        },
+        "before_rate": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Before Rate"
+        },
+        "after_rate": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "After Rate"
+        },
+        "improved": {
+          "minimum": 0,
+          "title": "Improved",
+          "type": "integer"
+        },
+        "worsened": {
+          "minimum": 0,
+          "title": "Worsened",
+          "type": "integer"
+        },
+        "p_value": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "P Value"
+        }
+      },
+      "required": [
+        "metric",
+        "pairs",
+        "before_rate",
+        "after_rate",
+        "improved",
+        "worsened",
+        "p_value"
+      ],
+      "title": "PairedTest",
       "type": "object"
     },
     "RawFetchResult": {
@@ -1040,6 +1293,24 @@
       "title": "SiteFile",
       "type": "object"
     },
+    "SkippedFix": {
+      "additionalProperties": false,
+      "properties": {
+        "fix_type": {
+          "$ref": "#/$defs/FixType"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fix_type",
+        "reason"
+      ],
+      "title": "SkippedFix",
+      "type": "object"
+    },
     "Stage": {
       "description": "Web fetch stage where information gets lost (plan: 1. 정적 검사).",
       "enum": [
@@ -1256,7 +1527,7 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "default": "0.3.0",
+      "default": "0.4.0",
       "title": "Schema Version",
       "type": "string"
     },

@@ -39,6 +39,8 @@ uv run agent-adoption analyze <URL>       # 수집 → 정답 → 정적 검사 
 uv run agent-adoption queries <스냅샷 폴더> --truth samples/dev_truth --queries samples/dev_queries  # 질의 생성
 uv run agent-adoption arena <스냅샷 폴더> --queries samples/dev_queries   # 검색 결과 고정 (SERPAPI_API_KEY)
 uv run agent-adoption adoption <스냅샷 폴더> --trials 6                   # 채택률
+uv run agent-adoption improve <스냅샷 폴더> --truth samples/dev_truth     # 개선 사본 + 사실 불변 검사
+uv run agent-adoption compare <스냅샷 폴더> --truth samples/dev_truth     # 원본·사본 같은 조건 재측정, McNemar
 uv run agent-adoption export-review --out review.csv   # 정답 검수 시트 (import-review로 반영)
 uv run agent-adoption schema              # 결과 JSON 스키마 출력
 ```

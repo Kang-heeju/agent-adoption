@@ -3,12 +3,20 @@
 from agent_adoption.models.analysis import AnalysisResult, analysis_json_schema
 from agent_adoption.models.base import SCHEMA_VERSION, FrozenModel
 from agent_adoption.models.compete import Arena, ArenaPage, QuerySet, SearchHit, SearchQuery
+from agent_adoption.models.improve import (
+    AppliedFix,
+    Comparison,
+    FixType,
+    Improvement,
+    InvarianceReport,
+    PairedTest,
+    SkippedFix,
+)
 from agent_adoption.models.measurement import (
     AccuracyItem,
     AccuracyReport,
     AdoptionReport,
     AdoptionTrial,
-    Comparison,
     LlmUsage,
     MeasurementSet,
     Probability,
@@ -40,6 +48,7 @@ __all__ = [
     "AdoptionReport",
     "AdoptionTrial",
     "AnalysisResult",
+    "AppliedFix",
     "Arena",
     "ArenaPage",
     "ChecklistItem",
@@ -49,11 +58,15 @@ __all__ = [
     "FactCategory",
     "FactCause",
     "FactLocation",
+    "FixType",
     "FrozenModel",
     "GroundTruth",
+    "Improvement",
+    "InvarianceReport",
     "LlmUsage",
     "MeasurementSet",
     "PageSnapshot",
+    "PairedTest",
     "Probability",
     "QuerySet",
     "RawFetchResult",
@@ -62,6 +75,7 @@ __all__ = [
     "SearchQuery",
     "Severity",
     "SiteFile",
+    "SkippedFix",
     "Stage",
     "StaticCheckReport",
     "StaticFinding",
