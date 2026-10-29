@@ -2,10 +2,12 @@
 
 from agent_adoption.models.analysis import AnalysisResult, analysis_json_schema
 from agent_adoption.models.base import SCHEMA_VERSION, FrozenModel
+from agent_adoption.models.compete import Arena, ArenaPage, QuerySet, SearchHit, SearchQuery
 from agent_adoption.models.measurement import (
     AccuracyItem,
     AccuracyReport,
     AdoptionReport,
+    AdoptionTrial,
     Comparison,
     LlmUsage,
     MeasurementSet,
@@ -36,7 +38,10 @@ __all__ = [
     "AccuracyItem",
     "AccuracyReport",
     "AdoptionReport",
+    "AdoptionTrial",
     "AnalysisResult",
+    "Arena",
+    "ArenaPage",
     "ChecklistItem",
     "Comparison",
     "ExtractionMode",
@@ -50,8 +55,11 @@ __all__ = [
     "MeasurementSet",
     "PageSnapshot",
     "Probability",
+    "QuerySet",
     "RawFetchResult",
     "RenderResult",
+    "SearchHit",
+    "SearchQuery",
     "Severity",
     "SiteFile",
     "Stage",

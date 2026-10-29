@@ -3,10 +3,13 @@
     <out_dir>/<host>-<hash>/<UTC timestamp>/
         raw.html  rendered.html  rendered.txt  screenshot.jpg  webfetch.md
         robots.txt  llms.txt  snapshot.json
-        static_check.json  accuracy.json  analysis.json   (analysis results)
+        static_check.json  accuracy.json  adoption.json  analysis.json   (results)
 
 Ground truth is kept apart, one `<snapshot key>.json` per URL in a truth directory,
 so it survives re-collection and can be reviewed and committed (plan rule 4).
+Search queries follow the same layout in a queries directory. Frozen search
+results live under `<arenas>/<snapshot key>/<query hash>/arena.json`, with the
+competitors' snapshots in `pages/` next to it.
 
 Collected pages are third-party content: `data/` is gitignored and never committed.
 """
@@ -17,7 +20,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from agent_adoption.models import GroundTruth, PageSnapshot
+from agent_adoption.models import GroundTruth, PageSnapshot, QuerySet
 from agent_adoption.urls import snapshot_key
 
 RAW_HTML_FILE = "raw.html"
@@ -29,9 +32,13 @@ ROBOTS_FILE = "robots.txt"
 LLMS_FILE = "llms.txt"
 SNAPSHOT_FILE = "snapshot.json"
 DEFAULT_TRUTH_DIR = Path("data/truth")
+DEFAULT_QUERIES_DIR = Path("data/queries")
+DEFAULT_ARENAS_DIR = Path("data/arenas")
 STATIC_CHECK_FILE = "static_check.json"
 ACCURACY_FILE = "accuracy.json"
 ANALYSIS_FILE = "analysis.json"
+ADOPTION_FILE = "adoption.json"
+ARENA_FILE = "arena.json"
 _TIMESTAMP_FORMAT = "%Y%m%dT%H%M%SZ"
 
 
@@ -149,6 +156,14 @@ def find_snapshot_dirs(path: Path) -> list[Path]:
 
 def truth_path(truth_dir: Path, url: str) -> Path:
     return truth_dir / f"{snapshot_key(url)}.json"
+
+
+def find_queries(url: str, queries_dir: Path) -> QuerySet | None:
+    """Search queries for a URL (`<snapshot key>.json` in `queries_dir`), None if none yet."""
+    path = truth_path(queries_dir, url)
+    if not path.is_file():
+        return None
+    return QuerySet.model_validate_json(path.read_text(encoding="utf-8"))
 
 
 def find_truth(snapshot: PageSnapshot, source: Path) -> GroundTruth | None:

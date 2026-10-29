@@ -39,22 +39,39 @@ class AccuracyReport(FrozenModel):
     errors: tuple[str, ...] = ()  # failed runs, or why no question was asked
 
 
+class AdoptionTrial(FrozenModel):
+    """One shopping run: which results the agent opened and which one it recommended."""
+
+    trial: int = Field(ge=0)
+    target_position: int = Field(ge=1)  # where our page sat in the result list
+    opened: tuple[str, ...] = ()  # URLs the agent fetched, in order
+    recommended_url: str | None = None  # None: recommended nothing
+    adopted: bool  # recommended our page
+    visited: bool  # opened our page
+    reason: str | None = None  # the agent's own explanation of its pick
+    calls: int = Field(default=0, ge=0)  # model calls in this run
+
+
 class AdoptionReport(FrozenModel):
+    """Competition against frozen real search results for one query (week 3)."""
+
     model: str
     query: str
-    trials: int = Field(ge=0)
+    trials: int = Field(ge=0)  # runs that ended with a recommendation
     selected: int = Field(ge=0)
     visited: int = Field(ge=0)
-    adoption_rate: Probability
-    visit_rate: Probability
-    ci_low: Probability | None = None
+    adoption_rate: Probability | None  # None: no run finished
+    visit_rate: Probability | None
+    ci_low: Probability | None = None  # 95% Wilson interval of the adoption rate
     ci_high: Probability | None = None
+    runs: tuple[AdoptionTrial, ...] = ()  # the call path of every run, for the report
     usage: LlmUsage | None = None
+    errors: tuple[str, ...] = ()
 
 
 class MeasurementSet(FrozenModel):
     accuracy: AccuracyReport | None = None
-    adoption: AdoptionReport | None = None
+    adoption: tuple[AdoptionReport, ...] = ()  # one per search query
 
 
 class Comparison(FrozenModel):

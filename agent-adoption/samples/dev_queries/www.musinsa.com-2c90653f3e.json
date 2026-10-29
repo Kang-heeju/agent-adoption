@@ -1,0 +1,19 @@
+{
+  "url": "https://www.musinsa.com/products/1841337",
+  "queries": [
+    {
+      "text": "3만원 이하 두툼한 오버핏 흰색 반팔 티셔츠 추천해줘",
+      "search_terms": "헤비웨이트 오버핏 흰색 반팔 티셔츠 3만원 이하",
+      "rationale": "상품명(헤비웨이트, 릴렉스드 크루넥 티셔츠), 판매가 25,900원, 화이트(WH) 품번 색상, SS 시즌 정보를 바탕으로 가격대를 넓게 잡아 만듦",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1839,
+    "output_tokens": 231,
+    "cost_usd": 0.005988
+  }
+}

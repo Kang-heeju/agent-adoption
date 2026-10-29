@@ -12,7 +12,7 @@
 | `docs/` | 계획서(`weekly-plan.md`), 주간 보고(`weekly-report.md`: 작업을 마치면 계획서 주차 기준으로 해당 주차에 기록) |
 | `agent-adoption/` | 시스템 코드 (Python 패키지 `agent_adoption`) |
 | `agent-adoption/schema/` | 결과 JSON 스키마 (Pydantic 모델에서 생성, 프론트와의 계약) |
-| `agent-adoption/samples/` | 개발용 샘플 페이지 URL 목록과 검수한 정답(`dev_truth/`) |
+| `agent-adoption/samples/` | 개발용 샘플 페이지 URL 목록과 검수한 정답(`dev_truth/`), 질의(`dev_queries/`) |
 | `agent-adoption/eval/` | 평가셋 후보 판정(`candidates.csv`), 확정 평가셋(`eval_set.csv`), 정답(`truth/`)과 검수 시트 |
 | `agent-adoption/data/` | 수집한 페이지 (gitignore, **절대 커밋 금지**: 제3자 저작물) |
 
@@ -36,6 +36,9 @@ uv run agent-adoption check <스냅샷 폴더> --truth samples/dev_truth   # 정
 uv run agent-adoption truth <스냅샷 폴더>     # 정답 추출 (기본 --backend max: Claude Code 로그인)
 uv run agent-adoption accuracy <스냅샷 폴더>  # 인지 정확도 (--backend api면 ANTHROPIC_API_KEY)
 uv run agent-adoption analyze <URL>       # 수집 → 정답 → 정적 검사 → 인지 정확도
+uv run agent-adoption queries <스냅샷 폴더> --truth samples/dev_truth --queries samples/dev_queries  # 질의 생성
+uv run agent-adoption arena <스냅샷 폴더> --queries samples/dev_queries   # 검색 결과 고정 (SERPAPI_API_KEY)
+uv run agent-adoption adoption <스냅샷 폴더> --trials 6                   # 채택률
 uv run agent-adoption export-review --out review.csv   # 정답 검수 시트 (import-review로 반영)
 uv run agent-adoption schema              # 결과 JSON 스키마 출력
 ```

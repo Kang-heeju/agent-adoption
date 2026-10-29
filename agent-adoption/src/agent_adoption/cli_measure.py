@@ -109,7 +109,7 @@ def _missing_key() -> int:
 async def _truth_pages(
     paths: list[Path], truth_dir: Path, config: MeasureConfig, llm: LlmClient, overwrite: bool
 ) -> int:
-    directories = _snapshot_dirs(paths)
+    directories = snapshot_dirs(paths)
     usages: list[LlmUsage | None] = []
     failed = 0
     for index, directory in enumerate(directories, start=1):
@@ -131,13 +131,13 @@ async def _truth_pages(
         for line in describe_truth(truth):
             print(f"  {line}")
         print(f"  저장 위치  : {target}")
-    return _finish(len(directories), failed, usages)
+    return finish(len(directories), failed, usages)
 
 
 async def _accuracy_pages(
     paths: list[Path], truth_source: Path, config: MeasureConfig, llm: LlmClient
 ) -> int:
-    directories = _snapshot_dirs(paths)
+    directories = snapshot_dirs(paths)
     usages: list[LlmUsage | None] = []
     failed = 0
     for index, directory in enumerate(directories, start=1):
@@ -157,17 +157,17 @@ async def _accuracy_pages(
         for line in describe_accuracy(report):
             print(f"  {line}")
         print(f"  저장 위치  : {saved}")
-    return _finish(len(directories), failed, usages)
+    return finish(len(directories), failed, usages)
 
 
-def _snapshot_dirs(paths: list[Path]) -> list[Path]:
+def snapshot_dirs(paths: list[Path]) -> list[Path]:
     directories = [directory for path in paths for directory in find_snapshot_dirs(path)]
     if not directories:
         print("스냅샷을 찾지 못했습니다. collect로 수집한 폴더를 지정하세요.")
     return directories
 
 
-def _finish(total: int, failed: int, usages: list[LlmUsage | None]) -> int:
+def finish(total: int, failed: int, usages: list[LlmUsage | None]) -> int:
     if total == 0:
         return EXIT_USAGE
     print(f"\n완료: {total - failed}개 처리, {failed}개 실패 · 비용 {total_cost(usages)}")

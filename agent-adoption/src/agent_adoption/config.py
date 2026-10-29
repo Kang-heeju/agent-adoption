@@ -172,3 +172,41 @@ class MeasureConfig:
             answer_max_tokens=self.answer_max_tokens,
             trials=self.trials,
         )
+
+
+@dataclass(frozen=True)
+class CompeteConfig:
+    """Competition against real search results (week 3).
+
+    Queries come from the ground truth (category, price range, key specs) via a
+    mid-tier model. The search keeps `results` competitors, our page is slotted in
+    at a position that rotates with the trial number, and a cheap model plays the
+    shopping agent: it reads the result list, opens up to `max_fetches` pages
+    through a fetch tool (their frozen web fetch output), and recommends one link.
+    """
+
+    query_model: str = "claude-sonnet-5-5"
+    queries_per_page: int = 1
+    query_max_tokens: int = 1024
+    results: int = 5  # competitors per query; the list shows results + 1 with our page
+    # Google returns ~10 results a page, many of them redirect wrappers: a second
+    # page is fetched (one more SerpApi search) when the first leaves too few.
+    max_search_pages: int = 2
+    agent_model: str = "claude-haiku-4-5-20251001"
+    max_fetches: int = 3
+    agent_max_tokens: int = 1024
+    trials: int = 1
+    snippet_chars: int = 160  # our page's summary when it has no meta description
+
+    def __post_init__(self) -> None:
+        _require_positive(
+            queries_per_page=self.queries_per_page,
+            query_max_tokens=self.query_max_tokens,
+            results=self.results,
+            max_search_pages=self.max_search_pages,
+            agent_max_tokens=self.agent_max_tokens,
+            trials=self.trials,
+            snippet_chars=self.snippet_chars,
+        )
+        if self.max_fetches < 0:
+            raise ValueError("max_fetches는 0 이상이어야 합니다.")

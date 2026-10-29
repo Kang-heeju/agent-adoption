@@ -68,9 +68,13 @@ class PageBuilder:
         rendered_html: str | None = None,
         screenshot: bytes | None = None,
         site_files: SiteFiles | None = None,  # None: collected before site files existed
+        url: str = URL,
+        root: Path | None = None,  # default: this builder's snapshots directory
     ) -> tuple[Path, PageSnapshot]:
-        page_number = len(list(self.root.iterdir()))
-        directory = self.root / f"page{page_number}" / "20261008T000000Z"
+        base = root if root is not None else self.root
+        base.mkdir(parents=True, exist_ok=True)
+        page_number = len(list(base.iterdir()))
+        directory = base / f"page{page_number}" / "20261008T000000Z"
         converted = html_to_markdown(raw_html, config) if raw_html is not None else None
         saved = save_artifacts(
             directory,
@@ -86,11 +90,11 @@ class PageBuilder:
         )
         snapshot = PageSnapshot(
             snapshot_id=directory.name,
-            url=URL,
+            url=url,
             collected_at=datetime(2026, 10, 8, tzinfo=UTC),
             raw=RawFetchResult(
-                requested_url=URL,
-                final_url=URL,
+                requested_url=url,
+                final_url=url,
                 profile="chatgpt-user",
                 user_agent="ua",
                 status_code=status_code,

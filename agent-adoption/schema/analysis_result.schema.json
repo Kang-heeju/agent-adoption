@@ -122,6 +122,7 @@
     },
     "AdoptionReport": {
       "additionalProperties": false,
+      "description": "Competition against frozen real search results for one query (week 3).",
       "properties": {
         "model": {
           "title": "Model",
@@ -147,16 +148,30 @@
           "type": "integer"
         },
         "adoption_rate": {
-          "maximum": 1.0,
-          "minimum": 0.0,
-          "title": "Adoption Rate",
-          "type": "number"
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Adoption Rate"
         },
         "visit_rate": {
-          "maximum": 1.0,
-          "minimum": 0.0,
-          "title": "Visit Rate",
-          "type": "number"
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Visit Rate"
         },
         "ci_low": {
           "anyOf": [
@@ -186,6 +201,14 @@
           "default": null,
           "title": "Ci High"
         },
+        "runs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AdoptionTrial"
+          },
+          "title": "Runs",
+          "type": "array"
+        },
         "usage": {
           "anyOf": [
             {
@@ -196,6 +219,14 @@
             }
           ],
           "default": null
+        },
+        "errors": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Errors",
+          "type": "array"
         }
       },
       "required": [
@@ -208,6 +239,76 @@
         "visit_rate"
       ],
       "title": "AdoptionReport",
+      "type": "object"
+    },
+    "AdoptionTrial": {
+      "additionalProperties": false,
+      "description": "One shopping run: which results the agent opened and which one it recommended.",
+      "properties": {
+        "trial": {
+          "minimum": 0,
+          "title": "Trial",
+          "type": "integer"
+        },
+        "target_position": {
+          "minimum": 1,
+          "title": "Target Position",
+          "type": "integer"
+        },
+        "opened": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Opened",
+          "type": "array"
+        },
+        "recommended_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recommended Url"
+        },
+        "adopted": {
+          "title": "Adopted",
+          "type": "boolean"
+        },
+        "visited": {
+          "title": "Visited",
+          "type": "boolean"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "calls": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Calls",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "trial",
+        "target_position",
+        "adopted",
+        "visited"
+      ],
+      "title": "AdoptionTrial",
       "type": "object"
     },
     "ChecklistItem": {
@@ -525,15 +626,12 @@
           "default": null
         },
         "adoption": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/AdoptionReport"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AdoptionReport"
+          },
+          "title": "Adoption",
+          "type": "array"
         }
       },
       "title": "MeasurementSet",
@@ -543,7 +641,7 @@
       "additionalProperties": false,
       "properties": {
         "schema_version": {
-          "default": "0.2.0",
+          "default": "0.3.0",
           "title": "Schema Version",
           "type": "string"
         },
@@ -1158,7 +1256,7 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "default": "0.2.0",
+      "default": "0.3.0",
       "title": "Schema Version",
       "type": "string"
     },
