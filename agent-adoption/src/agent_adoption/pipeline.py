@@ -1,0 +1,239 @@
+"""One URL end to end (week 5): functions 1 to 3 of the plan in one call.
+
+collect -> ground truth (extract if missing) -> static check -> queries -> frozen
+search results -> baseline (accuracy + adoption) -> improved copy (fact
+invariance) -> remeasure -> paired comparison -> analysis.json
+
+Each step records its own failure in `AnalysisResult.errors` and the steps that
+do not depend on it still run: without a model the static check is the result,
+without a search key there is no adoption, a copy that fails the invariance
+check is not remeasured. `progress` is told each step's name as it starts (the
+API shows it as job status).
+"""
+
+import functools
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+
+from pydantic import ValidationError
+
+from agent_adoption.checks.report import run_static_check
+from agent_adoption.collector import collect_many, collect_page
+from agent_adoption.compete.arena import build_arena, find_arenas
+from agent_adoption.compete.queries import generate_queries
+from agent_adoption.compete.serp import SearchError, SearchFn
+from agent_adoption.config import CollectConfig, CompeteConfig, ImproveConfig, MeasureConfig
+from agent_adoption.improve.apply import improve_snapshot
+from agent_adoption.improve.compare import measure_set, paired_tests
+from agent_adoption.measure.llm import LlmClient, LlmError
+from agent_adoption.measure.truth_extraction import extract_ground_truth
+from agent_adoption.models import (
+    AnalysisResult,
+    Comparison,
+    GroundTruth,
+    MeasurementSet,
+    PageSnapshot,
+)
+from agent_adoption.net_guard import Resolver
+from agent_adoption.store import (
+    ANALYSIS_FILE,
+    DEFAULT_ARENAS_DIR,
+    DEFAULT_QUERIES_DIR,
+    DEFAULT_TRUTH_DIR,
+    STATIC_CHECK_FILE,
+    find_queries,
+    find_truth,
+    load_snapshot,
+    save_model,
+    truth_path,
+)
+
+Progress = Callable[[str], None]
+STEPS = (
+    "collect",
+    "truth",
+    "static_check",
+    "competition",
+    "baseline",
+    "improve",
+    "remeasure",
+    "done",
+)
+_STEP_ERRORS = (OSError, ValueError, ValidationError, LlmError, SearchError)
+
+
+@dataclass(frozen=True)
+class RunOptions:
+    collect: CollectConfig = field(default_factory=CollectConfig)
+    truth_dir: Path = DEFAULT_TRUTH_DIR
+    queries_dir: Path = DEFAULT_QUERIES_DIR
+    arenas_dir: Path = DEFAULT_ARENAS_DIR
+    measure: MeasureConfig = field(default_factory=MeasureConfig)
+    compete: CompeteConfig = field(default_factory=CompeteConfig)
+    improve: ImproveConfig = field(default_factory=ImproveConfig)
+    adoption: bool = True
+
+
+@dataclass(frozen=True)
+class RunResult:
+    directory: Path
+    result: AnalysisResult
+
+
+async def run_pipeline(
+    url: str,
+    options: RunOptions,
+    *,
+    llm: LlmClient | None,
+    search: SearchFn | None,
+    guard: Resolver | None = None,
+    progress: Progress | None = None,
+    run_id: str | None = None,
+) -> RunResult:
+    """Raises `InvalidUrlError` for a URL we must not fetch; any later failure is
+    recorded in the result instead."""
+    report = progress or (lambda step: None)
+    errors: list[str] = []
+    report("collect")
+    page = await collect_page(url, options.collect, guard=guard)
+    directory, snapshot = page.directory, page.snapshot
+    report("truth")
+    truth = await _truth(directory, snapshot, options, llm, errors)
+    report("static_check")
+    static_check = run_static_check(directory, snapshot, truth)
+    save_model(directory, STATIC_CHECK_FILE, static_check)
+    baseline, comparison = None, None
+    if llm is not None and truth is not None:
+        if options.adoption:
+            report("competition")
+            await _competition(snapshot, truth, options, llm, search, guard, errors)
+        report("baseline")
+        baseline = await _measure(directory, snapshot, truth, options, llm, errors)
+        comparison = await _improve(
+            directory, snapshot, truth, baseline, options, llm, report, errors
+        )
+    report("done")
+    result = AnalysisResult(
+        run_id=run_id or directory.name,
+        url=snapshot.url,
+        created_at=datetime.now(UTC),
+        snapshot=snapshot,
+        static_check=static_check,
+        ground_truth=truth,
+        baseline=baseline,
+        comparison=comparison,
+        errors=tuple(errors),
+    )
+    save_model(directory, ANALYSIS_FILE, result)
+    return RunResult(directory=directory, result=result)
+
+
+async def _truth(
+    directory: Path,
+    snapshot: PageSnapshot,
+    options: RunOptions,
+    llm: LlmClient | None,
+    errors: list[str],
+) -> GroundTruth | None:
+    truth = find_truth(snapshot, options.truth_dir)
+    if truth is not None:
+        return truth
+    if llm is None:
+        errors.append("모델이 없어 정답 추출과 에이전트 측정을 건너뛰었습니다.")
+        return None
+    try:
+        truth = await extract_ground_truth(directory, snapshot, llm, options.measure)
+    except _STEP_ERRORS as exc:
+        errors.append(f"정답 추출 실패: {exc}")
+        return None
+    target = truth_path(options.truth_dir, snapshot.url)
+    save_model(target.parent, target.name, truth)
+    return truth
+
+
+async def _competition(
+    snapshot: PageSnapshot,
+    truth: GroundTruth,
+    options: RunOptions,
+    llm: LlmClient,
+    search: SearchFn | None,
+    guard: Resolver | None,
+    errors: list[str],
+) -> None:
+    """Queries and frozen search results, reusing whatever already exists."""
+    if find_arenas(options.arenas_dir, snapshot.url):
+        return
+    if search is None:
+        errors.append("SERPAPI_API_KEY가 없어 채택률 측정을 건너뛰었습니다.")
+        return
+    try:
+        query_set = find_queries(snapshot.url, options.queries_dir)
+        if query_set is None:
+            query_set = await generate_queries(truth, llm, options.compete)
+            target = truth_path(options.queries_dir, snapshot.url)
+            save_model(target.parent, target.name, query_set)
+        collect = functools.partial(collect_many, guard=guard)  # result URLs are web input too
+        for query in query_set.queries:
+            await build_arena(
+                snapshot.url,
+                query,
+                options.arenas_dir,
+                search=search,
+                config=options.compete,
+                collect=collect,
+                collect_config=options.collect,
+            )
+    except _STEP_ERRORS as exc:
+        errors.append(f"검색 결과 준비 실패: {exc}")
+
+
+async def _measure(
+    directory: Path,
+    snapshot: PageSnapshot,
+    truth: GroundTruth,
+    options: RunOptions,
+    llm: LlmClient,
+    errors: list[str],
+) -> MeasurementSet | None:
+    arenas = options.arenas_dir if options.adoption else None
+    try:
+        return await measure_set(
+            directory, snapshot, truth, llm, arenas, options.measure, options.compete
+        )
+    except _STEP_ERRORS as exc:
+        errors.append(f"측정 실패: {exc}")
+        return None
+
+
+async def _improve(
+    directory: Path,
+    snapshot: PageSnapshot,
+    truth: GroundTruth,
+    baseline: MeasurementSet | None,
+    options: RunOptions,
+    llm: LlmClient,
+    report: Progress,
+    errors: list[str],
+) -> Comparison | None:
+    report("improve")
+    try:
+        target, improvement = await improve_snapshot(
+            directory, snapshot, truth, llm=llm, config=options.improve
+        )
+    except _STEP_ERRORS as exc:
+        errors.append(f"개선 사본 생성 실패: {exc}")
+        return None
+    if not improvement.invariance.passed:
+        errors.append("개선 사본이 사실 불변 검사를 통과하지 못해 재측정하지 않았습니다.")
+        return None
+    if not improvement.fixes or baseline is None:
+        return None
+    report("remeasure")
+    after = await _measure(target, load_snapshot(target), truth, options, llm, errors)
+    if after is None:
+        return None
+    return Comparison(
+        before=baseline, after=after, improvement=improvement, tests=paired_tests(baseline, after)
+    )

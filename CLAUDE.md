@@ -18,7 +18,7 @@
 
 ## 스택
 
-- 백엔드: Python 3.12, uv, httpx, Playwright(Chromium), trafilatura, markdownify, Pydantic v2, Protego(robots.txt), Anthropic SDK(structured outputs), Claude Agent SDK(Max 구독 백엔드), Pillow. API는 5주차에 FastAPI로 추가
+- 백엔드: Python 3.12, uv, httpx, Playwright(Chromium), trafilatura, markdownify, Pydantic v2, Protego(robots.txt), Anthropic SDK(structured outputs), Claude Agent SDK(Max 구독 백엔드), Pillow, FastAPI + uvicorn(웹 API, 5주차)
 - 프론트: React + TypeScript + Vite (6주차 예정)
 
 ## 명령어 (`agent-adoption/`에서 실행)
@@ -41,6 +41,9 @@ uv run agent-adoption arena <스냅샷 폴더> --queries samples/dev_queries   #
 uv run agent-adoption adoption <스냅샷 폴더> --trials 6                   # 채택률
 uv run agent-adoption improve <스냅샷 폴더> --truth samples/dev_truth     # 개선 사본 + 사실 불변 검사
 uv run agent-adoption compare <스냅샷 폴더> --truth samples/dev_truth     # 원본·사본 같은 조건 재측정, McNemar
+uv run agent-adoption run <URL>           # 5주차 단일 진입점: 수집 → … → 개선 → 재측정 → analysis.json
+uv run agent-adoption effects <스냅샷 폴더> --truth samples/dev_truth     # 수정 유형별 효과 (인지 정확도)
+uv run agent-adoption serve --port 8000   # 웹 API (FastAPI): POST /api/analyses, GET /api/analyses/{id}[/result|/trace]
 uv run agent-adoption export-review --out review.csv   # 정답 검수 시트 (import-review로 반영)
 uv run agent-adoption schema              # 결과 JSON 스키마 출력
 ```
@@ -57,7 +60,7 @@ uv run agent-adoption schema              # 결과 JSON 스키마 출력
 - **불변성:** Pydantic 모델은 `frozen=True`, dataclass는 `frozen=True`. 기존 객체를 고치지 말고 새 객체를 반환한다.
 - **작은 파일·함수:** 파일 400줄, 함수 50줄 이내를 목표로 한다. 모듈은 기능 단위로 나눈다.
 - **에러 처리:** 외부 호출(HTTP, 브라우저)은 실패를 결과 객체의 `error` 필드로 기록하고, 한 단계가 실패해도 나머지 단계는 진행한다. 조용히 삼키지 않는다.
-- **입력 검증:** URL은 `agent_adoption.urls.validate_url`을 거친다 (http/https만, 사설 IP 차단).
+- **입력 검증:** URL은 `agent_adoption.urls.validate_url`을 거친다 (http/https만, 사설 IP 차단). 웹에서 받는 URL은 `net_guard.ensure_public_url`(DNS 조회 결과까지)도 거치고, 수집에 `guard`를 넘겨 리다이렉트·브라우저 하위 요청까지 막는다.
 - **테스트:** TDD. 외부 네트워크에 의존하는 테스트는 쓰지 않는다. HTTP는 `httpx.MockTransport`, 브라우저 테스트는 로컬 HTTP 서버 + `@pytest.mark.integration`. 커버리지 80% 이상.
 - **비밀값:** API 키는 `agent-adoption/.env`(gitignore, 템플릿 `.env.example`) 또는 환경변수로만. 코드·커밋에 넣지 않고, `.env` 내용을 읽거나 출력하지 않는다(있는지만 확인). 모델 호출은 `measure/llm.py`의 `LlmClient`를 거치고(구현: `api` = `AnthropicLlm`, `max` = `measure/claude_code_llm.py`의 `ClaudeCodeLlm`, 기본은 `max`), 테스트는 `tests/unit/measure/fakes.py`의 가짜 모델을 쓴다.
 - **문서:** 한국어로 쓴다. 마크다운에서 범위는 `4–5개`처럼 `–`로 쓴다 (`~`는 GitHub에서 취소선으로 렌더링됨).

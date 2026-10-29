@@ -5,12 +5,16 @@ in the result's `error` field instead of raised, so one bad page never stops a
 collection run. Error pages are still returned for diagnosis.
 
 Redirects are followed one hop at a time so that every target is validated like
-user input (no private addresses) and redirect bodies are never downloaded.
-`timeout_s` bounds the whole fetch, including redirects and a slowly dripping body.
+user input (no private addresses) and redirect bodies are never downloaded. With a
+`guard` (URLs from the web, week 5) every hop's host must also resolve to public
+addresses. `timeout_s` bounds the whole fetch, including redirects and a slowly
+dripping body. `max_bytes` counts decompressed bytes, and the body is inflated
+in bounded steps, so a small gzip bomb never expands past the limit in memory.
 """
 
 import asyncio
 import time
+import zlib
 from dataclasses import dataclass
 
 import httpx
@@ -20,9 +24,12 @@ from agent_adoption.charsets import decode_html
 from agent_adoption.config import FetchConfig
 from agent_adoption.errors import InvalidUrlError
 from agent_adoption.models import RawFetchResult
+from agent_adoption.net_guard import Resolver, ensure_public_url
 from agent_adoption.urls import validate_url
 
 _ACCEPT = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+_ACCEPT_ENCODING = "gzip, deflate"  # only what we can inflate in bounded steps
+_GZIP_OR_ZLIB = 32 + zlib.MAX_WBITS  # zlib detects either header
 _FIRST_ERROR_STATUS = 400
 
 
@@ -49,16 +56,21 @@ async def fetch_raw(
     *,
     client: httpx.AsyncClient | None = None,
     allow_private: bool = False,
+    guard: Resolver | None = None,
 ) -> RawFetchOutcome:
     """Fetch `url` with the configured AI profile. Never raises for network errors."""
     if client is not None:
-        return await _fetch(client, url, config, allow_private)
+        return await _fetch(client, url, config, allow_private, guard)
     async with httpx.AsyncClient(follow_redirects=False, timeout=config.timeout_s) as owned_client:
-        return await _fetch(owned_client, url, config, allow_private)
+        return await _fetch(owned_client, url, config, allow_private, guard)
 
 
 async def _fetch(
-    client: httpx.AsyncClient, url: str, config: FetchConfig, allow_private: bool
+    client: httpx.AsyncClient,
+    url: str,
+    config: FetchConfig,
+    allow_private: bool,
+    guard: Resolver | None,
 ) -> RawFetchOutcome:
     identity: dict[str, object] = {
         "requested_url": url,
@@ -67,7 +79,7 @@ async def _fetch(
     }
     started = time.perf_counter()
     try:
-        fetched = await download(client, url, config, allow_private=allow_private)
+        fetched = await download(client, url, config, allow_private=allow_private, guard=guard)
     except FetchError as exc:
         return _failure(identity, str(exc), started)
     return _outcome(identity, fetched, config, started)
@@ -80,6 +92,7 @@ async def download(
     *,
     allow_private: bool = False,
     accept: str = _ACCEPT,
+    guard: Resolver | None = None,
 ) -> Download:
     """GET with the AI profile, redirects validated hop by hop, within `timeout_s`.
 
@@ -87,7 +100,7 @@ async def download(
     """
     try:
         async with asyncio.timeout(config.timeout_s):
-            return await _follow_redirects(client, url, config, allow_private, accept)
+            return await _follow_redirects(client, url, config, allow_private, accept, guard)
     except (TimeoutError, httpx.TimeoutException):
         raise FetchError(f"시간 초과 ({config.timeout_s}초 안에 받지 못함)") from None
     except httpx.HTTPError as exc:
@@ -95,11 +108,21 @@ async def download(
 
 
 async def _follow_redirects(
-    client: httpx.AsyncClient, url: str, config: FetchConfig, allow_private: bool, accept: str
+    client: httpx.AsyncClient,
+    url: str,
+    config: FetchConfig,
+    allow_private: bool,
+    accept: str,
+    guard: Resolver | None,
 ) -> Download:
-    headers = {"User-Agent": config.user_agent, "Accept": accept}
+    headers = {
+        "User-Agent": config.user_agent,
+        "Accept": accept,
+        "Accept-Encoding": _ACCEPT_ENCODING,
+    }
     request = client.build_request("GET", url, headers=headers)
     for _ in range(config.max_redirects + 1):
+        await _check_resolved(str(request.url), guard)
         response = await client.send(request, stream=True, follow_redirects=False)
         try:
             if response.next_request is None:
@@ -110,6 +133,15 @@ async def _follow_redirects(
         request = response.next_request
         _check_redirect_target(str(request.url), allow_private)
     raise FetchError(f"리다이렉트가 {config.max_redirects}회를 넘었습니다.")
+
+
+async def _check_resolved(url: str, guard: Resolver | None) -> None:
+    if guard is None:
+        return
+    try:
+        await ensure_public_url(url, guard)
+    except InvalidUrlError as exc:
+        raise FetchError(f"요청하지 않았습니다 ({url}): {exc}") from None
 
 
 def _check_redirect_target(url: str, allow_private: bool) -> None:
@@ -148,15 +180,49 @@ def _outcome(
 
 
 async def _read_limited(response: httpx.Response, max_bytes: int) -> tuple[bytes, bool]:
+    """Up to `max_bytes` of the decoded body, and whether there was more."""
+    try:
+        return await _read_stream(response, max_bytes)
+    except httpx.StreamConsumed:  # already read into memory (an in-process transport)
+        body = response.content
+        return body[:max_bytes], len(body) > max_bytes
+
+
+async def _read_stream(response: httpx.Response, max_bytes: int) -> tuple[bytes, bool]:
+    inflater = _inflater(response.headers.get("content-encoding"))
     chunks: list[bytes] = []
     size = 0
-    async for chunk in response.aiter_bytes():
-        if size + len(chunk) > max_bytes:
-            chunks.append(chunk[: max_bytes - size])
-            return b"".join(chunks), True
-        chunks.append(chunk)
-        size += len(chunk)
+    async for raw in response.aiter_raw():
+        pending = raw
+        while pending:
+            room = max_bytes - size
+            if inflater is None:
+                piece, pending = pending[: room + 1], b""
+            else:
+                piece = _inflate(inflater, pending, room + 1)
+                pending = inflater.unconsumed_tail
+            if len(piece) > room:
+                chunks.append(piece[:room])
+                return b"".join(chunks), True
+            chunks.append(piece)
+            size += len(piece)
     return b"".join(chunks), False
+
+
+def _inflater(encoding: str | None) -> "zlib._Decompress | None":
+    name = (encoding or "identity").strip().lower()
+    if name in ("", "identity"):
+        return None
+    if name in ("gzip", "x-gzip", "deflate"):
+        return zlib.decompressobj(_GZIP_OR_ZLIB)
+    raise FetchError(f"지원하지 않는 압축 방식입니다 (content-encoding: {encoding})")
+
+
+def _inflate(inflater: "zlib._Decompress", data: bytes, limit: int) -> bytes:
+    try:
+        return inflater.decompress(data, limit)
+    except zlib.error as exc:
+        raise FetchError(f"압축 해제 실패: {exc}") from None
 
 
 def _is_html(content_type: str | None) -> bool:

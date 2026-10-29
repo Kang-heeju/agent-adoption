@@ -15,8 +15,11 @@ from agent_adoption.measure.llm import LlmClient, LlmError, LlmRequest, TextPart
 from agent_adoption.models import FactCategory, GroundTruth, LlmUsage, QuerySet, SearchQuery
 
 MAX_QUERY_CHARS = 200
-# Tokens with both letters and digits ("GS600B", "SW-300"), or long digit runs.
+# Tokens with both letters and digits ("GS600B", "SW-300"), or long digit runs. A
+# number with a unit ("256GB", "190mL", "5000mAh") describes, not identifies: the
+# week 5 run dropped every iPhone query for saying "256GB".
 _MODEL_NUMBER = re.compile(r"(?=[A-Za-z0-9-]*\d)(?=[A-Za-z0-9-]*[A-Za-z])[A-Za-z0-9-]{4,}|\d{5,}")
+_QUANTITY = re.compile(r"\d+(?:[.,]\d+)*[A-Za-z]{1,4}")
 _IDENTIFYING = (FactCategory.NAME, FactCategory.SPEC, FactCategory.OTHER)
 
 SYSTEM_PROMPT = """\
@@ -79,7 +82,8 @@ async def generate_queries(truth: GroundTruth, llm: LlmClient, config: CompeteCo
 def identifying_tokens(truth: GroundTruth) -> frozenset[str]:
     """Model-number-like tokens of the product, lowercased."""
     values = (fact.value for fact in truth.facts if fact.category in _IDENTIFYING)
-    return frozenset(token.lower() for value in values for token in _MODEL_NUMBER.findall(value))
+    tokens = (token for value in values for token in _MODEL_NUMBER.findall(value))
+    return frozenset(token.lower() for token in tokens if not _QUANTITY.fullmatch(token))
 
 
 def names_product(text: str, tokens: frozenset[str]) -> bool:

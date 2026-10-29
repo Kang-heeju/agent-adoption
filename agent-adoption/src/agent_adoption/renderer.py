@@ -3,17 +3,24 @@
 Used only for diagnosis (raw vs rendered) and ground-truth extraction, never as
 the measurement input. Failures, including a browser that died and a page that
 never finishes within `timeout_s`, are recorded in `RenderResult.error`.
+
+With a `guard` (URLs from the web, week 5) every request the page makes, scripts
+and images included, is checked first: a host that resolves to an internal
+address is aborted, so a hostile page cannot make the browser probe our network.
 """
 
 import asyncio
 from contextlib import suppress
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
-from playwright.async_api import Browser, FloatRect, Page, async_playwright
+from playwright.async_api import Browser, BrowserContext, FloatRect, Page, Route, async_playwright
 from playwright.async_api import Error as PlaywrightError
 
 from agent_adoption.config import RenderConfig
+from agent_adoption.errors import InvalidUrlError
 from agent_adoption.models import RenderResult
+from agent_adoption.net_guard import Resolver, ensure_public_url
 
 _NETWORK_IDLE_TIMEOUT_MS = 5_000
 _ERROR_DETAIL_CHARS = 300
@@ -60,16 +67,20 @@ class RenderOutcome:
 
 
 async def render_page(
-    url: str, config: RenderConfig, *, browser: Browser | None = None
+    url: str,
+    config: RenderConfig,
+    *,
+    browser: Browser | None = None,
+    guard: Resolver | None = None,
 ) -> RenderOutcome:
     """Render `url`. Pass `browser` to reuse one browser across many pages."""
     if browser is not None:
-        return await _render_within_deadline(browser, url, config)
+        return await _render_within_deadline(browser, url, config, guard)
     try:
         async with async_playwright() as playwright:
             owned_browser = await playwright.chromium.launch()
             try:
-                return await _render_within_deadline(owned_browser, url, config)
+                return await _render_within_deadline(owned_browser, url, config, guard)
             finally:
                 await owned_browser.close()
     except PlaywrightError as exc:
@@ -77,24 +88,28 @@ async def render_page(
 
 
 async def _render_within_deadline(
-    browser: Browser, url: str, config: RenderConfig
+    browser: Browser, url: str, config: RenderConfig, guard: Resolver | None
 ) -> RenderOutcome:
     try:
         async with asyncio.timeout(config.timeout_s):
-            return await _render(browser, url, config)
+            return await _render(browser, url, config, guard)
     except TimeoutError:
         return _failure(f"시간 초과 ({config.timeout_s}초 안에 렌더링을 마치지 못함)")
     except PlaywrightError as exc:  # includes a shared browser that has died
         return _failure(f"렌더링 실패: {_describe(exc)}")
 
 
-async def _render(browser: Browser, url: str, config: RenderConfig) -> RenderOutcome:
+async def _render(
+    browser: Browser, url: str, config: RenderConfig, guard: Resolver | None
+) -> RenderOutcome:
     context = await browser.new_context(
         user_agent=config.user_agent,
         viewport={"width": config.viewport_width, "height": config.viewport_height},
         locale="ko-KR",
     )
     try:
+        if guard is not None:
+            await _guard_requests(context, guard)
         page = await context.new_page()
         response = await page.goto(
             url, wait_until="domcontentloaded", timeout=config.timeout_s * 1000
@@ -116,6 +131,34 @@ async def _render(browser: Browser, url: str, config: RenderConfig) -> RenderOut
         # A crashed browser cannot close the context; the outcome above already stands.
         with suppress(PlaywrightError):
             await context.close()
+
+
+async def _guard_requests(context: BrowserContext, guard: Resolver) -> None:
+    verdicts: dict[str, bool] = {}  # host -> allowed, so each host resolves once
+
+    async def check(route: Route) -> None:
+        if await allowed_request(route.request.url, guard, verdicts):
+            await route.continue_()
+        else:
+            await route.abort("blockedbyclient")
+
+    await context.route("**/*", check)
+
+
+async def allowed_request(url: str, guard: Resolver, verdicts: dict[str, bool]) -> bool:
+    """Whether the browser may make this request (data: and blob: never leave it)."""
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https"):
+        return parts.scheme in ("data", "blob")
+    host = parts.hostname or ""
+    if host not in verdicts:
+        try:
+            await ensure_public_url(url, guard)
+        except InvalidUrlError:
+            verdicts[host] = False
+        else:
+            verdicts[host] = True
+    return verdicts[host]
 
 
 async def _let_page_settle(page: Page, config: RenderConfig) -> bool:

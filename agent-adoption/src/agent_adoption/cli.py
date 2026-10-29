@@ -11,6 +11,9 @@ agent-adoption adoption SNAPSHOT_DIR [...] [--trials N]        (model)
 agent-adoption export-queries --out q.csv / import-queries q.csv
 agent-adoption improve SNAPSHOT_DIR [...] [--fixes a,b]        (copy at <snapshot>/improved/all)
 agent-adoption compare SNAPSHOT_DIR [...] [--trials N]         (model, before/after)
+agent-adoption run URL [URL ...]                               (everything above, week 5)
+agent-adoption effects SNAPSHOT_DIR [...]                      (each fix type alone)
+agent-adoption serve [--host 127.0.0.1] [--port 8000]          (HTTP API)
 agent-adoption export-review --out review.csv / import-review review.csv
 agent-adoption schema
 
@@ -31,6 +34,7 @@ from agent_adoption import (
     cli_improve,
     cli_measure,
     cli_review,
+    cli_run,
 )
 from agent_adoption.cli_check import EXIT_OK, EXIT_SOME_FAILED, EXIT_USAGE
 from agent_adoption.cli_output import print_result
@@ -98,6 +102,7 @@ def _build_parser() -> argparse.ArgumentParser:
     cli_measure.register(commands)
     cli_compete.register(commands)
     cli_improve.register(commands)
+    cli_run.register(commands)
     cli_analyze.register(commands)
     cli_review.register(commands)
     schema = commands.add_parser("schema", help="분석 결과 JSON Schema를 출력합니다.")

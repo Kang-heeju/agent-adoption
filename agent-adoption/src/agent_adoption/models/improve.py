@@ -77,3 +77,22 @@ class Comparison(FrozenModel):
     after: MeasurementSet
     improvement: Improvement
     tests: tuple[PairedTest, ...] = ()  # accuracy, then one per adoption query
+
+
+class FixEffect(FrozenModel):
+    """One fix type applied alone, measured against the original by accuracy."""
+
+    fix_type: FixType
+    applied: bool  # False: nothing to fix of this kind, or the copy failed a check
+    note: str | None = None  # why it was not applied or not measured
+    accuracy: PairedTest | None = None
+
+
+class EffectsReport(FrozenModel):
+    """Per-fix-type effects on one page (plan: 수정 유형별 효과, by the cheap metric)."""
+
+    url: str
+    model: str
+    trials: int = Field(ge=1)
+    effects: tuple[FixEffect, ...] = ()
+    usage: LlmUsage | None = None  # every answering run, before and after

@@ -6,6 +6,7 @@
 - 2주차: web fetch 설정 확정, 정적 검사 v0, 정답 자동 추출, 인지 정확도, 정답 검수 시트
 - 3주차: 질의 자동 생성·검수 시트, 검색 결과 수집·고정(SerpApi), 채택률 측정 에이전트, 파일럿
 - 4주차: 개선안 생성(수정 템플릿 + LLM 요약)·사본 적용, 사실 불변 검사, 같은 조건 재측정과 McNemar 검정
+- 5주차: `run` 단일 진입점, 웹 API(`serve`), 수정 유형별 효과(`effects`), DNS·브라우저 하위 요청 내부망 차단, 압축 해제 크기 제한
 
 ## 설치
 
@@ -61,6 +62,11 @@ uv run agent-adoption adoption data/dev --trials 6                       # 스�
 # 6. 개선 + 재측정: 사본에 수정 적용(<스냅샷>/improved/all) → 원본과 사본을 같은 조건으로 측정
 uv run agent-adoption improve data/dev --truth samples/dev_truth            # --fixes front_load,... / --no-llm
 uv run agent-adoption compare data/dev --truth samples/dev_truth --trials 3 --adoption-trials 6
+
+# 한 번에 전부 (5주차): 수집 → 정답 → 정적 검사 → 질의·검색 결과 → 측정 → 개선 → 재측정 → analysis.json
+uv run agent-adoption run https://www.kurly.com/goods/1002081088            # --no-adoption, --trials, --adoption-trials
+uv run agent-adoption effects data/dev --truth samples/dev_truth --trials 3  # 수정 유형을 하나씩 적용해 효과 비교
+uv run agent-adoption serve --port 8000                                     # 웹 API (아래 "웹 API")
 
 # 결과 JSON 스키마 출력 (schema/analysis_result.schema.json과 같음)
 uv run agent-adoption schema
@@ -251,6 +257,34 @@ URL ─ 검증 ─┼─ ② 브라우저 렌더링 (Playwright Chromium) ─→
 - 하이마트·컬리는 처음에 오히려 떨어졌다(100→97%, 86→76%). LLM 요약이 상품명을 쪼개고 "무료배송"을 "배송비는 무료"로 바꿔 써서, 에이전트가 그 표현대로 답했다. 표기 검사와 프롬프트("값은 표기 그대로")를 넣은 뒤 다시 재니 하락이 사라졌다.
 - 비용: 92호출 $1.46(API 가격 환산), 약 9분.
 
+## 한 번에 실행 (`run`)과 수정 유형별 효과 (`effects`)
+
+`run URL`은 계획서의 기능 1–3을 한 번에 돌려 스냅샷 폴더에 `analysis.json`(AnalysisResult)을 남긴다. 이미 있는 정답·질의·고정된 검색 결과는 다시 만들지 않고 쓴다. 단계마다 실패를 `errors`에 적고 나머지는 계속한다. 모델이 없으면 정적 검사까지, `SERPAPI_API_KEY`가 없으면 채택률 없이, 사본이 사실 불변 검사에 걸리면 재측정 없이 끝난다.
+
+`effects`는 수정 유형마다 그 수정만 넣은 사본(`<스냅샷>/improved/<유형>/`)을 만들어, 원본을 한 번 잰 기준과 인지 정확도로 짝지어 비교한다(계획서: 수정 유형별 효과는 비용이 싼 인지 정확도로). 결과는 `effects.json`(EffectsReport)이다.
+
+## 웹 API (`serve`)
+
+```bash
+uv run agent-adoption serve --port 8000            # 기본 127.0.0.1 (이 PC에서만 접속)
+curl -X POST localhost:8000/api/analyses -H 'content-type: application/json' -d '{"url": "https://..."}'
+curl localhost:8000/api/analyses/<id>              # 상태와 진행 단계
+curl localhost:8000/api/analyses/<id>/result       # AnalysisResult
+curl localhost:8000/api/analyses/<id>/trace        # 채택률 시행마다 연 페이지·추천 링크·이유
+```
+
+| 메서드 · 경로 | 응답 |
+|---|---|
+| `POST /api/analyses` | 202 작업(queued). 잘못된 URL·내부망 주소 400, 대기 작업이 3개 이상이면 429 |
+| `GET /api/analyses/{id}` | 상태(queued, running, done, failed), 진행 단계(collect, truth, static_check, competition, baseline, improve, remeasure, done), 오류 |
+| `GET /api/analyses/{id}/result` | 끝나기 전 409 |
+| `GET /api/analyses/{id}/trace` | 수정 전(`baseline`)·후(`improved`)의 채택률 시행 기록 |
+
+- 응답은 모두 `{success, data, error}` 형식이다.
+- 작업은 한 번에 하나씩 백그라운드에서 돌고, 대기열은 3개로 제한한다(모델 호출 비용이 쌓이지 않게). 작업 목록은 메모리에만 있어 서버를 다시 켜면 사라진다(결과 파일은 남는다).
+- 입력 URL은 문자열 검사(`validate_url`)와 DNS 검사(모든 해석 주소가 공개 주소)를 거친다. 실행 중에는 리다이렉트, robots.txt·llms.txt, 브라우저 하위 요청, 검색 결과 페이지 수집까지 같은 검사를 한다. 서버 쪽 파일 경로는 응답에 내보내지 않는다.
+- CORS는 Vite 개발 서버(`localhost:5173`)만 허용한다(6주차 화면). 인증이 없으므로 외부에 공개할 때는 앞단에 인증과 요청 수 제한을 둔다. 공개 서버에서는 구독 로그인을 쓸 수 없어 `--backend api`로 띄운다.
+
 ## 정답 검수 시트 (`export-review`, `import-review`)
 
 계획서의 정답 검수 시트 열(페이지 번호, 항목, 자동 추출 값, 실제 값, 일치(O/X), 비고)에 URL, key, 질문을 붙인 CSV를 만든다. `--urls-file`로 평가셋 목록을 주면 그 순서로 페이지 번호를 매긴다. 시트에 올려 검수한 뒤 CSV로 받아 `import-review`로 반영한다.
@@ -271,7 +305,8 @@ URL ─ 검증 ─┼─ ② 브라우저 렌더링 (Playwright Chromium) ─→
 - **채점은 보수적이다.** 단위 환산, 동의어("무료배송"과 "배송비 0원")는 오답으로 센다. 답 원문이 결과에 남으므로 필요하면 사람이 다시 본다.
 - **robots.txt는 판정만 한다.** 실제로 지키는지는 AI 서비스마다 다르다(사용자 요청 fetch는 robots.txt를 따르지 않는다고 밝힌 곳도 있다). 반대로 robots.txt로 허용하고도 실제 요청은 403으로 막는 사이트가 있다(신세계몰·신세계백화점의 ChatGPT-User).
 - **`raw.html`은 UTF-8로 다시 저장한다.** 원래 문자셋은 `snapshot.json`의 `raw.encoding`에 남는다.
-- **내부망 차단은 URL에 적힌 주소와 리다이렉트 대상의 주소 문자열까지만 막는다.** 원본 GET과 robots.txt·llms.txt 요청 모두 같다. DNS 조회 결과(공개 도메인이 사설 IP로 해석되는 경우), 브라우저의 하위 요청, 압축 해제 후 크기 제한은 웹에서 URL을 받는 5주차 API 전에 추가한다.
+- **내부망 차단의 범위.** 명령줄(`collect`, `run`)은 URL에 적힌 주소와 리다이렉트 대상의 주소 문자열을 막는다. 웹 API(`serve`)와 그 안의 검색 결과 수집은 여기에 더해 매 요청 전 DNS 조회 결과(모든 주소가 공개 주소여야 함)와 브라우저의 모든 하위 요청까지 막는다. 검사와 실제 연결이 따로 DNS를 조회하므로, 그 사이에 답을 바꾸는 DNS(리바인딩)는 막지 못한다. 막으려면 검사한 주소로 연결을 고정해야 한다.
+- **압축 해제 크기.** 원본 GET은 `Accept-Encoding: gzip, deflate`만 보내고, 본문을 조금씩 풀어 `max_bytes`(풀린 크기 기준)를 넘으면 멈춘다. 작은 gzip 폭탄도 메모리에서 한도 이상 풀리지 않는다. 다른 압축 방식으로 답하면 오류로 기록한다.
 - **검색 결과는 구글 한 곳, 한 시점이다.** AI 서비스마다 검색엔진이 다르다(ChatGPT는 Bing, Claude는 Brave). 결과 형태(제목·URL·요약)는 같아서 구글로 대신한다. 한국어 쇼핑 검색 결과에는 블로그·리뷰·리다이렉트 링크가 많다.
 - **에이전트는 시뮬레이션이다.** 실제 서비스는 검색어를 여러 번 바꾸고, 결과 요약만 보고 답하기도 한다. 우리 에이전트는 검색 1회, 열람 최대 3개로 고정했다. 실제 서비스 관찰(팀원)과 비교해 해석한다.
 - **사실 불변 검사는 숫자·문구 규칙이다.** 숫자가 같아도 뜻이 바뀌는 수정("정가 18,900원"을 "판매가 18,900원"으로)이나 숫자 없는 주관적 묘사는 잡지 못한다. 템플릿은 정답의 라벨·값을 그대로 쓰고, LLM 요약은 프롬프트로 묘사를 막고 결과를 사람이 확인한다.
@@ -293,7 +328,7 @@ data/arenas/<호스트>-<URL 해시>/<질의 해시>/
 ├── arena.json                              # 고정된 검색 결과 (Arena)
 └── pages/<호스트>-<URL 해시>/<수집 시각>/   # 경쟁 페이지 스냅샷 (렌더링 없음)
 ```
-스냅샷 폴더의 `adoption.json`은 `adoption` 결과(질의별 AdoptionReport)다. 개선 사본은 `<스냅샷>/improved/<variant>/`(`raw.html`, `webfetch.md`, `snapshot.json`, `improvement.json`)에, 전후 비교는 `<스냅샷>/comparison.json`에 저장한다.
+`run`의 결과는 스냅샷 폴더의 `analysis.json`, `effects`의 결과는 `effects.json`이다. 스냅샷 폴더의 `adoption.json`은 `adoption` 결과(질의별 AdoptionReport)다. 개선 사본은 `<스냅샷>/improved/<variant>/`(`raw.html`, `webfetch.md`, `snapshot.json`, `improvement.json`)에, 전후 비교는 `<스냅샷>/comparison.json`에 저장한다.
 
 결과 형식은 [`schema/analysis_result.schema.json`](schema/analysis_result.schema.json)에 있다. Pydantic 모델(`src/agent_adoption/models/`)에서 생성하며, 모델과 파일이 어긋나면 테스트가 실패한다. 모델을 고친 뒤에는 `uv run agent-adoption schema > schema/analysis_result.schema.json`으로 다시 만든다.
 

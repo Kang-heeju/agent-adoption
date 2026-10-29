@@ -32,9 +32,13 @@ class FakeCollect:
 
     pages: PageBuilder
     configs: list[CollectConfig] = field(default_factory=list)
+    guards: list[object] = field(default_factory=list)
 
-    async def __call__(self, urls: Sequence[str], config: CollectConfig) -> list[CollectResult]:
+    async def __call__(
+        self, urls: Sequence[str], config: CollectConfig, guard: object = None
+    ) -> list[CollectResult]:
         self.configs.append(config)
+        self.guards.append(guard)
         return [self._one(url, config) for url in urls]
 
     def _one(self, url: str, config: CollectConfig) -> CollectResult:

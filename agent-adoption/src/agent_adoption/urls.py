@@ -2,9 +2,9 @@
 
 Every URL that comes from a user goes through `validate_url` before we fetch it.
 Besides basic shape checks, it refuses loopback/private hosts so that a future
-web service cannot be abused to reach internal addresses (SSRF). Note that this
-only checks the literal host, not what it resolves to or where redirects lead.
-Both must be checked before the API accepts URLs from the web (week 5).
+web service cannot be abused to reach internal addresses (SSRF). This only reads
+the literal host; redirects are validated hop by hop by the raw fetch, and for
+URLs from the web (the API) `net_guard` also checks what each host resolves to.
 """
 
 import hashlib

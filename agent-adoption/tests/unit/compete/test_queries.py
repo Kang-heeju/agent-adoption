@@ -91,8 +91,16 @@ async def test_needs_facts() -> None:
         await generate_queries(GroundTruth(url=URL), FakeLlm(lambda request: {}), CompeteConfig())
 
 
-def test_identifying_tokens_are_model_numbers_not_prices() -> None:
+def test_identifying_tokens_are_model_numbers_not_prices_or_quantities() -> None:
     tokens = identifying_tokens(TRUTH)
     assert tokens == frozenset({"gs600b"})
+    specs = GroundTruth(
+        url=URL,
+        facts=tuple(
+            Fact(key=f"s{n}", label="스펙", value=value, category=FactCategory.SPEC, question="?")
+            for n, value in enumerate(("256GB", "190mL x 24", "5000mAh", "SM-S921N", "15.9cm"))
+        ),
+    )
+    assert identifying_tokens(specs) == frozenset({"sm-s921n"})
     assert names_product("gs600b 추천", tokens)
     assert not names_product("5만원대 스피커", tokens)

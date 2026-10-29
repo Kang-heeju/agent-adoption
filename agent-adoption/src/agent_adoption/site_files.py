@@ -16,6 +16,7 @@ import httpx
 from agent_adoption.charsets import decode_text
 from agent_adoption.config import FetchConfig
 from agent_adoption.models import SiteFile
+from agent_adoption.net_guard import Resolver
 from agent_adoption.raw_fetch import FetchError, download
 
 ROBOTS_TXT = "robots.txt"
@@ -43,13 +44,19 @@ def site_file_url(page_url: str, name: str) -> str:
 
 
 async def fetch_site_files(
-    page_url: str, config: FetchConfig, *, allow_private: bool = False
+    page_url: str,
+    config: FetchConfig,
+    *,
+    allow_private: bool = False,
+    guard: Resolver | None = None,
 ) -> dict[str, SiteFileOutcome]:
     """Fetch every site file of `page_url`'s site concurrently, keyed by file name."""
     async with httpx.AsyncClient(follow_redirects=False, timeout=config.timeout_s) as client:
         outcomes = await asyncio.gather(
             *(
-                fetch_site_file(page_url, name, config, client=client, allow_private=allow_private)
+                fetch_site_file(
+                    page_url, name, config, client=client, allow_private=allow_private, guard=guard
+                )
                 for name in SITE_FILE_NAMES
             )
         )
@@ -63,11 +70,14 @@ async def fetch_site_file(
     *,
     client: httpx.AsyncClient,
     allow_private: bool = False,
+    guard: Resolver | None = None,
 ) -> SiteFileOutcome:
     url = site_file_url(page_url, name)
     limited = replace(config, max_bytes=min(config.max_bytes, MAX_SITE_FILE_BYTES))
     try:
-        fetched = await download(client, url, limited, allow_private=allow_private, accept=_ACCEPT)
+        fetched = await download(
+            client, url, limited, allow_private=allow_private, accept=_ACCEPT, guard=guard
+        )
     except FetchError as exc:
         return SiteFileOutcome(SiteFile(url=url, error=str(exc)), None)
     response = fetched.response
