@@ -1,0 +1,19 @@
+{
+  "url": "https://www.elandmall.co.kr/i/item?itemNo=2403059985&lowerVendNo=LV21028071",
+  "queries": [
+    {
+      "text": "2만원 이하 아동 모달 상하복 잠옷 추천해줘",
+      "search_terms": "아동 모달 상하복 잠옷 2만원 이하",
+      "rationale": "모달 96% 소재의 아동용 상하복(사이즈 110~160)이고 판매가 17,940원이라 2만원 이하 가격대와 모달 소재를 핵심 조건으로 삼음.",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1969,
+    "output_tokens": 193,
+    "cost_usd": 0.005868
+  }
+}

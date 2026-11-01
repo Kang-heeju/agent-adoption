@@ -1,0 +1,19 @@
+{
+  "url": "https://product.29cm.co.kr/catalog/904067?id=948694&source=payment_related_products_list",
+  "queries": [
+    {
+      "text": "집들이 선물용 5만원대 도자기 꽃병 추천해줘",
+      "search_terms": "도자기 꽃병 선물 5만원대",
+      "rationale": "선물포장 가능한 샌드 색상 Φ12xH12 소형 세라믹 라운드 베이스, 판매가 약 5.5만원 정보를 바탕으로 함",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1936,
+    "output_tokens": 180,
+    "cost_usd": 0.005672
+  }
+}

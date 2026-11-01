@@ -1,0 +1,19 @@
+{
+  "url": "https://www.kolonmall.com/Product/K1738653899743019RE01",
+  "queries": [
+    {
+      "text": "3만원대 레드 조리용 스푼 추천해줘, 선물용으로 괜찮은 걸로",
+      "search_terms": "조리용 스푼 레드 3만원대",
+      "rationale": "상품명상 스푼(레드)이며 판매가 약 3.6만원인 주방 조리도구로 보고, 색상과 가격대, 선물 용도를 반영함",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1849,
+    "output_tokens": 390,
+    "cost_usd": 0.007598
+  }
+}

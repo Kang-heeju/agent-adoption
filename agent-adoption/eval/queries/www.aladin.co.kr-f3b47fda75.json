@@ -1,0 +1,19 @@
+{
+  "url": "https://www.aladin.co.kr/shop/wproduct.aspx?itemid=233986715&thankstopaperid=12136313",
+  "queries": [
+    {
+      "text": "1만원대 한국 SF 연작소설집 추천해줘",
+      "search_terms": "한국 SF 연작소설집 1만원대",
+      "rationale": "연작소설집(SF 성격), 판매가 13,500원, 문학과지성사 한국 소설 단행본 정보를 바탕으로 가격대와 장르를 반영함",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1869,
+    "output_tokens": 173,
+    "cost_usd": 0.005468
+  }
+}

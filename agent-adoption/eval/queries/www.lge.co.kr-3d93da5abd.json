@@ -1,0 +1,19 @@
+{
+  "url": "https://www.lge.co.kr/care-accessories/upper-lower-refrigeration/aap73693011",
+  "queries": [
+    {
+      "text": "3~4만원대 냉장고 냉동실 제빙기 교체용 부품 추천해줘",
+      "search_terms": "냉장고 냉동실 제빙기 교체 3만원대",
+      "rationale": "상품명(냉동실 아이스 메이커)과 가격 30,400원을 바탕으로 브랜드·모델명 없이 카테고리와 넓은 가격대, 교체용 용도를 넣어 작성",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1900,
+    "output_tokens": 204,
+    "cost_usd": 0.00584
+  }
+}

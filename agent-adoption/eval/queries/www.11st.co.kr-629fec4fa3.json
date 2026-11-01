@@ -1,0 +1,19 @@
+{
+  "url": "https://www.11st.co.kr/products/2204422300",
+  "queries": [
+    {
+      "text": "60만원 이하 식당용 업소용 콩갈이 전기맷돌 추천해줘",
+      "search_terms": "업소용 전기맷돌 콩갈이기 60만원",
+      "rationale": "상품 카테고리(전기맷돌/두부 두유기), 판매가 598,000원을 포함하는 가격대, 2마력 업소용 용도를 바탕으로 작성",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1908,
+    "output_tokens": 190,
+    "cost_usd": 0.005716
+  }
+}

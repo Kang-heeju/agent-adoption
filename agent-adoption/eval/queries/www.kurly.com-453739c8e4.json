@@ -1,0 +1,19 @@
+{
+  "url": "https://www.kurly.com/goods/5064016",
+  "queries": [
+    {
+      "text": "4천원 이하 에어프라이어로 바삭하게 먹는 냉동 김말이 추천해줘",
+      "search_terms": "에어프라이어 냉동 김말이 4천원 이하",
+      "rationale": "판매가 3,900원, 냉동 김말이, 에어프라이어 180℃ 8~10분 조리 정보를 바탕으로 가격대와 조리 용도를 반영함",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1937,
+    "output_tokens": 196,
+    "cost_usd": 0.005834
+  }
+}

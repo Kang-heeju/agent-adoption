@@ -1,0 +1,19 @@
+{
+  "url": "https://www.ikea.com/kr/ko/p/oxberg-panel-glass-door-black-oak-effect-00477375/",
+  "queries": [
+    {
+      "text": "책장에 달 수 있는 6만원대 유리문 도어 추천해줘",
+      "search_terms": "책장 유리도어 블랙 6만원대",
+      "rationale": "상품은 책장 시리즈에 호환되는 40x192cm 유리 도어 패널이며 판매가 6만원이라 6만원대 가격과 책장 도어 용도를 반영함",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1885,
+    "output_tokens": 184,
+    "cost_usd": 0.00561
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "url": "https://roundlab.co.kr/product/1025-%EB%8F%85%EB%8F%84-%ED%86%A0%EB%84%88-%EB%8C%80%EC%9A%A9%EB%9F%89-500ml/14/category/50/display/1/",
+  "queries": [
+    {
+      "text": "2만원대 대용량 각질 케어 피지 개선 토너 추천해줘",
+      "search_terms": "대용량 토너 각질 피지 2만원대",
+      "rationale": "카테고리(토너), 용량 500ml 대용량, 각질 케어 성분, 안면 피지 개선 효과, 판매가 23,000원을 포함하는 2만원대 가격대를 바탕으로 작성",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1896,
+    "output_tokens": 196,
+    "cost_usd": 0.005752
+  }
+}

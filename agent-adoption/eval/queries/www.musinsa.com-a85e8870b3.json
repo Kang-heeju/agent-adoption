@@ -1,0 +1,19 @@
+{
+  "url": "https://www.musinsa.com/products/5912308",
+  "queries": [
+    {
+      "text": "2천원 이하 대용량 포켓 핫팩 오래가는 걸로 추천해줘",
+      "search_terms": "대용량 포켓 핫팩 15시간 지속",
+      "rationale": "판매가 1,200원, 160g 대용량 포켓형, 15시간 이상 지속, 평균 64도 유지 정보를 바탕으로 가격대와 핵심 용도를 조합함",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1917,
+    "output_tokens": 195,
+    "cost_usd": 0.005784
+  }
+}

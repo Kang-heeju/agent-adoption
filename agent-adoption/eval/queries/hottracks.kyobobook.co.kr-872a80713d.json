@@ -1,0 +1,19 @@
+{
+  "url": "https://hottracks.kyobobook.co.kr/gift/detail/S000215615908",
+  "queries": [
+    {
+      "text": "1만원 이하 가볍게 뿌리기 좋은 플로럴 향수 30ml 추천해줘",
+      "search_terms": "플로럴 향수 30ml 1만원 이하",
+      "rationale": "판매가 9,900원, 30ml 오드뚜알렛, 로즈·일랑일랑 중심의 플로럴 노트 정보를 바탕으로 만듦",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1956,
+    "output_tokens": 190,
+    "cost_usd": 0.005812
+  }
+}
