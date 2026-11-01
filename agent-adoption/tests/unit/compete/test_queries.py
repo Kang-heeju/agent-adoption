@@ -99,7 +99,16 @@ def test_identifying_tokens_are_model_numbers_not_prices_or_quantities() -> None
         facts=tuple(
             Fact(key=f"s{n}", label="스펙", value=value, category=FactCategory.SPEC, question="?")
             for n, value in enumerate(
-                ("256GB", "190mL x 24", "5000mAh", "SM-S921N", "15.9cm", "EOS 2000D", "65W")
+                (
+                    "256GB",
+                    "190mL x 24",
+                    "5000mAh",
+                    "SM-S921N",
+                    "15.9cm",
+                    "EOS 2000D",
+                    "65W",
+                    "200MP",
+                )
             )
         ),
     )

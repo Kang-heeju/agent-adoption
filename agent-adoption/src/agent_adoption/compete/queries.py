@@ -21,7 +21,7 @@ MAX_QUERY_CHARS = 200
 _MODEL_NUMBER = re.compile(r"(?=[A-Za-z0-9-]*\d)(?=[A-Za-z0-9-]*[A-Za-z])[A-Za-z0-9-]{4,}|\d{5,}")
 # A number with a unit of measure, not letters in general: "2000D" is a model.
 _QUANTITY = re.compile(
-    r"\d+(?:[.,]\d+)*(?:[KMGT]B|m[lL]|[kKmM]?[gG]|[cmk]?m|[lL]|[kK]?W|mAh|Wh|V|[MG]?Hz|inch|K)",
+    r"\d+(?:[.,]\d+)*(?:[KMGT]B|m[lL]|[kKmM]?[gG]|[cmk]?m|[lL]|[kK]?W|mAh|Wh|V|[MG]?Hz|inch|K|MP)",
 )
 _IDENTIFYING = (FactCategory.NAME, FactCategory.SPEC, FactCategory.OTHER)
 
