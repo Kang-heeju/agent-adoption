@@ -3,9 +3,9 @@
   "queries": [
     {
       "text": "10만원대 초반 크림색 가죽 스니커즈 데일리로 신기 좋은 거 추천해줘",
-      "search_terms": "크림색 가죽 스니커즈 10만원대",
+      "search_terms": "크림색 가죽 스니커즈 10만원대 초반",
       "rationale": "카테고리 스니커즈, 색상 크림, 가격 114,000원을 포함하는 10만원대 범위, 데일리 용도를 바탕으로 작성",
-      "reviewed": false
+      "reviewed": true
     }
   ],
   "generator_model": "claude-sonnet-5-5",

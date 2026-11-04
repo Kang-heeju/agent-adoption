@@ -2,10 +2,10 @@
   "url": "https://www.samsung.com/sec/smartphones/galaxy-s26-ultra/buy/",
   "queries": [
     {
-      "text": "200만원대 자급제 플래그십 스마트폰 200MP 카메라 추천해줘",
-      "search_terms": "자급제 플래그십 스마트폰 200MP 200만원대",
-      "rationale": "혜택가 약 200만원, 자급제, 200MP 광각 카메라, 최신 스냅드래곤 8 Elite 프로세서 정보를 바탕으로 작성",
-      "reviewed": false
+      "text": "200만원 안팎에서 카메라 좋은 자급제 스마트폰 추천해줘",
+      "search_terms": "카메라 자급제 스마트폰 200만원 안팎",
+      "rationale": "검수자 수정",
+      "reviewed": true
     }
   ],
   "generator_model": "claude-sonnet-5-5",

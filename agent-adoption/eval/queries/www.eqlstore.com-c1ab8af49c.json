@@ -3,9 +3,9 @@
   "queries": [
     {
       "text": "1만원대 고기 함량 높은 강아지 수제 육포 간식 추천해줘",
-      "search_terms": "강아지 육포 간식 고기 함량 높은 1만원대",
+      "search_terms": "원육 함량 높은 강아지 육포 1만원대",
       "rationale": "상품은 원육 95% 이상, 흑돼지 칩 형태의 반려견 간식으로 보이고 판매가 15,000원이라 1만원대 범위와 원육 함량 조건을 사용함",
-      "reviewed": false
+      "reviewed": true
     }
   ],
   "generator_model": "claude-sonnet-5-5",

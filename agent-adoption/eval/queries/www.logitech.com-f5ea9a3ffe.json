@@ -2,10 +2,10 @@
   "url": "https://www.logitech.com/ko-kr/shop/p/m550-signature-wireless-mouse",
   "queries": [
     {
-      "text": "작은 손에 맞는 무선 마우스 추천해줘, 조용한 휠 달린 걸로",
-      "search_terms": "작은 손 무선 마우스 SmartWheel",
-      "rationale": "상품 정보의 무선 마우스, 작은~중간 손 크기 핏, SmartWheel 스크롤 특징을 바탕으로 만들었습니다. 가격 정보가 없어 가격대는 넣지 않았습니다.",
-      "reviewed": false
+      "text": "작은 손에 잘 맞고 클릭 소음이 적은 무선 마우스 추천해줘",
+      "search_terms": "작은 손 저소음 클릭 무선 마우스",
+      "rationale": "검수자 수정",
+      "reviewed": true
     }
   ],
   "generator_model": "claude-sonnet-5-5",
