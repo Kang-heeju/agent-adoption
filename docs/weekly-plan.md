@@ -213,8 +213,8 @@
 - [x] 파일럿 → 토큰·비용 확인, 예산 재보정 → 10/30 개발용 샘플 3개, 본실험 추정 약 $81
 
 **팀원**
-- [ ] 질의 검수: 사람이 실제로 물어볼 법한 질문인지 판단, 어색하면 수정 제안
-- [ ] **실제 AI 서비스 관찰:** 검수한 질의 10개를 ChatGPT, Claude, Perplexity, Gemini에 직접 물어보고 관찰 시트에 기록 + 캡처
+- [x] 질의 검수: 사람이 실제로 물어볼 법한 질문인지 판단, 어색하면 수정 제안 → 평가셋 질의로 11/2까지 완료 (19개, COSRX는 상품 페이지 404라 비움), 11/5 `eval/queries/`에 반영
+- [ ] **실제 AI 서비스 관찰:** 검수한 질의 10개를 ChatGPT, Claude, Perplexity, Gemini에 직접 물어보고 관찰 시트에 기록 + 캡처 → 11/2 ChatGPT·Claude·Gemini 30건 완료 (`agent-adoption/eval/observations/`), Perplexity 남음
 
 ### 4주차 (10/26 – 11/1) · 개선 + 재측정
 
