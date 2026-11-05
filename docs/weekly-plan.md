@@ -224,7 +224,7 @@
 - [x] 개선안 생성: 정적 검사 결과별 수정 템플릿 + LLM 수정안 → 페이지 사본에 적용 (`improve`)
 - [x] 재측정 + 전후 비교: 같은 조건으로 짝지어 실행, 간단한 검정 (`compare`, McNemar)
 - [x] 사실 불변 검사: 수정 전후로 숫자(가격·스펙)가 바뀌지 않았는지 diff + 숨은 지시문·과장 문구 탐지
-- [ ] **Lighthouse 비교:** 평가셋 19개를 크롬 개발자도구 Lighthouse로 검사해 Lighthouse 시트에 Agentic Browsing 통과 수, 접근성·SEO 점수, 주요 경고 기록 (Agentic Browsing은 Chrome 150 이상, 11/1 팀원에서 리드로 변경)
+- [x] **Lighthouse 비교:** 평가셋 19개를 크롬 개발자도구 Lighthouse로 검사해 Lighthouse 시트에 Agentic Browsing 통과 수, 접근성·SEO 점수, 주요 경고 기록 (Agentic Browsing은 Chrome 150 이상, 11/1 팀원에서 리드로 변경) → 11/6 완료: 3회 실행, 인지 정확도와 상관 거의 없음 (`agent-adoption/eval/lighthouse.csv`, `scripts/lighthouse_eval.py`)
 
 ### 5주차 (11/2 – 11/8) · 통합 → 🔒 11/8 엔진 기능 동결
 
