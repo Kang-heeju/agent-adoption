@@ -344,9 +344,9 @@ data/arenas/<호스트>-<URL 해시>/<질의 해시>/
 | 컬리 두유 | 8개 모두 전달 | llms.txt 없음(참고) |
 | 하이마트 스피커 | 10개 모두 전달 | 30,000자에서 잘림, alt 없는 이미지 8개 |
 
-**평가셋 후보:** 팀원이 모은 30개를 수집·정적 검사한 결과가 [`eval/candidates.csv`](eval/candidates.csv)에 있다(수집 가능 여부, 차단 사유, 주요 지적, 평가셋 제안). 21개는 에이전트가 페이지를 받았고 9개는 AI User-Agent 요청이 차단됐다(403 7개, 봇 챌린지 2개). 차단된 9개 중 5개는 브라우저로는 열린다. 받은 21개 중 18개에 개선할 지적이 있고, 지적이 없는 3개 중 2개를 대조군으로 넣어 20개를 제안했고, 팀원이 그대로 확정했다 → [`eval/eval_set.csv`](eval/eval_set.csv). `번호`는 후보 시트의 번호이고, 정답 검수 시트의 페이지 번호(1–20)는 이 파일의 행 순서다.
+**평가셋 후보:** 팀원이 모은 30개를 수집·정적 검사한 결과가 [`eval/candidates.csv`](eval/candidates.csv)에 있다(수집 가능 여부, 차단 사유, 주요 지적, 평가셋 제안). 21개는 에이전트가 페이지를 받았고 9개는 AI User-Agent 요청이 차단됐다(403 7개, 봇 챌린지 2개). 차단된 9개 중 5개는 브라우저로는 열린다. 받은 21개 중 18개에 개선할 지적이 있고, 지적이 없는 3개 중 2개를 대조군으로 넣어 20개를 제안했고, 팀원이 그대로 확정했다 → [`eval/eval_set.csv`](eval/eval_set.csv). 11/6 상품 페이지가 사라진(404) COSRX를 빼 19개다. `번호`는 후보 시트의 번호이고, 정답·질의 검수 시트와 AI 서비스 관찰의 페이지 번호(1–20)는 COSRX를 빼기 전 이 파일의 행 순서다 (13번이 비어 있음). 시트를 새로 내보내면 1–19로 다시 매겨지므로, 기존 시트와 맞춰 볼 때는 URL로 맞춘다 (`import-review`·`import-queries`도 URL로 맞춘다).
 
-**평가셋 질의:** 페이지마다 질의 1개를 만들어([`eval/queries/`](eval/queries/)) 팀원이 검수했다([`eval/query_sheet.csv`](eval/query_sheet.csv), 확인 9 · 수정 10 · COSRX는 상품 페이지 404라 미검수). `import-queries eval/query_sheet.csv --queries eval/queries`로 반영한다.
+**평가셋 질의:** 페이지마다 질의 1개를 만들어([`eval/queries/`](eval/queries/)) 팀원이 검수했다([`eval/query_sheet.csv`](eval/query_sheet.csv), 확인 9 · 수정 10). `import-queries eval/query_sheet.csv --queries eval/queries`로 반영한다.
 
 **실제 AI 서비스 관찰:** 검수한 질의 10개를 ChatGPT·Claude·Gemini에 물은 기록(11/2, 30건)이 [`eval/observations/`](eval/observations/)에 있다. [`ai_observation.csv`](eval/observations/ai_observation.csv)는 팀원 관찰 시트에 페이지 번호와 **평가셋 상품 추천(O/X)**(다른 몰 링크라도 같은 상품을 추천했는지)을 더한 것이고, 캡처·답변 원문·출처는 날짜 폴더에 있다.
 
