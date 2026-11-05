@@ -13,9 +13,11 @@
 ```bash
 cd agent-adoption
 uv sync
-uv run playwright install chromium   # 최초 1회
+uv run playwright install chromium   # 최초 1회 (Chrome이 없는 환경용 대체 브라우저)
 claude                                # 최초 1회: Claude Code 로그인 (정답 추출·인지 정확도용)
 ```
+
+렌더링 브라우저는 설치된 Chrome(자동 업데이트)을 Chrome 샌드박스를 켠 채로 쓴다. 제3자 페이지를 여는 브라우저라 보안 패치가 늦는 Playwright 번들 Chromium(1.64.1은 156.0.8078.4로, CVE-2026-118306을 고친 156.0.8078.73보다 이전)을 기본으로 쓰지 않는다. Chrome이 없는 환경(서버, CI)이나 샌드박스 셸(Claude Code) 안에서는 `AGENT_ADOPTION_BROWSER=chromium`으로 번들 Chromium을 쓰고, 이때도 Chrome 샌드박스는 켠다(`browser_launch.py`). Claude Code 샌드박스 안에서는 시스템 Chrome이 샌드박스를 겹쳐 켜면 실제 페이지에서 종료된다.
 
 모델 호출(정답 추출, 인지 정확도)은 `--backend`로 경로를 고른다.
 

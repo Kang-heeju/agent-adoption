@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from playwright.async_api import Browser, FloatRect, Page, ProxySettings, async_playwright
 from playwright.async_api import Error as PlaywrightError
 
+from agent_adoption.browser_launch import launch_browser
 from agent_adoption.browser_proxy import guard_proxy
 from agent_adoption.config import RenderConfig
 from agent_adoption.models import RenderResult
@@ -78,12 +79,12 @@ async def render_page(
         return await _render_within_deadline(browser, url, config, guard)
     try:
         async with async_playwright() as playwright:
-            owned_browser = await playwright.chromium.launch()
+            owned_browser = await launch_browser(playwright)
             try:
                 return await _render_within_deadline(owned_browser, url, config, guard)
             finally:
                 await owned_browser.close()
-    except PlaywrightError as exc:
+    except (PlaywrightError, ValueError) as exc:  # ValueError: bad browser choice
         return _failure(f"브라우저 실행 실패: {_describe(exc)}")
 
 

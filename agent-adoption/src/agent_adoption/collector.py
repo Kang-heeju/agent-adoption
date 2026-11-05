@@ -22,6 +22,7 @@ from pathlib import Path
 from playwright.async_api import Browser, async_playwright
 from playwright.async_api import Error as PlaywrightError
 
+from agent_adoption.browser_launch import launch_browser
 from agent_adoption.config import CollectConfig
 from agent_adoption.errors import InvalidUrlError
 from agent_adoption.models import PageSnapshot, RenderResult, SiteFile, WebFetchView
@@ -131,8 +132,8 @@ async def _shared_browser() -> AsyncIterator[Browser | None]:
         yield None
         return
     try:
-        browser = await playwright.chromium.launch()
-    except PlaywrightError:
+        browser = await launch_browser(playwright)
+    except (PlaywrightError, ValueError):  # ValueError: bad browser choice
         await playwright.stop()
         yield None
         return
