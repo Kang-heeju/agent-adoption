@@ -13,6 +13,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 import httpx
 
+from agent_adoption.agent_tls import new_agent_client
 from agent_adoption.charsets import decode_text
 from agent_adoption.config import FetchConfig
 from agent_adoption.models import SiteFile
@@ -51,7 +52,7 @@ async def fetch_site_files(
     guard: Resolver | None = None,
 ) -> dict[str, SiteFileOutcome]:
     """Fetch every site file of `page_url`'s site concurrently, keyed by file name."""
-    async with httpx.AsyncClient(follow_redirects=False, timeout=config.timeout_s) as client:
+    async with new_agent_client(config.timeout_s) as client:
         outcomes = await asyncio.gather(
             *(
                 fetch_site_file(

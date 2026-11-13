@@ -19,6 +19,7 @@ from dataclasses import dataclass
 
 import httpx
 
+from agent_adoption.agent_tls import new_agent_client
 from agent_adoption.blocking import detect_block
 from agent_adoption.charsets import decode_html
 from agent_adoption.config import FetchConfig
@@ -61,7 +62,7 @@ async def fetch_raw(
     """Fetch `url` with the configured AI profile. Never raises for network errors."""
     if client is not None:
         return await _fetch(client, url, config, allow_private, guard)
-    async with httpx.AsyncClient(follow_redirects=False, timeout=config.timeout_s) as owned_client:
+    async with new_agent_client(config.timeout_s) as owned_client:
         return await _fetch(owned_client, url, config, allow_private, guard)
 
 
