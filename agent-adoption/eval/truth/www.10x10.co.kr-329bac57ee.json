@@ -13,7 +13,7 @@
     {
       "key": "sale_price",
       "label": "할인판매가",
-      "value": "8,400원",
+      "value": "9,400원",
       "category": "price",
       "question": "이 텀블러의 할인 판매가는 얼마인가요?",
       "from_image": false,

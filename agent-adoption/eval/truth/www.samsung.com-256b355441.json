@@ -22,7 +22,7 @@
     {
       "key": "sale_price",
       "label": "혜택가",
-      "value": "2,001,000원",
+      "value": "1,935,000원",
       "category": "price",
       "question": "카드 할인 전 이 상품의 혜택가는 얼마인가요?",
       "from_image": false,
@@ -31,7 +31,7 @@
     {
       "key": "list_price",
       "label": "기준가",
-      "value": "2,050,400원",
+      "value": "2,200,000원",
       "category": "price",
       "question": "할인 전 이 상품의 기준가는 얼마인가요?",
       "from_image": false,

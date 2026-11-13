@@ -22,7 +22,7 @@
     {
       "key": "sale_price",
       "label": "즉시 구매가",
-      "value": "114,000원",
+      "value": "111,000원",
       "category": "price",
       "question": "이 상품의 판매가는 얼마인가요?",
       "from_image": false,
