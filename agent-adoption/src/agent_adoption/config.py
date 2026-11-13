@@ -194,7 +194,7 @@ class CompeteConfig:
     max_search_pages: int = 2
     agent_model: str = "claude-haiku-5-5"
     max_fetches: int = 3
-    agent_max_tokens: int = 1024
+    agent_max_tokens: int = 4096  # Haiku 5.5 writes longer reasons than 4.5 (11/13)
     trials: int = 1
     snippet_chars: int = 160  # our page's summary when it has no meta description
 

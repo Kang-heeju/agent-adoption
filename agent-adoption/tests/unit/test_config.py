@@ -61,3 +61,8 @@ def test_main_experiment_uses_haiku_5_5_as_the_cheap_model() -> None:
     # 11/13 decision: the cheap tier for the main experiment is the current Haiku.
     assert MeasureConfig().answer_model == "claude-haiku-5-5"
     assert CompeteConfig().agent_model == "claude-haiku-5-5"
+
+
+def test_agent_answers_have_room_for_haiku_5_5() -> None:
+    # 11/13: with 1024 output tokens, 19 of 60 adoption runs on 11번가 were cut off
+    assert CompeteConfig().agent_max_tokens >= 4096
