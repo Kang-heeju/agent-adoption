@@ -11,6 +11,8 @@ from ..pages import PageBuilder
 
 BLOCKED_URL = "https://blocked.example.com/p"
 FAILING_URL = "https://fails.example.com/p"
+EMPTY_URL = "https://empty.example.com/p"  # HTTP 200 with no body
+NOT_FOUND_URL = "https://gone.example.com/p"  # HTTP 404
 
 
 @dataclass
@@ -33,20 +35,31 @@ class FakeCollect:
     pages: PageBuilder
     configs: list[CollectConfig] = field(default_factory=list)
     guards: list[object] = field(default_factory=list)
+    requested: list[str] = field(default_factory=list)
 
     async def __call__(
         self, urls: Sequence[str], config: CollectConfig, guard: object = None
     ) -> list[CollectResult]:
         self.configs.append(config)
         self.guards.append(guard)
+        self.requested.extend(urls)
         return [self._one(url, config) for url in urls]
 
     def _one(self, url: str, config: CollectConfig) -> CollectResult:
         if url == FAILING_URL:
             return CollectResult(url=url, error="내부망·로컬 주소는 분석할 수 없습니다.")
-        html = f"<html><body><h1>{url}</h1><p>경쟁 상품 39,000원</p></body></html>"
+        html = (
+            ""
+            if url == EMPTY_URL
+            else f"<html><body><h1>{url}</h1><p>경쟁 상품 39,000원</p></body></html>"
+        )
         directory, snapshot = self.pages.build(
-            html, None, url=url, root=config.out_dir, blocked=url == BLOCKED_URL
+            html,
+            None,
+            url=url,
+            root=config.out_dir,
+            blocked=url == BLOCKED_URL,
+            status_code=404 if url == NOT_FOUND_URL else 200,
         )
         return CollectResult(url=url, page=CollectedPage(snapshot=snapshot, directory=directory))
 

@@ -19,7 +19,15 @@ from agent_adoption.models import QuerySet, SearchQuery
 from agent_adoption.store import save_model, truth_path
 
 from ..pages import URL, PageBuilder
-from .helpers import BLOCKED_URL, FAILING_URL, FakeCollect, FakeSearch, hit
+from .helpers import (
+    BLOCKED_URL,
+    EMPTY_URL,
+    FAILING_URL,
+    NOT_FOUND_URL,
+    FakeCollect,
+    FakeSearch,
+    hit,
+)
 
 QUERY = SearchQuery(text="두유 추천해줘", search_terms="두유 추천")
 OTHER = SearchQuery(text="q")
@@ -58,26 +66,64 @@ def test_redirect_wrappers_are_skipped_but_ordinary_queries_are_not() -> None:
 async def test_build_arena_searches_collects_and_freezes(
     pages: PageBuilder, tmp_path: Path
 ) -> None:
-    search, collect = FakeSearch(HITS), FakeCollect(pages)
+    search, collect = FakeSearch(HITS[:3]), FakeCollect(pages)
     root = tmp_path / "arenas"
     directory, arena = await build_arena(
-        URL, QUERY, root, search=search, config=CompeteConfig(results=4), collect=collect
+        URL, QUERY, root, search=search, config=CompeteConfig(results=2), collect=collect
     )
 
-    assert search.calls == [("두유 추천", 14, 0)]  # results + spare; enough on page 1
+    assert search.calls == [("두유 추천", 12, 0)]  # results + spare; enough on page 1
     assert directory == arena_dir(root, URL, QUERY)
     assert (arena.query, arena.search_terms) == ("두유 추천해줘", "두유 추천")
     assert arena_dir(root, URL, QUERY.updated(text="다른 질문")) != directory
     assert collect.configs[0].skip_render and collect.configs[0].out_dir == directory / "pages"
-    assert [page.hit.position for page in arena.competitors] == [2, 3, 7, 8]
-    assert arena.competitors[3].snapshot_dir is None and arena.competitors[3].error
+    assert [page.hit.position for page in arena.competitors] == [2, 3]
     assert load_arena(directory) == arena
     assert find_arenas(root, URL) == [(directory, arena)]
+    assert "39,000원" in competitor_listings(directory, arena)[0].content
 
+
+async def test_dead_links_are_replaced_by_later_results(pages: PageBuilder, tmp_path: Path) -> None:
+    # 11/13: an arena of five "오류안내 페이지" (HTTP 200, empty body) made adoption meaningless
+    search = FakeSearch(
+        (
+            hit(1, FAILING_URL),
+            hit(2, EMPTY_URL),
+            hit(3, NOT_FOUND_URL),
+            hit(4, "https://error.example.com/p", title="오류안내 페이지 - 소소샵"),
+            hit(5, "https://gone2.example.com/p", title="[404] Not Found Error"),
+            hit(6, "https://ok.example.com/1"),
+        ),
+        more=(hit(11, "https://ok.example.com/2"), hit(12, "https://ok.example.com/3")),
+    )
+    collect = FakeCollect(pages)
+    directory, arena = await build_arena(
+        URL, OTHER, tmp_path, search=search, config=CompeteConfig(results=2), collect=collect
+    )
+
+    assert [page.hit.position for page in arena.competitors] == [6, 11]
+    assert all(page.snapshot_dir for page in arena.competitors)
+    assert {FAILING_URL, EMPTY_URL, NOT_FOUND_URL, "https://error.example.com/p"} <= set(
+        arena.skipped
+    )
+    assert "https://error.example.com/p" not in collect.requested  # an error title is not fetched
+    assert len(list((directory / "pages").iterdir())) == 2  # rejected pages are not kept
+
+
+async def test_a_page_that_blocks_agents_still_competes(pages: PageBuilder, tmp_path: Path) -> None:
+    # Shops like Coupang answer AI agents with 403: the agent sees only the search result
+    search = FakeSearch((hit(1, BLOCKED_URL), hit(2, "https://ok.example.com/1")))
+    directory, arena = await build_arena(
+        URL,
+        OTHER,
+        tmp_path,
+        search=search,
+        config=CompeteConfig(results=2),
+        collect=FakeCollect(pages),
+    )
+    assert [page.hit.url for page in arena.competitors] == [BLOCKED_URL, "https://ok.example.com/1"]
     listings = competitor_listings(directory, arena)
-    assert "39,000원" in listings[0].content
-    assert listings[2].content.startswith("(페이지를 가져오지 못했습니다: 차단 페이지")
-    assert listings[3].content == "(페이지를 가져오지 못했습니다)"
+    assert listings[0].content.startswith("(페이지를 가져오지 못했습니다: 차단 페이지")
 
 
 async def test_a_frozen_arena_is_not_searched_again_unless_asked(

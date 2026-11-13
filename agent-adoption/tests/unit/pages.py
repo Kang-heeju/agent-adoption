@@ -98,6 +98,7 @@ class PageBuilder:
                 profile="chatgpt-user",
                 user_agent="ua",
                 status_code=status_code,
+                body_bytes=len(raw_html.encode("utf-8")) if raw_html else 0,
                 blocked=blocked,
                 block_reason="차단 페이지" if blocked else None,
                 error=raw_error,

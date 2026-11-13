@@ -7,12 +7,19 @@ building one that exists raises unless `overwrite` is set.
 Competitors are collected the way our page is (AI user agent, web fetch view)
 but without a browser render: the agent only reads web fetch output, and
 rendering a dozen third-party pages per query would cost minutes for nothing.
+
+Dead links leave the field: a result that could not be reached, answered 404/410
+or an empty body, or whose search title already says it is an error page is
+skipped and the next result takes its place (11/13: one arena held five
+"오류안내 페이지", which made our page win by default). A page that blocks AI
+agents (Coupang's 403) stays: real agents meet it too and see only the search result.
 """
 
 import hashlib
+import re
 import shutil
 from collections.abc import Awaitable, Callable, Sequence
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit
@@ -28,8 +35,13 @@ from agent_adoption.urls import snapshot_key, validate_url
 PAGES_DIR = "pages"
 _SPARE_RESULTS = 10  # asked for beyond `results`: the target, wrappers, bad URLs are skipped
 _PAGE_SIZE = 10  # Google's results per page
+_FIRST_ERROR_STATUS = 400
+_GONE_STATUSES = frozenset({404, 410})
 _REDIRECT_PATHS = frozenset({"/goto", "/url"})
 _TRACKING_PREFIXES = ("utm_", "nt_", "n_")  # analytics campaigns, Naver ad tags
+_ERROR_TITLE = re.compile(
+    r"오류\s*안내|not\s*found|\[404\]|요청에\s*실패|페이지를\s*찾을\s*수\s*없", re.IGNORECASE
+)
 _TRACKING_PARAMS = frozenset(
     {"gclid", "fbclid", "srsltid", "ref", "referrer", "source", "nap", "napm", "_ga", "_gl"}
 )
@@ -104,47 +116,111 @@ async def build_arena(
     if (directory / ARENA_FILE).exists() and not overwrite:
         raise ArenaExistsError(f"이미 고정된 검색 결과가 있습니다: {directory}")
     searched_at = datetime.now(UTC)
-    hits = await _search_pages(query.search_text, target_url, search, config, collect_config)
-    chosen, skipped = pick_competitors(hits, target_url, config.results, collect_config)
     pages_root = directory / PAGES_DIR
     if pages_root.exists():
         shutil.rmtree(pages_root)
     base = collect_config or CollectConfig()
     pages_config = replace(base, out_dir=pages_root, skip_render=True)
-    collected = await collect([hit.url for hit in chosen], pages_config) if chosen else []
+    field = await _fill_field(
+        query.search_text, target_url, search, config, collect, pages_config, collect_config
+    )
     arena = Arena(
         target_url=target_url,
         query=query.text,
         search_terms=query.search_terms,
         engine=ENGINE,
         searched_at=searched_at,
-        competitors=tuple(
-            _arena_page(hit, result, directory)
-            for hit, result in zip(chosen, collected, strict=True)
-        ),
-        skipped=skipped,
+        competitors=tuple(_arena_page(hit, result, directory) for hit, result in field.kept),
+        skipped=field.skipped,
     )
     save_model(directory, ARENA_FILE, arena)
     return directory, arena
 
 
-async def _search_pages(
+@dataclass(frozen=True)
+class _Field:
+    kept: tuple[tuple[SearchHit, CollectResult], ...] = ()
+    rejected: tuple[str, ...] = ()  # results that cannot compete
+    skipped: tuple[str, ...] = ()  # rejected plus invalid URLs, in the arena file
+
+
+async def _fill_field(
     terms: str,
     target_url: str,
     search: SearchFn,
     config: CompeteConfig,
+    collect: CollectFn,
+    pages_config: CollectConfig,
     collect_config: CollectConfig | None,
-) -> list[SearchHit]:
-    """Result pages until enough competitors, an empty page, or `max_search_pages`."""
+) -> _Field:
+    """Result pages until `results` competitors are collected, an empty page, or
+    `max_search_pages`."""
     hits: list[SearchHit] = []
+    field = _Field()
+    tried: set[str] = set()
     for page in range(config.max_search_pages):
         found = await search(terms, config.results + _SPARE_RESULTS, page * _PAGE_SIZE)
         known = {hit.url for hit in hits}
         hits.extend(hit for hit in found if hit.url not in known)
-        chosen, _ = pick_competitors(hits, target_url, config.results, collect_config)
-        if not found or len(chosen) >= config.results:
+        candidates, _ = pick_competitors(hits, target_url, len(hits), collect_config)
+        fresh = [hit for hit in candidates if hit.url not in tried]
+        tried.update(hit.url for hit in fresh)
+        field = await _collect_until_full(fresh, field, config.results, collect, pages_config)
+        if not found or len(field.kept) >= config.results:
             break
-    return hits
+    _, invalid = pick_competitors(hits, target_url, len(hits), collect_config)
+    return replace(field, skipped=tuple(dict.fromkeys([*field.rejected, *invalid])))
+
+
+async def _collect_until_full(
+    candidates: Sequence[SearchHit],
+    field: _Field,
+    limit: int,
+    collect: CollectFn,
+    pages_config: CollectConfig,
+) -> _Field:
+    """Collect candidates in order, a batch of the missing count at a time."""
+    queue = list(candidates)
+    while queue and len(field.kept) < limit:
+        size = limit - len(field.kept)
+        batch, queue = queue[:size], queue[size:]
+        named_errors = tuple(hit.url for hit in batch if looks_like_error_page(hit))
+        to_fetch = [hit for hit in batch if hit.url not in named_errors]
+        results = await collect([hit.url for hit in to_fetch], pages_config) if to_fetch else []
+        pairs = list(zip(to_fetch, results, strict=True))
+        failed = [(hit, result) for hit, result in pairs if not can_compete(result)]
+        for _, result in failed:
+            _discard(result, pages_config.out_dir)
+        field = _Field(
+            kept=(*field.kept, *((hit, result) for hit, result in pairs if can_compete(result))),
+            rejected=(*field.rejected, *named_errors, *(hit.url for hit, _ in failed)),
+        )
+    return field
+
+
+def looks_like_error_page(hit: SearchHit) -> bool:
+    """The search engine indexed an error page ("오류안내 페이지", "[404] Not Found")."""
+    return _ERROR_TITLE.search(hit.title) is not None
+
+
+def can_compete(result: CollectResult) -> bool:
+    """Not a dead link: reached, not gone, and a successful answer has a body.
+    Blocked answers (403, challenge pages) compete: the page exists for people."""
+    if result.page is None:
+        return False
+    raw = result.page.snapshot.raw
+    if raw.status_code is None or raw.status_code in _GONE_STATUSES:
+        return False
+    return raw.status_code >= _FIRST_ERROR_STATUS or raw.body_bytes > 0
+
+
+def _discard(result: CollectResult, pages_root: Path | None) -> None:
+    """Remove a rejected page's files so the arena keeps only its competitors."""
+    if result.page is None or pages_root is None:
+        return
+    page_dir = result.page.directory.parent  # <pages>/<page key>/<timestamp>
+    if page_dir.parent == pages_root:
+        shutil.rmtree(page_dir, ignore_errors=True)
 
 
 def pick_competitors(

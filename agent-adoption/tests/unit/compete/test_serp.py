@@ -72,3 +72,25 @@ async def test_network_failure_hides_the_request_url() -> None:
     with pytest.raises(SearchError, match="ConnectError") as caught:
         await search_with(httpx.MockTransport(fail))("q", 5)
     assert KEY not in str(caught.value)
+
+
+async def test_a_timed_out_search_is_retried_once() -> None:
+    # 11/13: two of 19 searches hit ReadTimeout and left pages without competitors
+    attempts: list[int] = []
+
+    def slow_then_ok(request: httpx.Request) -> httpx.Response:
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise httpx.ReadTimeout("slow")
+        return httpx.Response(200, json={"organic_results": []})
+
+    assert await search_with(httpx.MockTransport(slow_then_ok))("q", 5) == ()
+    assert len(attempts) == 2
+
+
+async def test_a_search_that_keeps_timing_out_fails() -> None:
+    def slow(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("slow")
+
+    with pytest.raises(SearchError, match="ReadTimeout"):
+        await search_with(httpx.MockTransport(slow))("q", 5)
