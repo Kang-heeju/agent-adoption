@@ -19,12 +19,14 @@ from anthropic.types import ImageBlockParam, MessageParam, OutputConfigParam, Te
 
 from agent_adoption.models import LlmUsage
 
-# USD per million tokens (input, output), standard API pricing as of 2026-10-08.
+# USD per million tokens (input, output), standard API pricing as of 2026-10-08
+# (Haiku 5.5 added 11/13; its price doubles past 100K input tokens, which our pages never reach).
 # https://platform.claude.com/docs/en/about-claude/pricing
 MODEL_PRICES: Mapping[str, tuple[float, float]] = {
     "claude-fable-5-1": (10.0, 50.0),
     "claude-opus-5-5": (4.0, 20.0),
     "claude-sonnet-5-5": (2.0, 10.0),
+    "claude-haiku-5-5": (0.10, 0.50),
     "claude-haiku-4-5-20251001": (1.0, 5.0),
     "claude-haiku-4-5": (1.0, 5.0),
 }

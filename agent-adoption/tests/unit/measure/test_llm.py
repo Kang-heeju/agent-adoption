@@ -101,3 +101,7 @@ async def test_api_failures_raise_llm_error_without_the_key() -> None:
 def test_cost_is_unknown_for_unpriced_models() -> None:
     assert cost_usd("claude-opus-5-5", 1_000_000, 1_000_000) == pytest.approx(24.0)
     assert cost_usd("some-future-model", 10, 10) is None
+
+
+def test_haiku_5_5_is_priced_for_cost_estimates() -> None:
+    assert cost_usd("claude-haiku-5-5", 1_000_000, 1_000_000) == pytest.approx(0.60)

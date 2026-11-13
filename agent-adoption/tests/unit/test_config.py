@@ -4,7 +4,9 @@ from agent_adoption.config import (
     AGENT_PROFILES,
     DEFAULT_PROFILE,
     CollectConfig,
+    CompeteConfig,
     FetchConfig,
+    MeasureConfig,
     RenderConfig,
     get_profile,
 )
@@ -53,3 +55,9 @@ def test_configs_are_immutable() -> None:
     config = CollectConfig()
     with pytest.raises(AttributeError):
         config.skip_render = True  # type: ignore[misc]
+
+
+def test_main_experiment_uses_haiku_5_5_as_the_cheap_model() -> None:
+    # 11/13 decision: the cheap tier for the main experiment is the current Haiku.
+    assert MeasureConfig().answer_model == "claude-haiku-5-5"
+    assert CompeteConfig().agent_model == "claude-haiku-5-5"

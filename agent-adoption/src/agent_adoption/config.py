@@ -155,7 +155,7 @@ class MeasureConfig:
     """
 
     truth_model: str = "claude-opus-5-5"
-    answer_model: str = "claude-haiku-4-5-20251001"
+    answer_model: str = "claude-haiku-5-5"
     tile_height: int = 1500  # px; under the ~1568px edge where models downscale images
     max_tiles: int = 14  # covers the 20,000px screenshot cap
     max_truth_text_chars: int = 60_000
@@ -192,7 +192,7 @@ class CompeteConfig:
     # Google returns ~10 results a page, many of them redirect wrappers: a second
     # page is fetched (one more SerpApi search) when the first leaves too few.
     max_search_pages: int = 2
-    agent_model: str = "claude-haiku-4-5-20251001"
+    agent_model: str = "claude-haiku-5-5"
     max_fetches: int = 3
     agent_max_tokens: int = 1024
     trials: int = 1
