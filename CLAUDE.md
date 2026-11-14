@@ -14,12 +14,13 @@
 | `agent-adoption/schema/` | 결과 JSON 스키마 (Pydantic 모델에서 생성, 프론트와의 계약) |
 | `agent-adoption/samples/` | 개발용 샘플 페이지 URL 목록과 검수한 정답(`dev_truth/`), 질의(`dev_queries/`) |
 | `agent-adoption/eval/` | 평가셋 후보 판정(`candidates.csv`), 확정 평가셋(`eval_set.csv`), 정답(`truth/`)과 검수 시트, 검수한 질의(`queries/`, `query_sheet.csv`), 실제 AI 서비스 관찰(`observations/`) |
+| `frontend/` | 웹 화면 (React + TypeScript + Vite, bun). 결과 타입은 `schema/`에서 생성 |
 | `agent-adoption/data/` | 수집한 페이지 (gitignore, **절대 커밋 금지**: 제3자 저작물) |
 
 ## 스택
 
 - 백엔드: Python 3.12, uv, httpx, Playwright(Chromium), trafilatura, markdownify, Pydantic v2, Protego(robots.txt), Anthropic SDK(structured outputs), Claude Agent SDK(Max 구독 백엔드), Pillow, FastAPI + uvicorn(웹 API, 5주차)
-- 프론트: React + TypeScript + Vite (6주차 예정)
+- 프론트: React + TypeScript + Vite, 패키지 관리는 bun (`frontend/`, 6주차 초안). 명령은 `frontend/`에서 `bun install`, `bun run dev`(`?demo=1`이면 백엔드 없이 예시 리포트), `bun run test`, `bun run typecheck`, `bun run build`
 
 ## 명령어 (`agent-adoption/`에서 실행)
 

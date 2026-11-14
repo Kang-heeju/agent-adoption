@@ -1,0 +1,197 @@
+/* 차트: 얇은 막대, 2px 선, 8px 이상 점, 표식 사이는 바탕색 틈 */
+
+/* 깔때기 */
+.funnel-stage,
+.funnel-drop {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(9rem, 15rem) minmax(0, 1fr) 5.25rem 3rem;
+  align-items: center;
+  gap: 0 0.875rem;
+}
+
+.funnel-index {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 50%;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.funnel-name {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.funnel-hint {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.funnel-track {
+  display: flex;
+  align-items: center;
+  height: 2rem;
+}
+
+.funnel-bar {
+  display: block;
+  min-width: 2px;
+  height: 0.875rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--read-soft);
+  transform-origin: left center;
+  animation: bar-grow 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.funnel-final .funnel-bar {
+  background: var(--read);
+}
+
+.funnel-track:hover .funnel-bar,
+.funnel-track:focus-visible .funnel-bar {
+  filter: brightness(1.08);
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.funnel-value,
+.funnel-share {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.funnel-share {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.funnel-final .funnel-name,
+.funnel-final .funnel-value {
+  font-weight: 600;
+}
+
+.funnel-drop {
+  align-items: start;
+  padding: 0.35rem 0 0.6rem;
+}
+
+.funnel-arrow {
+  justify-self: center;
+  margin-top: 0.3rem;
+  color: var(--muted);
+}
+
+.funnel-drop-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  grid-column: 2 / -1;
+}
+
+.funnel-reason {
+  flex: 1 1 100%;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.funnel-delta {
+  margin-left: 0.6rem;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.funnel-none {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.loss-button {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.6rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--raised);
+  text-align: left;
+}
+
+.loss-button:hover {
+  border-color: var(--ink);
+}
+
+.loss-button[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: inset 3px 0 0 var(--ink);
+  background: var(--read-wash);
+}
+
+.loss-count {
+  font-weight: 600;
+}
+
+.loss-facts {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.funnel + .meta {
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 720px) {
+  .funnel-stage {
+    grid-template-columns: 1.75rem minmax(0, 1fr) auto auto;
+  }
+
+  .funnel-stage .funnel-track {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+
+  .funnel-drop {
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+  }
+}
+
+/* 작은 깔때기 (개요, 입력 화면) */
+.funnel-mini li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 1rem;
+  padding: 0.3rem 0;
+}
+
+.funnel-mini-name {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.funnel-mini .funnel-track {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  height: 1.125rem;
+}
+
+.funnel-mini .funnel-value {
+  grid-row: 1;
+  grid-column: 2;
+  font-size: 0.875rem;
+}
+
+.funnel-mini .funnel-final .funnel-mini-name {
+  color: var(--ink);
+  font-weight: 600;
+}

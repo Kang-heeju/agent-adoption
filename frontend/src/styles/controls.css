@@ -1,0 +1,115 @@
+/* 하나만 고르는 버튼 묶음 */
+.choice {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.choice-label {
+  margin-right: 0.25rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.choice-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.choice-option:hover {
+  border-color: var(--ink);
+}
+
+.choice-option[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.choice-count {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.choice-segmented {
+  gap: 0;
+  padding: 2px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+
+.choice-segmented .choice-option {
+  border: 0;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.check input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+/* 말풍선: 값은 항상 화면의 다른 글자로도 읽을 수 있다 */
+.tip-host {
+  position: relative;
+  display: inline-flex;
+}
+
+/* 숨긴 말풍선은 자리를 차지하지 않게 한다 (좁은 화면에서 가로로 넘치지 않도록) */
+.tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 30;
+  display: none;
+  transform: translateX(-50%);
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tip > * {
+  display: block;
+}
+
+.tip-host[data-align="start"] > .tip {
+  left: 0;
+  transform: none;
+}
+
+.tip-host[data-align="end"] > .tip {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.tip-host:hover > .tip,
+.tip-host:focus-visible > .tip {
+  display: block;
+}

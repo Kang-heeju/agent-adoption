@@ -1,0 +1,208 @@
+/* 0–100% 막대 */
+.meter-host {
+  display: flex;
+  align-items: center;
+  min-height: 1.5rem;
+}
+
+.meter {
+  position: relative;
+  display: block;
+  flex: 1;
+  height: 0.625rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--read-wash);
+}
+
+.meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--read);
+  transition: width 0.3s ease;
+}
+
+/* 95% 신뢰구간: 막대 아래, 양 끝에 마개가 있는 가로선 */
+.meter-ci {
+  position: absolute;
+  top: calc(100% + 3px);
+  height: 6px;
+  border-right: 2px solid var(--ink-2);
+  border-left: 2px solid var(--ink-2);
+  background: linear-gradient(var(--ink-2), var(--ink-2)) center / 100% 2px no-repeat;
+}
+
+/* 비교 기준: 막대 밖으로 나오는 세로 눈금 */
+.meter-ref {
+  position: absolute;
+  top: -0.3rem;
+  bottom: -0.3rem;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--paper);
+}
+
+.meter-list li {
+  display: grid;
+  grid-template-columns: var(--meter-name, 11rem) minmax(0, 1fr) var(--meter-value, 7rem);
+  align-items: center;
+  gap: 0 1rem;
+  padding: 0.3rem 0;
+}
+
+.meter-name {
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+button.meter-name {
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 0.25em;
+}
+
+button.meter-name:hover {
+  text-decoration-color: currentColor;
+}
+
+button.meter-name[aria-pressed="true"] {
+  font-weight: 600;
+  text-decoration-color: currentColor;
+}
+
+.meter-value {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.meter-count {
+  margin-left: 0.5rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.percent-axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter-axis {
+  display: grid;
+  grid-template-columns: var(--meter-name, 11rem) minmax(0, 1fr) var(--meter-value, 7rem);
+  gap: 0 1rem;
+  margin-top: 0.75rem;
+}
+
+.meter-axis .percent-axis {
+  grid-column: 2;
+}
+
+.by-cause h3 {
+  margin-bottom: 0.1rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  margin-top: 0.6rem;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-right: 0.75rem;
+}
+
+.legend-key {
+  display: inline-block;
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+}
+
+.legend-fill {
+  height: 0.5rem;
+  border-radius: 0 3px 3px 0;
+  background: var(--read);
+}
+
+.legend-ref {
+  width: 2px;
+  height: 0.9rem;
+  margin-left: 0.6rem;
+  border-radius: 0;
+  background: var(--ink);
+}
+
+/* 원본 → 개선 후 */
+.dumbbell {
+  position: relative;
+  display: block;
+  height: 1.25rem;
+  margin: 0 0.4rem;
+}
+
+.dumbbell-axis {
+  position: absolute;
+  top: 50%;
+  right: -0.4rem;
+  left: -0.4rem;
+  height: 1px;
+  background: var(--rule-strong);
+}
+
+.dumbbell-link {
+  position: absolute;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: var(--read-soft);
+}
+
+.dumbbell-dot {
+  position: absolute;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: -0.375rem 0 0 -0.375rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.dumbbell-before {
+  background: var(--read-soft);
+}
+
+.dumbbell-after {
+  background: var(--read);
+}
+
+/* 핵심 지표의 단위 점 */
+.unit-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.unit-dot {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 2px solid var(--rule-strong);
+  border-radius: 50%;
+}
+
+.unit-on {
+  border-color: var(--read);
+  background: var(--read);
+}

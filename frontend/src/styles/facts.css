@@ -1,0 +1,195 @@
+/* 정답 항목 추적 표 */
+/* 표 안의 sr-only(절대 위치) 글자가 표 밖 문서 너비를 늘리지 않게 가둔다 */
+.table-scroll {
+  position: relative;
+}
+
+.lanes th:first-child,
+.fact-table th:first-child {
+  min-width: 8.5rem;
+  padding-left: 0.5rem;
+}
+
+.lane-col {
+  width: 10%;
+  min-width: 4.75rem;
+  text-align: center;
+}
+
+.lane-col-index {
+  margin-right: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lane-row {
+  --row-bg: var(--paper);
+  background: var(--row-bg);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.lane-row:hover {
+  --row-bg: var(--wash);
+}
+
+.lane-row[data-selected="true"] {
+  --row-bg: var(--read-wash);
+}
+
+.lane-row[data-selected="true"] th {
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+
+.lane-row[data-dimmed="true"] {
+  opacity: 0.4;
+}
+
+.lane-row th {
+  font-weight: 400;
+}
+
+.row-button {
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 0.25em;
+}
+
+.lane-row:hover .row-button {
+  text-decoration-color: currentColor;
+}
+
+.lane-row .tag {
+  margin-left: 0.4rem;
+}
+
+.lane-expected {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.lane-cell {
+  position: relative;
+  padding-right: 0;
+  padding-left: 0;
+  text-align: center;
+}
+
+/* 네 단계를 잇는 옅은 줄 */
+.lane-cell::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--rule-strong);
+}
+
+.lane-cell:nth-child(2)::before {
+  left: 50%;
+}
+
+.lane-cell:nth-child(5)::before {
+  right: 50%;
+}
+
+/* 값이 이웃 단계에도 있으면 진한 줄: 칸마다 자기 쪽 절반을 그린다 */
+.lane-cell::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  right: var(--link-right, 50%);
+  left: var(--link-left, 50%);
+  height: 2px;
+  background: var(--read);
+}
+
+.lane-in {
+  --link-left: 0;
+}
+
+.lane-out {
+  --link-right: 0;
+}
+
+.lane-dot {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.lane-on {
+  background: var(--read);
+  box-shadow: 0 0 0 2px var(--row-bg, var(--raised));
+}
+
+.lane-off {
+  border: 2px solid var(--rule-strong);
+  background: var(--row-bg, var(--raised));
+}
+
+.lane-image {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 3px;
+  background: var(--row-bg, var(--raised));
+  color: var(--muted);
+}
+
+.lane-unknown {
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.answers li + li {
+  color: var(--ink-2);
+}
+
+/* 시행 점: 채운 점은 맞힘, 빈 점은 틀림 */
+.pips-wrap,
+.score-shift {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.pips {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.pip {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  font-size: 0.6875rem;
+}
+
+.pip-ok {
+  background: var(--read);
+  color: var(--on-read);
+}
+
+.pip-ng {
+  border: 1.5px solid var(--rule-strong);
+  color: var(--muted);
+}
+
+.pips-count {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}

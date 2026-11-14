@@ -1,0 +1,144 @@
+import type { Job } from "../api/types";
+import { formatDateTime } from "../lib/format";
+import { JOB_STATUS_LABEL, PIPELINE_STEPS } from "../lib/labels";
+import { Icon } from "./ui/Icon";
+
+type StepState = "done" | "current" | "failed" | "pending";
+
+const STEP_STATE_LABEL: Record<StepState, string> = {
+  done: "지남",
+  current: "진행 중",
+  failed: "여기서 실패",
+  pending: "대기",
+};
+
+/** 단계별 상태. 건너뛴 단계(예: 검색 키 없음)도 지나간 것으로 표시한다. */
+export function stepStates(job: Job | null): StepState[] {
+  if (!job || job.status === "queued") return PIPELINE_STEPS.map(() => "pending");
+  if (job.status === "done") return PIPELINE_STEPS.map(() => "done");
+  const index = PIPELINE_STEPS.findIndex((step) => step.key === job.step);
+  return PIPELINE_STEPS.map((_, i) => {
+    if (index < 0) return "pending";
+    if (i < index) return "done";
+    if (i > index) return "pending";
+    return job.status === "failed" ? "failed" : "current";
+  });
+}
+
+interface Props {
+  jobId: string;
+  job: Job | null;
+  pollError: string | null;
+  resultError: string | null;
+  loadingResult: boolean;
+  onBack: () => void;
+}
+
+function StepList({ states }: { states: readonly StepState[] }) {
+  return (
+    <ol className="steps">
+      {PIPELINE_STEPS.map((step, i) => {
+        const state = states[i] ?? "pending";
+        return (
+          <li key={step.key} className={`step step-${state}`} aria-current={state === "current" ? "step" : undefined}>
+            <span className="step-dot" aria-hidden="true">
+              {state === "done" && <Icon name="check" />}
+              {state === "failed" && <Icon name="cross" />}
+            </span>
+            <span className="step-label">{step.label}</span>
+            <span className="step-state">{STEP_STATE_LABEL[state]}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Alerts({ job, pollError, resultError }: Pick<Props, "job" | "pollError" | "resultError">) {
+  return (
+    <>
+      {job?.status === "failed" && (
+        <p className="alert alert-error" role="alert">
+          분석에 실패했습니다: {job.error ?? "원인을 알 수 없습니다."}
+        </p>
+      )}
+      {pollError && (
+        <p className="alert alert-error" role="alert">
+          {pollError}
+        </p>
+      )}
+      {resultError && (
+        <p className="alert alert-error" role="alert">
+          결과를 불러오지 못했습니다: {resultError}
+        </p>
+      )}
+    </>
+  );
+}
+
+function Summary({ job, pollError, finished }: { job: Job | null; pollError: string | null; finished: number }) {
+  const total = PIPELINE_STEPS.length;
+  return (
+    <>
+      <div className="progress-summary">
+        {job ? (
+          <span className={`status status-${job.status}`}>{JOB_STATUS_LABEL[job.status]}</span>
+        ) : (
+          !pollError && <span className="muted">상태를 불러오는 중…</span>
+        )}
+        <span className="progress-count num">
+          {finished}/{total} 단계
+        </span>
+      </div>
+      <div
+        className="progress-bar"
+        role="progressbar"
+        aria-label="끝난 단계"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={finished}
+      >
+        <span style={{ width: `${(finished / total) * 100}%` }} />
+      </div>
+    </>
+  );
+}
+
+export function ProgressView({ jobId, job, pollError, resultError, loadingResult, onBack }: Props) {
+  const states = stepStates(job);
+  const failed = job?.status === "failed";
+  const waiting = !failed && !pollError && job?.status !== "done";
+
+  return (
+    <section className="progress" aria-busy={!failed && !pollError}>
+      <h1>분석 진행 상황</h1>
+      {job && <p className="progress-url break">{job.url}</p>}
+      <Summary job={job} pollError={pollError} finished={states.filter((state) => state === "done").length} />
+      {job?.status === "queued" && (
+        <p className="muted">앞선 분석이 끝나면 시작합니다. 분석은 한 번에 하나씩 진행됩니다.</p>
+      )}
+      <StepList states={states} />
+      <Alerts job={job} pollError={pollError} resultError={resultError} />
+      {loadingResult && <p className="muted">결과를 불러오는 중…</p>}
+      {waiting && (
+        <p className="muted progress-hint">
+          분석에는 몇 분 이상 걸릴 수 있습니다. 이 주소를 열어 두면 다시 확인할 수 있습니다(서버를 다시 시작하면
+          작업 목록은 사라집니다).
+        </p>
+      )}
+      <dl className="meta">
+        <dt>작업</dt>
+        <dd className="break">{jobId}</dd>
+        {job && (
+          <>
+            <dt>시작</dt>
+            <dd>{formatDateTime(job.created_at)}</dd>
+          </>
+        )}
+      </dl>
+      <button type="button" className="secondary" onClick={onBack}>
+        다른 URL 분석
+      </button>
+    </section>
+  );
+}

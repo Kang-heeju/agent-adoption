@@ -1,0 +1,66 @@
+/* 색·글자 토큰. 차트 색은 dataviz 규칙으로 고르고 검증한 값이다:
+   - 파랑 한 색(--read)이 "에이전트에게 닿는 것"을 뜻한다. 옅은 단계(--read-soft)는 비교 기준·중간 상태.
+   - 상태색(좋음·경고·치명)은 진단과 검사 결과에만 쓰고, 항상 아이콘·글자와 함께 쓴다.
+   - 글자는 차트 색을 입지 않는다. */
+:root {
+  color-scheme: light;
+  --paper: #f7f9fc;
+  --raised: #ffffff;
+  --ink: #0f1b2d;
+  --ink-2: #46536a;
+  --muted: #5f6b80;
+  --rule: #dde3ec;
+  --rule-strong: #c3ccd9;
+  --wash: #eaeef4;
+
+  --read: #2a78d6;
+  --read-soft: #6da7ec;
+  --read-wash: #d9e7f9;
+  --on-read: #ffffff;
+  --on-soft: #0f1b2d;
+  --link: #1c5cab;
+
+  --good: #0ca30c;
+  --good-ink: #006300;
+  --good-wash: #e6f5e6;
+  --warn: #fab219;
+  --warn-ink: #7a4f00;
+  --warn-wash: #fdf3d7;
+  --crit: #d03b3b;
+  --crit-ink: #b02a2a;
+  --crit-wash: #fdecec;
+
+  --shadow: 0 12px 32px rgba(15, 27, 45, 0.14);
+  --radius: 6px;
+  --font: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #10141b;
+    --raised: #181d27;
+    --ink: #e8ecf3;
+    --ink-2: #b3bccb;
+    --muted: #8a93a3;
+    --rule: #262d3a;
+    --rule-strong: #3a4455;
+    --wash: #1c222d;
+
+    --read: #3987e5;
+    --read-soft: #184f95;
+    --read-wash: #1a2c47;
+    --on-read: #ffffff;
+    --on-soft: #e8ecf3;
+    --link: #86b6ef;
+
+    --good-ink: #7fd07f;
+    --good-wash: #132613;
+    --warn-ink: #fab219;
+    --warn-wash: #2b2412;
+    --crit-ink: #f0a5a5;
+    --crit-wash: #2b1717;
+
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+}

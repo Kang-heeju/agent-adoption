@@ -1,0 +1,397 @@
+/* 리포트: 머리말, 핵심 지표 줄, 탭, 구역, 상세 패널 */
+.report {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.report-header {
+  padding: 2rem 0 1.5rem;
+}
+
+.report-header h1 {
+  max-width: 30em;
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+}
+
+.demo-badge {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 4px;
+  background: var(--warn-wash);
+  color: var(--warn-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.report-url {
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+}
+
+.report-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-top: 0.75rem;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.report-meta div {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.report-meta dt {
+  color: var(--muted);
+}
+
+/* 핵심 지표 줄: 카드 대신 괘선으로 나눈 한 줄 */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+
+.kpi + .kpi {
+  border-left: 1px solid var(--rule);
+}
+
+.kpi-button {
+  display: grid;
+  grid-template-rows: auto auto 1.25rem auto;
+  gap: 0.35rem;
+  width: 100%;
+  height: 100%;
+  padding: 1rem 1.25rem 1.1rem;
+  text-align: left;
+}
+
+.kpi-button:hover {
+  background: var(--wash);
+}
+
+.kpi-label {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.kpi-value {
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.kpi-visual {
+  display: flex;
+  align-items: center;
+}
+
+.kpi-visual > * {
+  flex: 1;
+}
+
+.kpi-note {
+  min-height: 1.3em;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 900px) {
+  .kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpi:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .kpi:nth-child(n + 3) {
+    border-top: 1px solid var(--rule);
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kpi + .kpi {
+    border-top: 1px solid var(--rule);
+    border-left: 0;
+  }
+
+  .kpi-button {
+    padding-right: 0;
+    padding-left: 0;
+  }
+}
+
+/* 탭 */
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  gap: 1.75rem;
+  margin-top: 1.5rem;
+  border-bottom: 1px solid var(--rule-strong);
+  background: var(--paper);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  flex: none;
+  padding: 0.75rem 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab[aria-selected="true"] {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.report-body {
+  scroll-margin-top: 3rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.tab-panel:focus-visible {
+  outline-offset: 4px;
+}
+
+/* 구역 */
+.sect {
+  padding: 1.75rem 0 2rem;
+}
+
+.sect + .sect {
+  border-top: 1px solid var(--rule);
+}
+
+.sect-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.sect-heading {
+  flex: 1 1 20rem;
+}
+
+.sect h2 {
+  font-size: 1.125rem;
+}
+
+.sect h3 {
+  font-size: 0.9375rem;
+}
+
+.sect-desc {
+  max-width: 44em;
+  margin-top: 0.3rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  word-break: keep-all;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.filter-status {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.footnote {
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.jump {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+
+/* 개요 */
+.numbers {
+  padding: 1.5rem 0 2rem;
+  overflow-x: auto;
+}
+
+.numbers-table th[scope="row"] {
+  color: var(--ink-2);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.numbers-table td {
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.overview-grid {
+  display: grid;
+  gap: 0 3.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+@media (min-width: 860px) {
+  .overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .overview-grid .sect:nth-child(2) {
+    border-top: 0;
+  }
+}
+
+.cause-list li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.cause-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.1rem 1rem;
+  width: 100%;
+  padding: 0.6rem 0.25rem;
+  text-align: left;
+}
+
+.cause-row:hover {
+  background: var(--wash);
+}
+
+.cause-row .cause {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cause-row-count {
+  font-weight: 600;
+}
+
+.cause-row-facts {
+  grid-column: 1 / -1;
+  padding-left: 1.025rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.top-findings li {
+  padding: 0.75rem 0;
+}
+
+.top-findings li:first-child {
+  padding-top: 0;
+}
+
+.top-findings li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.top-finding-message {
+  margin-top: 0.4rem;
+  font-weight: 600;
+  word-break: keep-all;
+}
+
+.top-finding-rx {
+  margin-top: 0.2rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.effect-list li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 0;
+}
+
+.effect-label {
+  font-weight: 600;
+}
+
+.effect-notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin-top: 0.75rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+/* 큰 숫자 한 개 + 설명 */
+.stat-split,
+.stat-pair {
+  display: grid;
+  gap: 1.5rem 3.5rem;
+}
+
+@media (min-width: 760px) {
+  .stat-split {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+
+  .stat-pair {
+    grid-template-columns: repeat(2, minmax(0, 16rem));
+  }
+}
+
+.headline-label {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.headline-value {
+  font-size: 3.25rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.headline-note {
+  margin-top: 0.25rem;
+  color: var(--ink-2);
+}
+
+.headline-meta {
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}

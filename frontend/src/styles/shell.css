@@ -1,0 +1,334 @@
+/* 앱 틀, 입력 화면, 진행 화면 */
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding: 0.875rem 20px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.brand-mark {
+  fill: none;
+  stroke: var(--read);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.brand-sub {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.app-main {
+  padding: 0 20px 5rem;
+}
+
+/* 입력 화면 */
+.submit {
+  display: grid;
+  gap: 3rem 4rem;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-top: clamp(2rem, 7vw, 5rem);
+}
+
+.submit h1 {
+  max-width: 14em;
+  font-size: clamp(1.75rem, 1.15rem + 2.6vw, 2.875rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.submit-lede {
+  max-width: 34em;
+  margin-top: 1.25rem;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  word-break: keep-all;
+}
+
+.submit-form {
+  max-width: 36rem;
+  margin-top: 2rem;
+}
+
+.submit-form label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.input-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.input-row input {
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--ink);
+  font: inherit;
+}
+
+.input-row input::placeholder {
+  color: var(--muted);
+}
+
+.input-row input[aria-invalid="true"] {
+  border-color: var(--crit);
+}
+
+.submit-demo {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.submit-figure {
+  align-self: end;
+}
+
+.submit-figure figcaption {
+  margin-top: 0.875rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.submit-steps {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  counter-reset: step;
+}
+
+.submit-steps li {
+  padding-top: 1rem;
+  border-top: 1px solid var(--ink);
+  counter-increment: step;
+}
+
+.submit-steps h2 {
+  font-size: 1rem;
+}
+
+.submit-steps h2::before {
+  content: counter(step);
+  margin-right: 0.6rem;
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.submit-steps p {
+  margin-top: 0.4rem;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  word-break: keep-all;
+}
+
+@media (min-width: 900px) {
+  .submit {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+
+  .submit-steps {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .input-row {
+    flex-direction: column;
+  }
+}
+
+/* 진행 화면 */
+.progress {
+  max-width: 640px;
+  margin: 0 auto;
+  padding-top: clamp(1.5rem, 5vw, 3.5rem);
+}
+
+.progress h1 {
+  font-size: 1.5rem;
+}
+
+.progress-url {
+  margin-top: 0.4rem;
+  color: var(--ink-2);
+}
+
+.progress-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+
+.progress-count {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.progress-bar {
+  height: 6px;
+  margin: 0.5rem 0 1.25rem;
+  border-radius: 3px;
+  background: var(--wash);
+  overflow: hidden;
+}
+
+.progress-bar span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transition: width 0.4s ease;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.status::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--rule-strong);
+}
+
+.status-running::before {
+  background: var(--read);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.status-done::before {
+  background: var(--good);
+}
+
+.status-failed::before {
+  background: var(--crit);
+}
+
+.steps {
+  margin: 1rem 0 1.5rem;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  color: var(--muted);
+}
+
+/* 단계를 잇는 세로줄 */
+.step + .step::before {
+  content: "";
+  position: absolute;
+  top: -0.5rem;
+  left: calc(0.625rem - 0.5px);
+  width: 1px;
+  height: 1rem;
+  background: var(--rule-strong);
+}
+
+.step-dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 50%;
+  font-size: 0.75rem;
+}
+
+.step-label {
+  flex: 1;
+}
+
+.step-state {
+  font-size: 0.8125rem;
+}
+
+.step-done {
+  color: var(--ink-2);
+}
+
+.step-done .step-dot {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.step-current {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.step-current .step-dot {
+  border-color: var(--read);
+}
+
+.step-current .step-dot::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--read);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.step-failed {
+  color: var(--ink);
+}
+
+.step-failed .step-dot {
+  border-color: var(--crit);
+  background: var(--crit);
+  color: #ffffff;
+}
+
+.step-failed .step-state {
+  color: var(--crit-ink);
+  font-weight: 600;
+}
+
+.progress-hint {
+  margin-bottom: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.progress .meta {
+  margin: 1.25rem 0;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}

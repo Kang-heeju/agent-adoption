@@ -1,0 +1,273 @@
+/* 채택률: 질의와 시행 */
+.query {
+  padding: 1.25rem 0 1.5rem;
+}
+
+.query + .query {
+  border-top: 1px solid var(--rule);
+}
+
+.query-title {
+  margin-bottom: 0.6rem;
+  font-size: 1rem;
+}
+
+.query-rates {
+  --meter-name: 4.5rem;
+  --meter-value: 15rem;
+  max-width: 56rem;
+}
+
+.query-rates .meter-host {
+  min-height: 1.875rem;
+}
+
+.trial-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 1rem;
+}
+
+.trial {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.trial-adopted {
+  background: var(--read);
+  color: var(--on-read);
+}
+
+.trial-visited {
+  background: var(--read-soft);
+  color: var(--on-soft);
+}
+
+.trial-skipped {
+  border: 1.5px solid var(--rule-strong);
+  color: var(--muted);
+}
+
+.trial[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.trial-hint {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.trial-path {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.4rem 1.25rem;
+  max-width: 52rem;
+  margin-top: 0.9rem;
+  padding: 0.9rem 1rem;
+  border-left: 3px solid var(--ink);
+  background: var(--wash);
+}
+
+.trial-path dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.85;
+}
+
+.trial-path ol {
+  list-style: decimal;
+  padding-left: 1.2rem;
+}
+
+.page {
+  overflow-wrap: anywhere;
+}
+
+.page-ours {
+  font-weight: 600;
+}
+
+.page .tag {
+  margin-left: 0.4rem;
+  background: var(--raised);
+}
+
+/* 개선 효과 */
+.invariance-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+
+.fixes {
+  border-top: 1px solid var(--rule);
+}
+
+.fix {
+  padding: 0.9rem 0.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.fix-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.fix-chars {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.fix-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.fact-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--raised);
+  font-weight: 500;
+}
+
+.fact-chip:hover,
+.fact-chip[aria-expanded="true"] {
+  border-color: var(--ink);
+}
+
+.fact-chip[aria-expanded="true"] {
+  background: var(--read-wash);
+}
+
+.fact-chip-score {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.sect .skipped {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.fixes + h3 {
+  margin: 1.25rem 0 0.4rem;
+}
+
+.skipped strong {
+  margin-right: 0.6rem;
+  font-weight: 500;
+}
+
+.test-row,
+.test-axis {
+  display: grid;
+  grid-template-columns: minmax(9rem, 16rem) minmax(8rem, 1fr) 12.5rem 11rem 10.5rem;
+  align-items: center;
+  gap: 0.2rem 1.25rem;
+}
+
+.test-axis .percent-axis {
+  grid-column: 2;
+}
+
+.tests {
+  border-top: 1px solid var(--rule);
+}
+
+.test-row {
+  padding: 0.75rem 0.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.test-name {
+  font-weight: 600;
+}
+
+.test-query {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.test-flips,
+.test-p {
+  font-size: 0.875rem;
+}
+
+.test-verdict {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.test-verdict.significant {
+  color: var(--good-ink);
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  .test-axis {
+    display: none;
+  }
+
+  .test-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .test-name,
+  .test-row .dumbbell {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 좁은 화면에서는 표를 옆으로 민다 */
+@media (max-width: 760px) {
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .lanes,
+  .fact-table {
+    min-width: 40rem;
+  }
+
+  .meter-list li,
+  .meter-axis {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .meter-list .meter-host {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .meter-axis {
+    display: none;
+  }
+
+  .effect-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .effect-list .dumbbell {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

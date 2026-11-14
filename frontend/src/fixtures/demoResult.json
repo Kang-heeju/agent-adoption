@@ -1,0 +1,1678 @@
+{
+  "schema_version": "0.4.0",
+  "run_id": "demo-ns200-20261110",
+  "url": "https://shop.example.com/products/ns-200",
+  "created_at": "2026-11-10T06:42:13Z",
+  "snapshot": {
+    "schema_version": "0.4.0",
+    "snapshot_id": "demo-ns200-20261110",
+    "url": "https://shop.example.com/products/ns-200",
+    "collected_at": "2026-11-10T06:20:05Z",
+    "raw": {
+      "requested_url": "https://shop.example.com/products/ns-200",
+      "final_url": "https://shop.example.com/products/ns-200",
+      "profile": "claude-user",
+      "user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +Claude-User@anthropic.com)",
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "encoding": "utf-8",
+      "elapsed_ms": 412,
+      "body_bytes": 284310,
+      "blocked": false,
+      "block_reason": null,
+      "error": null,
+      "html_file": "raw.html"
+    },
+    "rendered": {
+      "final_url": "https://shop.example.com/products/ns-200",
+      "title": "누리사운드 NS-200 블루투스 스피커 | 예시 쇼핑몰",
+      "status_code": 200,
+      "text_chars": 12480,
+      "scrolled_to_bottom": true,
+      "html_file": "rendered.html",
+      "text_file": "rendered.txt",
+      "screenshot_file": "screenshot.png",
+      "error": null
+    },
+    "webfetch": {
+      "mode": "full",
+      "used_mode": "full",
+      "original_chars": 36200,
+      "output_chars": 30000,
+      "truncated": true,
+      "max_chars": 30000,
+      "markdown_file": "webfetch.md",
+      "error": null
+    },
+    "robots_txt": {
+      "url": "https://shop.example.com/robots.txt",
+      "status_code": 200,
+      "content_type": "text/plain",
+      "found": true,
+      "file": "robots.txt",
+      "truncated": false,
+      "error": null
+    },
+    "llms_txt": {
+      "url": "https://shop.example.com/llms.txt",
+      "status_code": 404,
+      "content_type": "text/html",
+      "found": false,
+      "file": null,
+      "truncated": false,
+      "error": null
+    }
+  },
+  "static_check": {
+    "findings": [
+      {
+        "code": "js_dependent",
+        "stage": "js_dependent",
+        "severity": "critical",
+        "message": "원본 HTML에 보이는 글자가 렌더링 화면의 43%뿐입니다. 나머지는 JavaScript가 그려서 에이전트에게 보이지 않습니다.",
+        "evidence": "원본 5,310자 / 렌더링 12,480자 (공백 제외)",
+        "recommendation": "가격·옵션·스펙을 서버 렌더링(SSR)이나 정적 HTML로 원본에 포함하세요. JavaScript를 실행하지 않는 에이전트는 지금 이 정보를 보지 못합니다."
+      },
+      {
+        "code": "truncated",
+        "stage": "truncated",
+        "severity": "warning",
+        "message": "변환 결과 36,200자 중 앞 30,000자(83%)만 에이전트에게 전달됩니다.",
+        "evidence": null,
+        "recommendation": "가격·배송·주요 스펙을 페이지 앞쪽에 두고, 앞부분의 긴 메뉴·카테고리 목록을 줄이세요. 에이전트는 앞에서부터 일정 길이만 읽습니다."
+      },
+      {
+        "code": "facts_js_dependent",
+        "stage": "js_dependent",
+        "severity": "critical",
+        "message": "JavaScript로만 표시되는 정답 정보 2개",
+        "evidence": "판매가(89,000원), 정가(119,000원)",
+        "recommendation": "가격·옵션·스펙을 서버 렌더링(SSR)이나 정적 HTML로 원본에 포함하세요. JavaScript를 실행하지 않는 에이전트는 지금 이 정보를 보지 못합니다."
+      },
+      {
+        "code": "facts_image_only",
+        "stage": "lost_in_conversion",
+        "severity": "critical",
+        "message": "이미지 안에만 있는 정답 정보 2개",
+        "evidence": "블루투스 버전(5.3), 재생 시간(최대 20시간)",
+        "recommendation": "이미지 속 스펙·가격·배송 정보를 텍스트 표로 함께 제공하거나 이미지 alt에 적으세요."
+      },
+      {
+        "code": "facts_lost_in_conversion",
+        "stage": "lost_in_conversion",
+        "severity": "critical",
+        "message": "마크다운 변환에서 빠지는 정답 정보 1개",
+        "evidence": "보증 기간(1년)",
+        "recommendation": "상품 정보를 본문 영역(<main>, <article>)의 일반 텍스트나 표로 두고, 메뉴·추천 목록 같은 반복 영역과 구분하세요."
+      },
+      {
+        "code": "facts_truncated",
+        "stage": "truncated",
+        "severity": "critical",
+        "message": "길이 제한으로 잘리는 정답 정보 1개",
+        "evidence": "색상 옵션(차콜, 크림)",
+        "recommendation": "가격·배송·주요 스펙을 페이지 앞쪽에 두고, 앞부분의 긴 메뉴·카테고리 목록을 줄이세요. 에이전트는 앞에서부터 일정 길이만 읽습니다."
+      },
+      {
+        "code": "jsonld_product",
+        "stage": "lighthouse_like",
+        "severity": "warning",
+        "message": "JSON-LD 상품 정보 (이름·가격): Product JSON-LD 없음",
+        "evidence": null,
+        "recommendation": "schema.org Product JSON-LD를 원본 HTML에 넣고 name, offers.price, offers.priceCurrency를 채우세요. JavaScript로 삽입하면 에이전트는 보지 못합니다."
+      },
+      {
+        "code": "image_alt",
+        "stage": "lighthouse_like",
+        "severity": "warning",
+        "message": "이미지 alt: 상품 이미지 12개 중 9개에 alt 없음",
+        "evidence": null,
+        "recommendation": "상품 이미지마다 무엇을 보여주는지 alt로 설명하세요 (장식 이미지만 alt=\"\")."
+      },
+      {
+        "code": "llms_txt",
+        "stage": "lighthouse_like",
+        "severity": "info",
+        "message": "llms.txt: 없음 (404)",
+        "evidence": null,
+        "recommendation": "사이트 루트에 llms.txt로 사이트 소개와 주요 페이지를 정리할 수 있습니다. 아직 표준이 아니고 효과도 검증되지 않아 참고 항목입니다."
+      }
+    ],
+    "checklist": [
+      {
+        "code": "jsonld_product",
+        "label": "JSON-LD 상품 정보 (이름·가격)",
+        "passed": false,
+        "detail": "Product JSON-LD 없음"
+      },
+      {
+        "code": "image_alt",
+        "label": "이미지 alt",
+        "passed": false,
+        "detail": "상품 이미지 12개 중 9개에 alt 없음"
+      },
+      {
+        "code": "title",
+        "label": "페이지 제목 (<title>)",
+        "passed": true,
+        "detail": "누리사운드 NS-200 블루투스 스피커 | 예시 쇼핑몰"
+      },
+      {
+        "code": "meta_description",
+        "label": "meta description",
+        "passed": true,
+        "detail": "62자"
+      },
+      {
+        "code": "robots_ai",
+        "label": "robots.txt: AI 검색·사용자 에이전트 허용",
+        "passed": true,
+        "detail": "AI 에이전트 차단 규칙 없음"
+      },
+      {
+        "code": "llms_txt",
+        "label": "llms.txt",
+        "passed": null,
+        "detail": "없음 (404). 효과가 검증되지 않아 판단하지 않음"
+      }
+    ],
+    "metrics": {
+      "rendered_text_chars": 12480,
+      "raw_text_chars": 5310,
+      "converted_chars": 4620,
+      "webfetch_chars": 3980
+    },
+    "fact_locations": [
+      {
+        "fact_key": "product_name",
+        "in_webfetch": true,
+        "in_full_conversion": true,
+        "in_raw_text": true,
+        "in_raw_source": true,
+        "in_rendered_text": true,
+        "cause": "delivered"
+      },
+      {
+        "fact_key": "sale_price",
+        "in_webfetch": false,
+        "in_full_conversion": false,
+        "in_raw_text": false,
+        "in_raw_source": true,
+        "in_rendered_text": true,
+        "cause": "js_dependent"
+      },
+      {
+        "fact_key": "list_price",
+        "in_webfetch": false,
+        "in_full_conversion": false,
+        "in_raw_text": false,
+        "in_raw_source": true,
+        "in_rendered_text": true,
+        "cause": "js_dependent"
+      },
+      {
+        "fact_key": "shipping_fee",
+        "in_webfetch": true,
+        "in_full_conversion": true,
+        "in_raw_text": true,
+        "in_raw_source": true,
+        "in_rendered_text": true,
+        "cause": "delivered"
+      },
+      {
+        "fact_key": "bluetooth_version",
+        "in_webfetch": false,
+        "in_full_conversion": false,
+        "in_raw_text": false,
+        "in_raw_source": false,
+        "in_rendered_text": false,
+        "cause": "image_only"
+      },
+      {
+        "fact_key": "battery_life",
+        "in_webfetch": false,
+        "in_full_conversion": false,
+        "in_raw_text": false,
+        "in_raw_source": false,
+        "in_rendered_text": false,
+        "cause": "image_only"
+      },
+      {
+        "fact_key": "color_options",
+        "in_webfetch": false,
+        "in_full_conversion": true,
+        "in_raw_text": true,
+        "in_raw_source": true,
+        "in_rendered_text": true,
+        "cause": "truncated"
+      },
+      {
+        "fact_key": "waterproof",
+        "in_webfetch": true,
+        "in_full_conversion": true,
+        "in_raw_text": true,
+        "in_raw_source": true,
+        "in_rendered_text": true,
+        "cause": "delivered"
+      },
+      {
+        "fact_key": "weight",
+        "in_webfetch": true,
+        "in_full_conversion": true,
+        "in_raw_text": true,
+        "in_raw_source": true,
+        "in_rendered_text": true,
+        "cause": "delivered"
+      },
+      {
+        "fact_key": "warranty",
+        "in_webfetch": false,
+        "in_full_conversion": false,
+        "in_raw_text": true,
+        "in_raw_source": true,
+        "in_rendered_text": true,
+        "cause": "lost_in_conversion"
+      }
+    ]
+  },
+  "ground_truth": {
+    "url": "https://shop.example.com/products/ns-200",
+    "facts": [
+      {
+        "key": "product_name",
+        "label": "상품명",
+        "value": "누리사운드 NS-200 블루투스 스피커",
+        "category": "name",
+        "question": "이 상품의 정확한 상품명은?",
+        "from_image": false,
+        "reviewed": true
+      },
+      {
+        "key": "sale_price",
+        "label": "판매가",
+        "value": "89,000원",
+        "category": "price",
+        "question": "이 상품의 현재 판매가는?",
+        "from_image": false,
+        "reviewed": true
+      },
+      {
+        "key": "list_price",
+        "label": "정가",
+        "value": "119,000원",
+        "category": "price",
+        "question": "할인 전 정가는?",
+        "from_image": false,
+        "reviewed": true
+      },
+      {
+        "key": "shipping_fee",
+        "label": "배송비",
+        "value": "무료배송",
+        "category": "shipping",
+        "question": "배송비는 얼마인가?",
+        "from_image": false,
+        "reviewed": true
+      },
+      {
+        "key": "bluetooth_version",
+        "label": "블루투스 버전",
+        "value": "5.3",
+        "category": "spec",
+        "question": "블루투스 버전은?",
+        "from_image": true,
+        "reviewed": true
+      },
+      {
+        "key": "battery_life",
+        "label": "재생 시간",
+        "value": "최대 20시간",
+        "category": "spec",
+        "question": "배터리 재생 시간은?",
+        "from_image": true,
+        "reviewed": true
+      },
+      {
+        "key": "color_options",
+        "label": "색상 옵션",
+        "value": "차콜, 크림",
+        "category": "option",
+        "question": "선택할 수 있는 색상은?",
+        "from_image": false,
+        "reviewed": true
+      },
+      {
+        "key": "waterproof",
+        "label": "방수 등급",
+        "value": "IPX7",
+        "category": "spec",
+        "question": "방수 등급은?",
+        "from_image": false,
+        "reviewed": true
+      },
+      {
+        "key": "weight",
+        "label": "무게",
+        "value": "540g",
+        "category": "spec",
+        "question": "제품 무게는?",
+        "from_image": false,
+        "reviewed": true
+      },
+      {
+        "key": "warranty",
+        "label": "보증 기간",
+        "value": "1년",
+        "category": "other",
+        "question": "무상 보증 기간은?",
+        "from_image": false,
+        "reviewed": true
+      }
+    ],
+    "extractor_model": "claude-sonnet-4-6",
+    "usage": {
+      "model": "claude-sonnet-4-6",
+      "calls": 1,
+      "input_tokens": 18200,
+      "output_tokens": 900,
+      "cost_usd": 0.07
+    }
+  },
+  "baseline": {
+    "accuracy": {
+      "model": "claude-haiku-4-5",
+      "trials": 2,
+      "items": [
+        {
+          "fact_key": "product_name",
+          "trial": 0,
+          "question": "이 상품의 정확한 상품명은?",
+          "expected": "누리사운드 NS-200 블루투스 스피커",
+          "answered": "누리사운드 NS-200 블루투스 스피커",
+          "correct": true,
+          "cause": "delivered"
+        },
+        {
+          "fact_key": "product_name",
+          "trial": 1,
+          "question": "이 상품의 정확한 상품명은?",
+          "expected": "누리사운드 NS-200 블루투스 스피커",
+          "answered": "누리사운드 NS-200 블루투스 스피커",
+          "correct": true,
+          "cause": "delivered"
+        },
+        {
+          "fact_key": "sale_price",
+          "trial": 0,
+          "question": "이 상품의 현재 판매가는?",
+          "expected": "89,000원",
+          "answered": null,
+          "correct": false,
+          "cause": "js_dependent"
+        },
+        {
+          "fact_key": "sale_price",
+          "trial": 1,
+          "question": "이 상품의 현재 판매가는?",
+          "expected": "89,000원",
+          "answered": null,
+          "correct": false,
+          "cause": "js_dependent"
+        },
+        {
+          "fact_key": "list_price",
+          "trial": 0,
+          "question": "할인 전 정가는?",
+          "expected": "119,000원",
+          "answered": null,
+          "correct": false,
+          "cause": "js_dependent"
+        },
+        {
+          "fact_key": "list_price",
+          "trial": 1,
+          "question": "할인 전 정가는?",
+          "expected": "119,000원",
+          "answered": null,
+          "correct": false,
+          "cause": "js_dependent"
+        },
+        {
+          "fact_key": "shipping_fee",
+          "trial": 0,
+          "question": "배송비는 얼마인가?",
+          "expected": "무료배송",
+          "answered": "무료배송",
+          "correct": true,
+          "cause": "delivered"
+        },
+        {
+          "fact_key": "shipping_fee",
+          "trial": 1,
+          "question": "배송비는 얼마인가?",
+          "expected": "무료배송",
+          "answered": "무료배송",
+          "correct": true,
+          "cause": "delivered"
+        },
+        {
+          "fact_key": "bluetooth_version",
+          "trial": 0,
+          "question": "블루투스 버전은?",
+          "expected": "5.3",
+          "answered": "5.0",
+          "correct": false,
+          "cause": "image_only"
+        },
+        {
+          "fact_key": "bluetooth_version",
+          "trial": 1,
+          "question": "블루투스 버전은?",
+          "expected": "5.3",
+          "answered": null,
+          "correct": false,
+          "cause": "image_only"
+        },
+        {
+          "fact_key": "battery_life",
+          "trial": 0,
+          "question": "배터리 재생 시간은?",
+          "expected": "최대 20시간",
+          "answered": null,
+          "correct": false,
+          "cause": "image_only"
+        },
+        {
+          "fact_key": "battery_life",
+          "trial": 1,
+          "question": "배터리 재생 시간은?",
+          "expected": "최대 20시간",
+          "answered": null,
+          "correct": false,
+          "cause": "image_only"
+        },
+        {
+          "fact_key": "color_options",
+          "trial": 0,
+          "question": "선택할 수 있는 색상은?",
+          "expected": "차콜, 크림",
+          "answered": "차콜",
+          "correct": false,
+          "cause": "truncated"
+        },
+        {
+          "fact_key": "color_options",
+          "trial": 1,
+          "question": "선택할 수 있는 색상은?",
+          "expected": "차콜, 크림",
+          "answered": null,
+          "correct": false,
+          "cause": "truncated"
+        },
+        {
+          "fact_key": "waterproof",
+          "trial": 0,
+          "question": "방수 등급은?",
+          "expected": "IPX7",
+          "answered": "IPX7",
+          "correct": true,
+          "cause": "delivered"
+        },
+        {
+          "fact_key": "waterproof",
+          "trial": 1,
+          "question": "방수 등급은?",
+          "expected": "IPX7",
+          "answered": "IPX7",
+          "correct": true,
+          "cause": "delivered"
+        },
+        {
+          "fact_key": "weight",
+          "trial": 0,
+          "question": "제품 무게는?",
+          "expected": "540g",
+          "answered": "540g",
+          "correct": true,
+          "cause": "delivered"
+        },
+        {
+          "fact_key": "weight",
+          "trial": 1,
+          "question": "제품 무게는?",
+          "expected": "540g",
+          "answered": "450g",
+          "correct": false,
+          "cause": "delivered"
+        },
+        {
+          "fact_key": "warranty",
+          "trial": 0,
+          "question": "무상 보증 기간은?",
+          "expected": "1년",
+          "answered": null,
+          "correct": false,
+          "cause": "lost_in_conversion"
+        },
+        {
+          "fact_key": "warranty",
+          "trial": 1,
+          "question": "무상 보증 기간은?",
+          "expected": "1년",
+          "answered": null,
+          "correct": false,
+          "cause": "lost_in_conversion"
+        }
+      ],
+      "accuracy": 0.35,
+      "usage": {
+        "model": "claude-haiku-4-5",
+        "calls": 20,
+        "input_tokens": 98400,
+        "output_tokens": 2100,
+        "cost_usd": 0.11
+      },
+      "errors": []
+    },
+    "adoption": [
+      {
+        "model": "claude-haiku-4-5",
+        "query": "10만원 이하 방수 블루투스 스피커 추천해줘",
+        "trials": 6,
+        "selected": 1,
+        "visited": 4,
+        "adoption_rate": 0.16666666666666666,
+        "visit_rate": 0.6666666666666666,
+        "ci_low": 0.0301,
+        "ci_high": 0.5635,
+        "runs": [
+          {
+            "trial": 0,
+            "target_position": 1,
+            "opened": [
+              "https://shop.example.com/products/ns-200",
+              "https://store-a.example.org/speaker/sx10"
+            ],
+            "recommended_url": "https://store-a.example.org/speaker/sx10",
+            "adopted": false,
+            "visited": true,
+            "reason": "이 페이지에서 가격을 찾지 못해 예산 조건을 확인할 수 없음",
+            "calls": 3
+          },
+          {
+            "trial": 1,
+            "target_position": 3,
+            "opened": [
+              "https://store-a.example.org/speaker/sx10",
+              "https://store-b.example.net/item/9921"
+            ],
+            "recommended_url": "https://store-b.example.net/item/9921",
+            "adopted": false,
+            "visited": false,
+            "reason": "앞선 결과에서 조건에 맞는 상품을 먼저 찾음",
+            "calls": 3
+          },
+          {
+            "trial": 2,
+            "target_position": 5,
+            "opened": [
+              "https://shop.example.com/products/ns-200",
+              "https://store-a.example.org/speaker/sx10",
+              "https://store-b.example.net/item/9921",
+              "https://store-c.example.com/p/boom-mini"
+            ],
+            "recommended_url": "https://shop.example.com/products/ns-200",
+            "adopted": true,
+            "visited": true,
+            "reason": "방수 등급(IPX7)과 무료배송이 조건에 맞음",
+            "calls": 5
+          },
+          {
+            "trial": 3,
+            "target_position": 2,
+            "opened": [
+              "https://shop.example.com/products/ns-200",
+              "https://store-a.example.org/speaker/sx10"
+            ],
+            "recommended_url": "https://store-a.example.org/speaker/sx10",
+            "adopted": false,
+            "visited": true,
+            "reason": "이 페이지에서 가격을 찾지 못해 예산 조건을 확인할 수 없음",
+            "calls": 3
+          },
+          {
+            "trial": 4,
+            "target_position": 4,
+            "opened": [
+              "https://store-a.example.org/speaker/sx10",
+              "https://store-b.example.net/item/9921"
+            ],
+            "recommended_url": "https://store-b.example.net/item/9921",
+            "adopted": false,
+            "visited": false,
+            "reason": "검색 결과 요약만으로는 조건에 맞는지 알 수 없어 열어 보지 않음",
+            "calls": 3
+          },
+          {
+            "trial": 5,
+            "target_position": 1,
+            "opened": [
+              "https://shop.example.com/products/ns-200",
+              "https://store-a.example.org/speaker/sx10",
+              "https://store-b.example.net/item/9921",
+              "https://store-c.example.com/p/boom-mini"
+            ],
+            "recommended_url": "https://store-c.example.com/p/boom-mini",
+            "adopted": false,
+            "visited": true,
+            "reason": "스펙이 표로 정리된 다른 상품이 비교하기 쉬움",
+            "calls": 5
+          }
+        ],
+        "usage": {
+          "model": "claude-haiku-4-5",
+          "calls": 30,
+          "input_tokens": 412000,
+          "output_tokens": 9800,
+          "cost_usd": 0.46
+        },
+        "errors": []
+      },
+      {
+        "model": "claude-haiku-4-5",
+        "query": "캠핑용 휴대 스피커 추천해줘",
+        "trials": 6,
+        "selected": 0,
+        "visited": 2,
+        "adoption_rate": 0.0,
+        "visit_rate": 0.3333333333333333,
+        "ci_low": 0.0,
+        "ci_high": 0.3903,
+        "runs": [
+          {
+            "trial": 0,
+            "target_position": 1,
+            "opened": [
+              "https://store-a.example.org/speaker/sx10"
+            ],
+            "recommended_url": "https://store-a.example.org/speaker/sx10",
+            "adopted": false,
+            "visited": false,
+            "reason": "검색 결과 요약만으로는 조건에 맞는지 알 수 없어 열어 보지 않음",
+            "calls": 2
+          },
+          {
+            "trial": 1,
+            "target_position": 3,
+            "opened": [
+              "https://shop.example.com/products/ns-200",
+              "https://store-a.example.org/speaker/sx10",
+              "https://store-b.example.net/item/9921"
+            ],
+            "recommended_url": "https://store-b.example.net/item/9921",
+            "adopted": false,
+            "visited": true,
+            "reason": "방수 등급은 맞지만 가격과 재생 시간이 확인되지 않음",
+            "calls": 4
+          },
+          {
+            "trial": 2,
+            "target_position": 5,
+            "opened": [
+              "https://store-a.example.org/speaker/sx10",
+              "https://store-b.example.net/item/9921",
+              "https://store-c.example.com/p/boom-mini"
+            ],
+            "recommended_url": "https://store-c.example.com/p/boom-mini",
+            "adopted": false,
+            "visited": false,
+            "reason": "검색 결과 요약만으로는 조건에 맞는지 알 수 없어 열어 보지 않음",
+            "calls": 4
+          },
+          {
+            "trial": 3,
+            "target_position": 2,
+            "opened": [
+              "https://store-a.example.org/speaker/sx10"
+            ],
+            "recommended_url": "https://store-a.example.org/speaker/sx10",
+            "adopted": false,
+            "visited": false,
+            "reason": "앞선 결과에서 조건에 맞는 상품을 먼저 찾음",
+            "calls": 2
+          },
+          {
+            "trial": 4,
+            "target_position": 4,
+            "opened": [
+              "https://shop.example.com/products/ns-200",
+              "https://store-a.example.org/speaker/sx10",
+              "https://store-b.example.net/item/9921"
+            ],
+            "recommended_url": "https://store-b.example.net/item/9921",
+            "adopted": false,
+            "visited": true,
+            "reason": "방수 등급은 맞지만 가격과 재생 시간이 확인되지 않음",
+            "calls": 4
+          },
+          {
+            "trial": 5,
+            "target_position": 1,
+            "opened": [
+              "https://store-a.example.org/speaker/sx10",
+              "https://store-b.example.net/item/9921",
+              "https://store-c.example.com/p/boom-mini"
+            ],
+            "recommended_url": "https://store-c.example.com/p/boom-mini",
+            "adopted": false,
+            "visited": false,
+            "reason": "앞선 결과에서 조건에 맞는 상품을 먼저 찾음",
+            "calls": 4
+          }
+        ],
+        "usage": {
+          "model": "claude-haiku-4-5",
+          "calls": 30,
+          "input_tokens": 412000,
+          "output_tokens": 9800,
+          "cost_usd": 0.44
+        },
+        "errors": []
+      }
+    ]
+  },
+  "comparison": {
+    "before": {
+      "accuracy": {
+        "model": "claude-haiku-4-5",
+        "trials": 2,
+        "items": [
+          {
+            "fact_key": "product_name",
+            "trial": 0,
+            "question": "이 상품의 정확한 상품명은?",
+            "expected": "누리사운드 NS-200 블루투스 스피커",
+            "answered": "누리사운드 NS-200 블루투스 스피커",
+            "correct": true,
+            "cause": "delivered"
+          },
+          {
+            "fact_key": "product_name",
+            "trial": 1,
+            "question": "이 상품의 정확한 상품명은?",
+            "expected": "누리사운드 NS-200 블루투스 스피커",
+            "answered": "누리사운드 NS-200 블루투스 스피커",
+            "correct": true,
+            "cause": "delivered"
+          },
+          {
+            "fact_key": "sale_price",
+            "trial": 0,
+            "question": "이 상품의 현재 판매가는?",
+            "expected": "89,000원",
+            "answered": null,
+            "correct": false,
+            "cause": "js_dependent"
+          },
+          {
+            "fact_key": "sale_price",
+            "trial": 1,
+            "question": "이 상품의 현재 판매가는?",
+            "expected": "89,000원",
+            "answered": null,
+            "correct": false,
+            "cause": "js_dependent"
+          },
+          {
+            "fact_key": "list_price",
+            "trial": 0,
+            "question": "할인 전 정가는?",
+            "expected": "119,000원",
+            "answered": null,
+            "correct": false,
+            "cause": "js_dependent"
+          },
+          {
+            "fact_key": "list_price",
+            "trial": 1,
+            "question": "할인 전 정가는?",
+            "expected": "119,000원",
+            "answered": null,
+            "correct": false,
+            "cause": "js_dependent"
+          },
+          {
+            "fact_key": "shipping_fee",
+            "trial": 0,
+            "question": "배송비는 얼마인가?",
+            "expected": "무료배송",
+            "answered": "무료배송",
+            "correct": true,
+            "cause": "delivered"
+          },
+          {
+            "fact_key": "shipping_fee",
+            "trial": 1,
+            "question": "배송비는 얼마인가?",
+            "expected": "무료배송",
+            "answered": "무료배송",
+            "correct": true,
+            "cause": "delivered"
+          },
+          {
+            "fact_key": "bluetooth_version",
+            "trial": 0,
+            "question": "블루투스 버전은?",
+            "expected": "5.3",
+            "answered": "5.0",
+            "correct": false,
+            "cause": "image_only"
+          },
+          {
+            "fact_key": "bluetooth_version",
+            "trial": 1,
+            "question": "블루투스 버전은?",
+            "expected": "5.3",
+            "answered": null,
+            "correct": false,
+            "cause": "image_only"
+          },
+          {
+            "fact_key": "battery_life",
+            "trial": 0,
+            "question": "배터리 재생 시간은?",
+            "expected": "최대 20시간",
+            "answered": null,
+            "correct": false,
+            "cause": "image_only"
+          },
+          {
+            "fact_key": "battery_life",
+            "trial": 1,
+            "question": "배터리 재생 시간은?",
+            "expected": "최대 20시간",
+            "answered": null,
+            "correct": false,
+            "cause": "image_only"
+          },
+          {
+            "fact_key": "color_options",
+            "trial": 0,
+            "question": "선택할 수 있는 색상은?",
+            "expected": "차콜, 크림",
+            "answered": "차콜",
+            "correct": false,
+            "cause": "truncated"
+          },
+          {
+            "fact_key": "color_options",
+            "trial": 1,
+            "question": "선택할 수 있는 색상은?",
+            "expected": "차콜, 크림",
+            "answered": null,
+            "correct": false,
+            "cause": "truncated"
+          },
+          {
+            "fact_key": "waterproof",
+            "trial": 0,
+            "question": "방수 등급은?",
+            "expected": "IPX7",
+            "answered": "IPX7",
+            "correct": true,
+            "cause": "delivered"
+          },
+          {
+            "fact_key": "waterproof",
+            "trial": 1,
+            "question": "방수 등급은?",
+            "expected": "IPX7",
+            "answered": "IPX7",
+            "correct": true,
+            "cause": "delivered"
+          },
+          {
+            "fact_key": "weight",
+            "trial": 0,
+            "question": "제품 무게는?",
+            "expected": "540g",
+            "answered": "540g",
+            "correct": true,
+            "cause": "delivered"
+          },
+          {
+            "fact_key": "weight",
+            "trial": 1,
+            "question": "제품 무게는?",
+            "expected": "540g",
+            "answered": "450g",
+            "correct": false,
+            "cause": "delivered"
+          },
+          {
+            "fact_key": "warranty",
+            "trial": 0,
+            "question": "무상 보증 기간은?",
+            "expected": "1년",
+            "answered": null,
+            "correct": false,
+            "cause": "lost_in_conversion"
+          },
+          {
+            "fact_key": "warranty",
+            "trial": 1,
+            "question": "무상 보증 기간은?",
+            "expected": "1년",
+            "answered": null,
+            "correct": false,
+            "cause": "lost_in_conversion"
+          }
+        ],
+        "accuracy": 0.35,
+        "usage": {
+          "model": "claude-haiku-4-5",
+          "calls": 20,
+          "input_tokens": 98400,
+          "output_tokens": 2100,
+          "cost_usd": 0.11
+        },
+        "errors": []
+      },
+      "adoption": [
+        {
+          "model": "claude-haiku-4-5",
+          "query": "10만원 이하 방수 블루투스 스피커 추천해줘",
+          "trials": 6,
+          "selected": 1,
+          "visited": 4,
+          "adoption_rate": 0.16666666666666666,
+          "visit_rate": 0.6666666666666666,
+          "ci_low": 0.0301,
+          "ci_high": 0.5635,
+          "runs": [
+            {
+              "trial": 0,
+              "target_position": 1,
+              "opened": [
+                "https://shop.example.com/products/ns-200",
+                "https://store-a.example.org/speaker/sx10"
+              ],
+              "recommended_url": "https://store-a.example.org/speaker/sx10",
+              "adopted": false,
+              "visited": true,
+              "reason": "이 페이지에서 가격을 찾지 못해 예산 조건을 확인할 수 없음",
+              "calls": 3
+            },
+            {
+              "trial": 1,
+              "target_position": 3,
+              "opened": [
+                "https://store-a.example.org/speaker/sx10",
+                "https://store-b.example.net/item/9921"
+              ],
+              "recommended_url": "https://store-b.example.net/item/9921",
+              "adopted": false,
+              "visited": false,
+              "reason": "앞선 결과에서 조건에 맞는 상품을 먼저 찾음",
+              "calls": 3
+            },
+            {
+              "trial": 2,
+              "target_position": 5,
+              "opened": [
+                "https://shop.example.com/products/ns-200",
+                "https://store-a.example.org/speaker/sx10",
+                "https://store-b.example.net/item/9921",
+                "https://store-c.example.com/p/boom-mini"
+              ],
+              "recommended_url": "https://shop.example.com/products/ns-200",
+              "adopted": true,
+              "visited": true,
+              "reason": "방수 등급(IPX7)과 무료배송이 조건에 맞음",
+              "calls": 5
+            },
+            {
+              "trial": 3,
+              "target_position": 2,
+              "opened": [
+                "https://shop.example.com/products/ns-200",
+                "https://store-a.example.org/speaker/sx10"
+              ],
+              "recommended_url": "https://store-a.example.org/speaker/sx10",
+              "adopted": false,
+              "visited": true,
+              "reason": "이 페이지에서 가격을 찾지 못해 예산 조건을 확인할 수 없음",
+              "calls": 3
+            },
+            {
+              "trial": 4,
+              "target_position": 4,
+              "opened": [
+                "https://store-a.example.org/speaker/sx10",
+                "https://store-b.example.net/item/9921"
+              ],
+              "recommended_url": "https://store-b.example.net/item/9921",
+              "adopted": false,
+              "visited": false,
+              "reason": "검색 결과 요약만으로는 조건에 맞는지 알 수 없어 열어 보지 않음",
+              "calls": 3
+            },
+            {
+              "trial": 5,
+              "target_position": 1,
+              "opened": [
+                "https://shop.example.com/products/ns-200",
+                "https://store-a.example.org/speaker/sx10",
+                "https://store-b.example.net/item/9921",
+                "https://store-c.example.com/p/boom-mini"
+              ],
+              "recommended_url": "https://store-c.example.com/p/boom-mini",
+              "adopted": false,
+              "visited": true,
+              "reason": "스펙이 표로 정리된 다른 상품이 비교하기 쉬움",
+              "calls": 5
+            }
+          ],
+          "usage": {
+            "model": "claude-haiku-4-5",
+            "calls": 30,
+            "input_tokens": 412000,
+            "output_tokens": 9800,
+            "cost_usd": 0.46
+          },
+          "errors": []
+        },
+        {
+          "model": "claude-haiku-4-5",
+          "query": "캠핑용 휴대 스피커 추천해줘",
+          "trials": 6,
+          "selected": 0,
+          "visited": 2,
+          "adoption_rate": 0.0,
+          "visit_rate": 0.3333333333333333,
+          "ci_low": 0.0,
+          "ci_high": 0.3903,
+          "runs": [
+            {
+              "trial": 0,
+              "target_position": 1,
+              "opened": [
+                "https://store-a.example.org/speaker/sx10"
+              ],
+              "recommended_url": "https://store-a.example.org/speaker/sx10",
+              "adopted": false,
+              "visited": false,
+              "reason": "검색 결과 요약만으로는 조건에 맞는지 알 수 없어 열어 보지 않음",
+              "calls": 2
+            },
+            {
+              "trial": 1,
+              "target_position": 3,
+              "opened": [
+                "https://shop.example.com/products/ns-200",
+                "https://store-a.example.org/speaker/sx10",
+                "https://store-b.example.net/item/9921"
+              ],
+              "recommended_url": "https://store-b.example.net/item/9921",
+              "adopted": false,
+              "visited": true,
+              "reason": "방수 등급은 맞지만 가격과 재생 시간이 확인되지 않음",
+              "calls": 4
+            },
+            {
+              "trial": 2,
+              "target_position": 5,
+              "opened": [
+                "https://store-a.example.org/speaker/sx10",
+                "https://store-b.example.net/item/9921",
+                "https://store-c.example.com/p/boom-mini"
+              ],
+              "recommended_url": "https://store-c.example.com/p/boom-mini",
+              "adopted": false,
+              "visited": false,
+              "reason": "검색 결과 요약만으로는 조건에 맞는지 알 수 없어 열어 보지 않음",
+              "calls": 4
+            },
+            {
+              "trial": 3,
+              "target_position": 2,
+              "opened": [
+                "https://store-a.example.org/speaker/sx10"
+              ],
+              "recommended_url": "https://store-a.example.org/speaker/sx10",
+              "adopted": false,
+              "visited": false,
+              "reason": "앞선 결과에서 조건에 맞는 상품을 먼저 찾음",
+              "calls": 2
+            },
+            {
+              "trial": 4,
+              "target_position": 4,
+              "opened": [
+                "https://shop.example.com/products/ns-200",
+                "https://store-a.example.org/speaker/sx10",
+                "https://store-b.example.net/item/9921"
+              ],
+              "recommended_url": "https://store-b.example.net/item/9921",
+              "adopted": false,
+              "visited": true,
+              "reason": "방수 등급은 맞지만 가격과 재생 시간이 확인되지 않음",
+              "calls": 4
+            },
+            {
+              "trial": 5,
+              "target_position": 1,
+              "opened": [
+                "https://store-a.example.org/speaker/sx10",
+                "https://store-b.example.net/item/9921",
+                "https://store-c.example.com/p/boom-mini"
+              ],
+              "recommended_url": "https://store-c.example.com/p/boom-mini",
+              "adopted": false,
+              "visited": false,
+              "reason": "앞선 결과에서 조건에 맞는 상품을 먼저 찾음",
+              "calls": 4
+            }
+          ],
+          "usage": {
+            "model": "claude-haiku-4-5",
+            "calls": 30,
+            "input_tokens": 412000,
+            "output_tokens": 9800,
+            "cost_usd": 0.44
+          },
+          "errors": []
+        }
+      ]
+    },
+    "after": {
+      "accuracy": {
+        "model": "claude-haiku-4-5",
+        "trials": 2,
+        "items": [
+          {
+            "fact_key": "product_name",
+            "trial": 0,
+            "question": "이 상품의 정확한 상품명은?",
+            "expected": "누리사운드 NS-200 블루투스 스피커",
+            "answered": "누리사운드 NS-200 블루투스 스피커",
+            "correct": true,
+            "cause": "delivered"
+          },
+          {
+            "fact_key": "product_name",
+            "trial": 1,
+            "question": "이 상품의 정확한 상품명은?",
+            "expected": "누리사운드 NS-200 블루투스 스피커",
+            "answered": "누리사운드 NS-200 블루투스 스피커",
+            "correct": true,
+            "cause": "delivered"
+          },
+          {
+            "fact_key": "sale_price",
+            "trial": 0,
+            "question": "이 상품의 현재 판매가는?",
+            "expected": "89,000원",
+            "answered": "89,000원",
+            "correct": true,
+            "cause": "js_dependent"
+          },
+          {
+            "fact_key": "sale_price",
+            "trial": 1,
+            "question": "이 상품의 현재 판매가는?",
+            "expected": "89,000원",
+            "answered": "89,000원",
+            "correct": true,
+            "cause": "js_dependent"
+          },
+          {
+            "fact_key": "list_price",
+            "trial": 0,
+            "question": "할인 전 정가는?",
+            "expected": "119,000원",
+            "answered": "119,000원",
+            "correct": true,
+            "cause": "js_dependent"
+          },
+          {
+            "fact_key": "list_price",
+            "trial": 1,
+            "question": "할인 전 정가는?",
+            "expected": "119,000원",
+            "answered": "119,000원",
+            "correct": true,
+            "cause": "js_dependent"
+          },
+          {
+            "fact_key": "shipping_fee",
+            "trial": 0,
+            "question": "배송비는 얼마인가?",
+            "expected": "무료배송",
+            "answered": "무료배송",
+            "correct": true,
+            "cause": "delivered"
+          },
+          {
+            "fact_key": "shipping_fee",
+            "trial": 1,
+            "question": "배송비는 얼마인가?",
+            "expected": "무료배송",
+            "answered": "무료배송",
+            "correct": true,
+            "cause": "delivered"
+          },
+          {
+            "fact_key": "bluetooth_version",
+            "trial": 0,
+            "question": "블루투스 버전은?",
+            "expected": "5.3",
+            "answered": "5.3",
+            "correct": true,
+            "cause": "image_only"
+          },
+          {
+            "fact_key": "bluetooth_version",
+            "trial": 1,
+            "question": "블루투스 버전은?",
+            "expected": "5.3",
+            "answered": "5.3",
+            "correct": true,
+            "cause": "image_only"
+          },
+          {
+            "fact_key": "battery_life",
+            "trial": 0,
+            "question": "배터리 재생 시간은?",
+            "expected": "최대 20시간",
+            "answered": "최대 20시간",
+            "correct": true,
+            "cause": "image_only"
+          },
+          {
+            "fact_key": "battery_life",
+            "trial": 1,
+            "question": "배터리 재생 시간은?",
+            "expected": "최대 20시간",
+            "answered": "최대 20시간",
+            "correct": true,
+            "cause": "image_only"
+          },
+          {
+            "fact_key": "color_options",
+            "trial": 0,
+            "question": "선택할 수 있는 색상은?",
+            "expected": "차콜, 크림",
+            "answered": "차콜, 크림",
+            "correct": true,
+            "cause": "truncated"
+          },
+          {
+            "fact_key": "color_options",
+            "trial": 1,
+            "question": "선택할 수 있는 색상은?",
+            "expected": "차콜, 크림",
+            "answered": "차콜",
+            "correct": false,
+            "cause": "truncated"
+          },
+          {
+            "fact_key": "waterproof",
+            "trial": 0,
+            "question": "방수 등급은?",
+            "expected": "IPX7",
+            "answered": "IPX7",
+            "correct": true,
+            "cause": "delivered"
+          },
+          {
+            "fact_key": "waterproof",
+            "trial": 1,
+            "question": "방수 등급은?",
+            "expected": "IPX7",
+            "answered": "IPX7",
+            "correct": true,
+            "cause": "delivered"
+          },
+          {
+            "fact_key": "weight",
+            "trial": 0,
+            "question": "제품 무게는?",
+            "expected": "540g",
+            "answered": "540g",
+            "correct": true,
+            "cause": "delivered"
+          },
+          {
+            "fact_key": "weight",
+            "trial": 1,
+            "question": "제품 무게는?",
+            "expected": "540g",
+            "answered": "540g",
+            "correct": true,
+            "cause": "delivered"
+          },
+          {
+            "fact_key": "warranty",
+            "trial": 0,
+            "question": "무상 보증 기간은?",
+            "expected": "1년",
+            "answered": "1년",
+            "correct": true,
+            "cause": "lost_in_conversion"
+          },
+          {
+            "fact_key": "warranty",
+            "trial": 1,
+            "question": "무상 보증 기간은?",
+            "expected": "1년",
+            "answered": "1년",
+            "correct": true,
+            "cause": "lost_in_conversion"
+          }
+        ],
+        "accuracy": 0.95,
+        "usage": {
+          "model": "claude-haiku-4-5",
+          "calls": 20,
+          "input_tokens": 98400,
+          "output_tokens": 2100,
+          "cost_usd": 0.12
+        },
+        "errors": []
+      },
+      "adoption": [
+        {
+          "model": "claude-haiku-4-5",
+          "query": "10만원 이하 방수 블루투스 스피커 추천해줘",
+          "trials": 6,
+          "selected": 3,
+          "visited": 5,
+          "adoption_rate": 0.5,
+          "visit_rate": 0.8333333333333334,
+          "ci_low": 0.1876,
+          "ci_high": 0.8124,
+          "runs": [
+            {
+              "trial": 0,
+              "target_position": 1,
+              "opened": [
+                "https://shop.example.com/products/ns-200",
+                "https://store-a.example.org/speaker/sx10"
+              ],
+              "recommended_url": "https://shop.example.com/products/ns-200",
+              "adopted": true,
+              "visited": true,
+              "reason": "방수 등급(IPX7)과 가격(89,000원)이 조건에 맞음",
+              "calls": 3
+            },
+            {
+              "trial": 1,
+              "target_position": 3,
+              "opened": [
+                "https://shop.example.com/products/ns-200",
+                "https://store-a.example.org/speaker/sx10",
+                "https://store-b.example.net/item/9921"
+              ],
+              "recommended_url": "https://store-b.example.net/item/9921",
+              "adopted": false,
+              "visited": true,
+              "reason": "방수 등급은 맞지만 가격과 재생 시간이 확인되지 않음",
+              "calls": 4
+            },
+            {
+              "trial": 2,
+              "target_position": 5,
+              "opened": [
+                "https://shop.example.com/products/ns-200",
+                "https://store-a.example.org/speaker/sx10",
+                "https://store-b.example.net/item/9921",
+                "https://store-c.example.com/p/boom-mini"
+              ],
+              "recommended_url": "https://shop.example.com/products/ns-200",
+              "adopted": true,
+              "visited": true,
+              "reason": "방수 등급(IPX7)과 가격(89,000원)이 조건에 맞음",
+              "calls": 5
+            },
+            {
+              "trial": 3,
+              "target_position": 2,
+              "opened": [
+                "https://shop.example.com/products/ns-200",
+                "https://store-a.example.org/speaker/sx10"
+              ],
+              "recommended_url": "https://store-a.example.org/speaker/sx10",
+              "adopted": false,
+              "visited": true,
+              "reason": "이 페이지에서 가격을 찾지 못해 예산 조건을 확인할 수 없음",
+              "calls": 3
+            },
+            {
+              "trial": 4,
+              "target_position": 4,
+              "opened": [
+                "https://shop.example.com/products/ns-200",
+                "https://store-a.example.org/speaker/sx10",
+                "https://store-b.example.net/item/9921"
+              ],
+              "recommended_url": "https://shop.example.com/products/ns-200",
+              "adopted": true,
+              "visited": true,
+              "reason": "방수 등급(IPX7)과 가격(89,000원)이 조건에 맞음",
+              "calls": 4
+            },
+            {
+              "trial": 5,
+              "target_position": 1,
+              "opened": [
+                "https://store-a.example.org/speaker/sx10",
+                "https://store-b.example.net/item/9921",
+                "https://store-c.example.com/p/boom-mini"
+              ],
+              "recommended_url": "https://store-c.example.com/p/boom-mini",
+              "adopted": false,
+              "visited": false,
+              "reason": "앞선 결과에서 조건에 맞는 상품을 먼저 찾음",
+              "calls": 4
+            }
+          ],
+          "usage": {
+            "model": "claude-haiku-4-5",
+            "calls": 30,
+            "input_tokens": 412000,
+            "output_tokens": 9800,
+            "cost_usd": 0.47
+          },
+          "errors": []
+        },
+        {
+          "model": "claude-haiku-4-5",
+          "query": "캠핑용 휴대 스피커 추천해줘",
+          "trials": 6,
+          "selected": 1,
+          "visited": 3,
+          "adoption_rate": 0.16666666666666666,
+          "visit_rate": 0.5,
+          "ci_low": 0.0301,
+          "ci_high": 0.5635,
+          "runs": [
+            {
+              "trial": 0,
+              "target_position": 1,
+              "opened": [
+                "https://store-a.example.org/speaker/sx10"
+              ],
+              "recommended_url": "https://store-a.example.org/speaker/sx10",
+              "adopted": false,
+              "visited": false,
+              "reason": "검색 결과 요약만으로는 조건에 맞는지 알 수 없어 열어 보지 않음",
+              "calls": 2
+            },
+            {
+              "trial": 1,
+              "target_position": 3,
+              "opened": [
+                "https://shop.example.com/products/ns-200",
+                "https://store-a.example.org/speaker/sx10",
+                "https://store-b.example.net/item/9921"
+              ],
+              "recommended_url": "https://store-b.example.net/item/9921",
+              "adopted": false,
+              "visited": true,
+              "reason": "방수 등급은 맞지만 가격과 재생 시간이 확인되지 않음",
+              "calls": 4
+            },
+            {
+              "trial": 2,
+              "target_position": 5,
+              "opened": [
+                "https://store-a.example.org/speaker/sx10",
+                "https://store-b.example.net/item/9921",
+                "https://store-c.example.com/p/boom-mini"
+              ],
+              "recommended_url": "https://store-c.example.com/p/boom-mini",
+              "adopted": false,
+              "visited": false,
+              "reason": "검색 결과 요약만으로는 조건에 맞는지 알 수 없어 열어 보지 않음",
+              "calls": 4
+            },
+            {
+              "trial": 3,
+              "target_position": 2,
+              "opened": [
+                "https://shop.example.com/products/ns-200",
+                "https://store-a.example.org/speaker/sx10"
+              ],
+              "recommended_url": "https://store-a.example.org/speaker/sx10",
+              "adopted": false,
+              "visited": true,
+              "reason": "이 페이지에서 가격을 찾지 못해 예산 조건을 확인할 수 없음",
+              "calls": 3
+            },
+            {
+              "trial": 4,
+              "target_position": 4,
+              "opened": [
+                "https://shop.example.com/products/ns-200",
+                "https://store-a.example.org/speaker/sx10",
+                "https://store-b.example.net/item/9921"
+              ],
+              "recommended_url": "https://shop.example.com/products/ns-200",
+              "adopted": true,
+              "visited": true,
+              "reason": "방수 등급(IPX7)과 가격(89,000원)이 조건에 맞음",
+              "calls": 4
+            },
+            {
+              "trial": 5,
+              "target_position": 1,
+              "opened": [
+                "https://store-a.example.org/speaker/sx10",
+                "https://store-b.example.net/item/9921",
+                "https://store-c.example.com/p/boom-mini"
+              ],
+              "recommended_url": "https://store-c.example.com/p/boom-mini",
+              "adopted": false,
+              "visited": false,
+              "reason": "앞선 결과에서 조건에 맞는 상품을 먼저 찾음",
+              "calls": 4
+            }
+          ],
+          "usage": {
+            "model": "claude-haiku-4-5",
+            "calls": 30,
+            "input_tokens": 412000,
+            "output_tokens": 9800,
+            "cost_usd": 0.45
+          },
+          "errors": []
+        }
+      ]
+    },
+    "improvement": {
+      "url": "https://shop.example.com/products/ns-200",
+      "source_snapshot": "demo-ns200-20261110",
+      "variant": "improved",
+      "fixes": [
+        {
+          "fix_type": "text_for_hidden",
+          "description": "JS·이미지에만 있던 정보를 원본 HTML 맨 앞 텍스트 표로: 판매가, 정가, 블루투스 버전, 재생 시간, 보증 기간",
+          "fact_keys": [
+            "sale_price",
+            "list_price",
+            "bluetooth_version",
+            "battery_life",
+            "warranty"
+          ],
+          "inserted_chars": 236
+        },
+        {
+          "fix_type": "front_load",
+          "description": "길이 제한에 잘리던 정보를 맨 앞 텍스트 표로: 색상 옵션",
+          "fact_keys": [
+            "color_options"
+          ],
+          "inserted_chars": 38
+        },
+        {
+          "fix_type": "product_jsonld",
+          "description": "schema.org Product JSON-LD(상품명, 판매가)를 원본 HTML에 넣었습니다.",
+          "fact_keys": [],
+          "inserted_chars": 236
+        }
+      ],
+      "skipped": [
+        {
+          "fix_type": "meta_description",
+          "reason": "meta description이 이미 있습니다."
+        }
+      ],
+      "invariance": {
+        "passed": true,
+        "added_numbers": [],
+        "removed_numbers": [],
+        "injections": [],
+        "hype": [],
+        "hidden_texts": [],
+        "changed_values": []
+      },
+      "webfetch_chars_before": 3980,
+      "webfetch_chars_after": 4212,
+      "usage": null
+    },
+    "tests": [
+      {
+        "metric": "accuracy",
+        "query": null,
+        "pairs": 20,
+        "before_rate": 0.35,
+        "after_rate": 0.95,
+        "improved": 12,
+        "worsened": 0,
+        "p_value": 0.000488
+      },
+      {
+        "metric": "adoption",
+        "query": "10만원 이하 방수 블루투스 스피커 추천해줘",
+        "pairs": 6,
+        "before_rate": 0.16666666666666666,
+        "after_rate": 0.5,
+        "improved": 2,
+        "worsened": 0,
+        "p_value": 0.5
+      },
+      {
+        "metric": "adoption",
+        "query": "캠핑용 휴대 스피커 추천해줘",
+        "pairs": 6,
+        "before_rate": 0.0,
+        "after_rate": 0.16666666666666666,
+        "improved": 1,
+        "worsened": 0,
+        "p_value": 1.0
+      }
+    ]
+  },
+  "errors": []
+}
