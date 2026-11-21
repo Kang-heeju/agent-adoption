@@ -15,7 +15,7 @@
 | `agent-adoption/samples/` | 개발용 샘플 페이지 URL 목록과 검수한 정답(`dev_truth/`), 질의(`dev_queries/`) |
 | `agent-adoption/eval/` | 평가셋 후보 판정(`candidates.csv`), 확정 평가셋(`eval_set.csv`), 정답(`truth/`)과 검수 시트, 검수한 질의(`queries/`, `query_sheet.csv`), 실제 AI 서비스 관찰(`observations/`), 본실험 페이지별 결과(`main_results.csv`: `scripts/export_main_results.py`로 생성) |
 | `frontend/` | 웹 화면 (React + TypeScript + Vite, bun). 결과 타입은 `schema/`에서 생성 |
-| `agent-adoption/data/` | 수집한 페이지 (gitignore, **절대 커밋 금지**: 제3자 저작물) |
+| `agent-adoption/data/` | 수집한 페이지(제3자 저작물). gitignore이고 커밋하지 않는다 |
 
 ## 스택
 
@@ -54,7 +54,7 @@ uv run agent-adoption schema              # 결과 JSON 스키마 출력
 1. **측정 입력은 web fetch 재현 결과**(원본 HTML → 마크다운 전체 변환 → 30,000자 제한, 2주차 확정). 렌더링 HTML·스크린샷은 진단과 정답 추출에만 쓴다.
 2. **수정은 표현만.** 가격·스펙 등 사실 값은 바꾸지 않는다.
 3. **평가셋은 시험용.** 개발·튜닝은 `samples/`의 개발용 페이지로 한다.
-4. **수집한 페이지는 커밋하지 않는다.** URL 목록, 질의, 정답만 커밋한다.
+4. **수집한 페이지는 공개하지 않는다.** 수집 자료(`data/`)는 커밋하지 않는다.
 
 ## 코딩 규칙
 

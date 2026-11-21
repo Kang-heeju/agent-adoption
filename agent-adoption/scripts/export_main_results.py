@@ -3,8 +3,8 @@
 Usage (from agent-adoption/):
   uv run python scripts/export_main_results.py
 
-Reads each evaluation page's comparison.json (data/eval, never commit: it sits
-next to the collected pages) and writes only the numbers to
+Reads each evaluation page's comparison.json (data/eval, kept only in the
+private repo: it sits next to the collected pages) and writes only the numbers to
 eval/main_results.csv: one row per page with accuracy and adoption before and
 after the improved copy, the paired counts behind McNemar's test, the p-values,
 the fixes applied and the cost. No page content is copied.

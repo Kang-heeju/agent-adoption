@@ -9,8 +9,9 @@ __pycache__/
 htmlcov/
 dist/
 
-# Collected pages are copyrighted content of third-party sites: never commit them.
+# Collected pages are copyrighted content of third-party sites: never commit.
 data/
+.DS_Store
 
 # Secrets (API keys): never commit. Template: .env.example
 .env
