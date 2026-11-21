@@ -1,7 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./App";
-import type { ApiClient } from "./api/client";
+import { ApiError, type ApiClient } from "./api/client";
 import type { AnalysisResult, Job } from "./api/types";
 import demo from "./fixtures/demoResult.json";
 import { makeJob } from "./test/factories";
@@ -16,7 +16,10 @@ function fakeApi(jobs: Job[]): ApiClient {
 }
 
 describe("App", () => {
-  afterEach(() => window.history.replaceState(null, "", "/"));
+  afterEach(() => {
+    window.history.replaceState(null, "", "/");
+    window.localStorage.clear();
+  });
 
   it("?demo=1이면 예시 리포트를 띄운다", () => {
     window.history.replaceState(null, "", "/?demo=1");
@@ -47,5 +50,32 @@ describe("App", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("서버가 접근 코드를 요구하면 입력란을 띄우고, 저장하면 다시 요청할 수 있다", async () => {
+    const api = fakeApi([makeJob({ status: "running", step: "collect" })]);
+    api.startAnalysis = vi
+      .fn()
+      .mockRejectedValueOnce(new ApiError(401, "접근 코드가 필요합니다."))
+      .mockResolvedValue(makeJob());
+    render(<App api={api} />);
+    const user = userEvent.setup();
+    expect(screen.queryByLabelText("접근 코드")).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText("상품 상세페이지 URL"), "https://shop.example.com/products/1");
+    await user.click(screen.getByRole("button", { name: "분석 시작" }));
+
+    const code = await screen.findByLabelText("접근 코드");
+    await user.type(code, "열려라");
+    await user.click(screen.getByRole("button", { name: "코드 저장" }));
+    expect(screen.getByText(/영문/)).toBeInTheDocument();
+    await user.clear(code);
+    await user.type(code, "open-sesame");
+    await user.click(screen.getByRole("button", { name: "코드 저장" }));
+
+    expect(screen.queryByLabelText("접근 코드")).not.toBeInTheDocument();
+    expect(window.localStorage.getItem("agent-adoption.access-code")).toBe("open-sesame");
+    expect(screen.getByLabelText("상품 상세페이지 URL")).toHaveValue("https://shop.example.com/products/1");
+    await user.click(screen.getByRole("button", { name: "분석 시작" }));
+    expect(await screen.findByText("분석 진행 상황")).toBeInTheDocument();
   });
 });

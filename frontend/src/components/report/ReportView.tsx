@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { AnalysisResult } from "../../api/types";
 import { factViews } from "../../lib/facts";
+import { revealAboveSheet, SHEET_QUERY } from "../../lib/sheet";
 import { panelId, tabId, Tabs, type TabItem } from "../ui/Tabs";
 import { FactDetail } from "./FactDetail";
 import { KpiRow } from "./KpiRow";
@@ -51,6 +52,16 @@ export function ReportView({ result, demo = false }: { result: AnalysisResult; d
     const node = body.current;
     if (node && node.getBoundingClientRect().top < 0) node.scrollIntoView?.({ block: "start" });
   }, [ui.tab]);
+
+  // 좁은 화면에서 상세 시트가 고른 줄을 가리면 그 줄을 시트 위로 올린다.
+  useEffect(() => {
+    const node = body.current;
+    if (!node || !ui.selectedKey || !window.matchMedia?.(SHEET_QUERY).matches) return;
+    revealAboveSheet(
+      node.querySelector<HTMLElement>('[data-selected="true"], .fact-chip[aria-expanded="true"]'),
+      node.querySelector<HTMLElement>(".detail"),
+    );
+  }, [ui.selectedKey]);
 
   return (
     <article className="report">

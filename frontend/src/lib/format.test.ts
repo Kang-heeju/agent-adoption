@@ -4,6 +4,8 @@ import {
   formatDelta,
   formatInterval,
   formatPText,
+  markdownNote,
+  receivedNote,
   formatPValue,
   formatPercent,
   NOT_MEASURED,
@@ -49,5 +51,28 @@ describe("format", () => {
     expect(toCssPercent(0.25)).toBe("25%");
     expect(toCssPercent(1.4)).toBe("100%");
     expect(toCssPercent(-1)).toBe("0%");
+  });
+});
+
+describe("receivedNote", () => {
+  it("에이전트가 받는 글자가 화면보다 적으면 '화면 … 중 …'", () => {
+    expect(receivedNote(12480, 3980)).toBe("화면 12,480자 중 3,980자");
+  });
+
+  it("숨은 메뉴처럼 화면에 없는 글이 들어가 더 많으면 '중'이라고 쓰지 않는다", () => {
+    expect(receivedNote(10973, 12384)).toBe("화면 10,973자보다 많은 12,384자 (숨은 글 포함)");
+  });
+});
+
+describe("markdownNote", () => {
+  it("사본에서 늘어난 마크다운 길이를 원본과 함께 적는다", () => {
+    expect(markdownNote(6928, 7083)).toBe("에이전트가 받는 마크다운(기호 포함)은 6,928자에서 7,083자가 됐습니다.");
+  });
+
+  it("길이가 같으면 '그대로', 길이 제한에 걸린 페이지는 뒤쪽이 밀려 잘린다고 알린다", () => {
+    expect(markdownNote(5120, 5120)).toBe("에이전트가 받는 마크다운(기호 포함)은 5,120자 그대로입니다.");
+    expect(markdownNote(30000, 30000, true)).toBe(
+      "에이전트가 받는 마크다운(기호 포함)은 길이 제한인 30,000자 그대로입니다. 앞에 넣은 만큼 뒤쪽이 잘립니다.",
+    );
   });
 });

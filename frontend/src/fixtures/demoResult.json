@@ -380,7 +380,7 @@
   },
   "baseline": {
     "accuracy": {
-      "model": "claude-haiku-4-5",
+      "model": "claude-haiku-5-5",
       "trials": 2,
       "items": [
         {
@@ -566,7 +566,7 @@
       ],
       "accuracy": 0.35,
       "usage": {
-        "model": "claude-haiku-4-5",
+        "model": "claude-haiku-5-5",
         "calls": 20,
         "input_tokens": 98400,
         "output_tokens": 2100,
@@ -576,7 +576,7 @@
     },
     "adoption": [
       {
-        "model": "claude-haiku-4-5",
+        "model": "claude-haiku-5-5",
         "query": "10만원 이하 방수 블루투스 스피커 추천해줘",
         "trials": 6,
         "selected": 1,
@@ -670,7 +670,7 @@
           }
         ],
         "usage": {
-          "model": "claude-haiku-4-5",
+          "model": "claude-haiku-5-5",
           "calls": 30,
           "input_tokens": 412000,
           "output_tokens": 9800,
@@ -679,7 +679,7 @@
         "errors": []
       },
       {
-        "model": "claude-haiku-4-5",
+        "model": "claude-haiku-5-5",
         "query": "캠핑용 휴대 스피커 추천해줘",
         "trials": 6,
         "selected": 0,
@@ -771,7 +771,7 @@
           }
         ],
         "usage": {
-          "model": "claude-haiku-4-5",
+          "model": "claude-haiku-5-5",
           "calls": 30,
           "input_tokens": 412000,
           "output_tokens": 9800,
@@ -784,7 +784,7 @@
   "comparison": {
     "before": {
       "accuracy": {
-        "model": "claude-haiku-4-5",
+        "model": "claude-haiku-5-5",
         "trials": 2,
         "items": [
           {
@@ -970,7 +970,7 @@
         ],
         "accuracy": 0.35,
         "usage": {
-          "model": "claude-haiku-4-5",
+          "model": "claude-haiku-5-5",
           "calls": 20,
           "input_tokens": 98400,
           "output_tokens": 2100,
@@ -980,7 +980,7 @@
       },
       "adoption": [
         {
-          "model": "claude-haiku-4-5",
+          "model": "claude-haiku-5-5",
           "query": "10만원 이하 방수 블루투스 스피커 추천해줘",
           "trials": 6,
           "selected": 1,
@@ -1074,7 +1074,7 @@
             }
           ],
           "usage": {
-            "model": "claude-haiku-4-5",
+            "model": "claude-haiku-5-5",
             "calls": 30,
             "input_tokens": 412000,
             "output_tokens": 9800,
@@ -1083,7 +1083,7 @@
           "errors": []
         },
         {
-          "model": "claude-haiku-4-5",
+          "model": "claude-haiku-5-5",
           "query": "캠핑용 휴대 스피커 추천해줘",
           "trials": 6,
           "selected": 0,
@@ -1175,7 +1175,7 @@
             }
           ],
           "usage": {
-            "model": "claude-haiku-4-5",
+            "model": "claude-haiku-5-5",
             "calls": 30,
             "input_tokens": 412000,
             "output_tokens": 9800,
@@ -1187,7 +1187,7 @@
     },
     "after": {
       "accuracy": {
-        "model": "claude-haiku-4-5",
+        "model": "claude-haiku-5-5",
         "trials": 2,
         "items": [
           {
@@ -1373,7 +1373,7 @@
         ],
         "accuracy": 0.95,
         "usage": {
-          "model": "claude-haiku-4-5",
+          "model": "claude-haiku-5-5",
           "calls": 20,
           "input_tokens": 98400,
           "output_tokens": 2100,
@@ -1383,7 +1383,7 @@
       },
       "adoption": [
         {
-          "model": "claude-haiku-4-5",
+          "model": "claude-haiku-5-5",
           "query": "10만원 이하 방수 블루투스 스피커 추천해줘",
           "trials": 6,
           "selected": 3,
@@ -1478,7 +1478,7 @@
             }
           ],
           "usage": {
-            "model": "claude-haiku-4-5",
+            "model": "claude-haiku-5-5",
             "calls": 30,
             "input_tokens": 412000,
             "output_tokens": 9800,
@@ -1487,7 +1487,7 @@
           "errors": []
         },
         {
-          "model": "claude-haiku-4-5",
+          "model": "claude-haiku-5-5",
           "query": "캠핑용 휴대 스피커 추천해줘",
           "trials": 6,
           "selected": 1,
@@ -1580,7 +1580,7 @@
             }
           ],
           "usage": {
-            "model": "claude-haiku-4-5",
+            "model": "claude-haiku-5-5",
             "calls": 30,
             "input_tokens": 412000,
             "output_tokens": 9800,

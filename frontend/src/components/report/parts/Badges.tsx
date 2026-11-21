@@ -19,7 +19,7 @@ export function SeverityBadge({ severity, count }: { severity: Severity; count?:
   );
 }
 
-/** 원인 표시: 전달된 항목은 채운 점, 사라진 항목은 빈 점. */
+/** 원인 표시: 전달된 항목은 검은 네모, 사라진 항목은 빗금 네모. */
 export function CauseTag({ cause }: { cause: FactCause | null }) {
   if (!cause) return <span className="not-measured">확인 안 됨</span>;
   return (

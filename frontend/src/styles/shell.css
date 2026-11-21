@@ -101,12 +101,65 @@
   font-size: 0.875rem;
 }
 
+/* 예시 상품의 정답 항목: 사람이 보는 값과 에이전트가 받는 값을 나란히. 빗금은 닿지 않는 값 */
 .submit-figure {
-  align-self: end;
+  align-self: start;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--raised);
+}
+
+.sheet-table th,
+.sheet-table td {
+  padding: 0.5rem 0.5rem;
+  font-size: 0.875rem;
+  vertical-align: baseline;
+}
+
+.sheet-table th:first-child,
+.sheet-table td:first-child {
+  padding-left: 1.125rem;
+}
+
+.sheet-table thead th {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sheet-table tbody th {
+  color: var(--muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.sheet-table tbody tr:last-child th,
+.sheet-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.sheet-lost {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+}
+
+.sheet-hatch {
+  flex: none;
+  height: 0.8125rem;
+  background: var(--hatch);
+}
+
+.sheet-cause {
+  color: var(--muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
 }
 
 .submit-figure figcaption {
-  margin-top: 0.875rem;
+  padding: 0.75rem 1.125rem 0.875rem;
+  border-top: 1px solid var(--rule-strong);
   color: var(--muted);
   font-size: 0.8125rem;
 }
@@ -118,9 +171,14 @@
 }
 
 .submit-steps li {
-  padding-top: 1rem;
-  border-top: 1px solid var(--ink);
+  padding-top: 0.875rem;
+  border-top: 2px solid var(--ink);
   counter-increment: step;
+}
+
+/* 세 번째 단계는 개선: 화면 전체에서 개선 후를 뜻하는 색 */
+.submit-steps li:last-child {
+  border-top-color: var(--after);
 }
 
 .submit-steps h2 {
@@ -144,7 +202,7 @@
 
 @media (min-width: 900px) {
   .submit {
-    grid-template-columns: minmax(0, 1fr) 22rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
   }
 
   .submit-steps {
@@ -156,6 +214,11 @@
 @media (max-width: 520px) {
   .input-row {
     flex-direction: column;
+  }
+
+  /* 세로로 쌓이면 flex: 1이 높이를 0으로 줄이므로 원래 높이를 지킨다 */
+  .input-row input {
+    flex: none;
   }
 }
 
@@ -220,7 +283,7 @@
 }
 
 .status-running::before {
-  background: var(--read);
+  background: var(--after);
   animation: pulse 1.2s ease-in-out infinite;
 }
 
@@ -282,7 +345,7 @@
 .step-done .step-dot {
   border-color: var(--ink);
   background: var(--ink);
-  color: var(--paper);
+  color: var(--on-read);
 }
 
 .step-current {
@@ -291,7 +354,7 @@
 }
 
 .step-current .step-dot {
-  border-color: var(--read);
+  border-color: var(--after);
 }
 
 .step-current .step-dot::after {
@@ -299,7 +362,7 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: var(--read);
+  background: var(--after);
   animation: pulse 1.2s ease-in-out infinite;
 }
 
@@ -331,4 +394,21 @@
   50% {
     opacity: 0.3;
   }
+}
+
+/* 접근 코드 입력란 (서버가 401로 답했을 때). 입력 화면과 같은 폭에 맞춘다 */
+.access-gate {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.access-gate .submit-form {
+  margin-top: 1.5rem;
+}
+
+.access-gate-note {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  word-break: keep-all;
 }

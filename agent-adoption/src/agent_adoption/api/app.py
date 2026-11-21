@@ -10,14 +10,25 @@ Every response is an envelope {success, data, error}. URLs come from the web, so
 each is checked twice before it is queued: its text (`validate_url`) and what its
 host resolves to (`ensure_public_url`); the pipeline then checks every redirect,
 site file and browser request the same way.
+
+With `access_token` set (week 7, for a server other people can reach) every
+/api call except /api/health must carry `Authorization: Bearer <token>`:
+without it anyone who finds the address could start paid analyses.
+
+With `ui_dir` (the built web UI, `frontend/dist`) the same server also answers
+"/" with the page, so one process and one address are enough to deploy.
 """
 
+import hmac
+from collections.abc import Awaitable, Callable
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from agent_adoption.api.jobs import Job, JobQueue, JobStatus, QueueFullError, Runner, result_path
@@ -40,10 +51,24 @@ def create_app(
     resolver: Resolver = system_resolver,
     max_pending: int = 3,
     allowed_origins: tuple[str, ...] = DEV_ORIGINS,
+    access_token: str | None = None,
+    ui_dir: Path | None = None,
 ) -> FastAPI:
     app = FastAPI(title="agent-adoption", version="0.5.0")
+
+    @app.middleware("http")
+    async def require_access_token(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        refusal = access_refusal(request, access_token)
+        return failure(401, refusal) if refusal else await call_next(request)
+
+    # Added last, so it wraps the token check: preflights pass, refusals carry CORS headers.
     app.add_middleware(
-        CORSMiddleware, allow_origins=list(allowed_origins), allow_methods=["GET", "POST"]
+        CORSMiddleware,
+        allow_origins=list(allowed_origins),
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type"],
     )
     queue = JobQueue(runner, max_pending=max_pending)
     app.state.queue = queue
@@ -88,7 +113,25 @@ def create_app(
             return loaded
         return success(adoption_trace(loaded))
 
+    if ui_dir is not None and (ui_dir / "index.html").is_file():
+        # Mounted last: the routes above win, everything else is a file of the UI.
+        app.mount("/", StaticFiles(directory=ui_dir, html=True), name="ui")
     return app
+
+
+def access_refusal(request: Request, access_token: str | None) -> str | None:
+    """Why this request may not pass, or None when it may."""
+    open_path = not request.url.path.startswith("/api/") or request.url.path == "/api/health"
+    if access_token is None or open_path or request.method == "OPTIONS":
+        return None
+    header = request.headers.get("authorization")
+    if header is None:
+        return "접근 코드가 필요합니다."
+    scheme, _, given = header.partition(" ")
+    matches = hmac.compare_digest(given.strip().encode(), access_token.encode())
+    if scheme.lower() != "bearer" or not matches:
+        return "접근 코드가 맞지 않습니다."
+    return None
 
 
 def adoption_trace(result: AnalysisResult) -> dict[str, list[dict[str, Any]]]:

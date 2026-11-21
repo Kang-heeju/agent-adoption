@@ -82,4 +82,14 @@ describe("useJobPolling", () => {
     await advance(INTERVAL * 5);
     expect(getJob).toHaveBeenCalledTimes(1);
   });
+
+  it("접근 코드가 없거나 틀리면(401) 바로 멈춘다", async () => {
+    const getJob = vi.fn().mockRejectedValue(new ApiError(401, "접근 코드가 필요합니다."));
+    const { result } = renderHook(() => useJobPolling("abc", { getJob, intervalMs: INTERVAL }));
+
+    await advance(0);
+    expect(result.current.error).toBe("접근 코드가 필요합니다.");
+    await advance(INTERVAL * 5);
+    expect(getJob).toHaveBeenCalledTimes(1);
+  });
 });

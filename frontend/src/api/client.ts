@@ -1,3 +1,4 @@
+import { readAccessCode } from "./accessCode";
 import type { AnalysisResult, Envelope, Job } from "./types";
 
 /** API 호출 실패. status 0은 서버에 닿지 못한 경우. */
@@ -54,19 +55,46 @@ function assertResult(data: AnalysisResult): AnalysisResult {
   return data;
 }
 
-export function createApiClient(fetchFn: FetchFn = (...args) => fetch(...args)): ApiClient {
+/** 접근 코드가 있으면 Authorization 헤더를 붙인다. */
+function withCode(init: RequestInit | undefined, code: string | null): RequestInit | undefined {
+  if (!code) return init;
+  return { ...init, headers: { ...(init?.headers as Record<string, string> | undefined), Authorization: `Bearer ${code}` } };
+}
+
+export function createApiClient(
+  fetchFn: FetchFn = (...args) => fetch(...args),
+  getCode: () => string | null = readAccessCode,
+): ApiClient {
+  const call = <T>(path: string, init?: RequestInit) => request<T>(fetchFn, path, withCode(init, getCode()));
   return {
     startAnalysis: (url) =>
-      request<Job>(fetchFn, "/api/analyses", {
+      call<Job>("/api/analyses", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url }),
       }),
-    getJob: (id) => request<Job>(fetchFn, `/api/analyses/${encodeURIComponent(id)}`),
+    getJob: (id) => call<Job>(`/api/analyses/${encodeURIComponent(id)}`),
     getResult: async (id) =>
-      assertResult(
-        await request<AnalysisResult>(fetchFn, `/api/analyses/${encodeURIComponent(id)}/result`),
-      ),
+      assertResult(await call<AnalysisResult>(`/api/analyses/${encodeURIComponent(id)}/result`)),
+  };
+}
+
+/** 서버가 접근 코드를 요구하면(401) onUnauthorized를 부른다. 오류는 그대로 던진다. */
+export function watchUnauthorized(api: ApiClient, onUnauthorized: () => void): ApiClient {
+  const watch =
+    <A extends unknown[], R>(send: (...args: A) => Promise<R>) =>
+    async (...args: A): Promise<R> => {
+      try {
+        return await send(...args);
+      } catch (exc) {
+        if (exc instanceof ApiError && exc.status === 401) onUnauthorized();
+        throw exc;
+      }
+    };
+  return {
+    startAnalysis: watch(api.startAnalysis),
+    getJob: watch(api.getJob),
+    getResult: watch(api.getResult),
   };
 }
 

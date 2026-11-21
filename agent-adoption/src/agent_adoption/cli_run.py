@@ -8,6 +8,8 @@ serve   : the HTTP API (api/app.py) on uvicorn
 import argparse
 import asyncio
 import os
+import re
+import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -42,6 +44,11 @@ from agent_adoption.store import (
 )
 
 EFFECTS_FILE = "effects.json"
+ACCESS_TOKEN_ENV = "AGENT_ADOPTION_API_TOKEN"  # serve: the code web clients must send
+LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+ACCESS_TOKEN_SHAPE = re.compile(r"[\x21-\x7e]+")  # the screen accepts the same: ASCII, no spaces
+# The web UI built by `bun run build` in the repo's frontend/ (served by `serve` when present).
+DEFAULT_UI_DIR = Path(__file__).resolve().parents[3] / "frontend" / "dist"
 
 
 def register(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:
@@ -62,6 +69,9 @@ def register(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") ->
     serve = commands.add_parser("serve", help="웹 API 서버를 띄웁니다 (FastAPI).")
     serve.add_argument("--host", default="127.0.0.1", help="듣는 주소 (기본: 이 PC만)")
     serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument(
+        "--ui", type=Path, default=DEFAULT_UI_DIR, help="빌드한 웹 화면 폴더 (기본: frontend/dist)"
+    )
     _add_run_options(serve, with_urls=False)
     serve.set_defaults(handler=_run_serve)
 
@@ -192,7 +202,25 @@ def _run_serve(args: argparse.Namespace) -> int:
 
     import uvicorn
 
+    # Stripped like the code a request carries, so what is set here is what matches.
+    access_token = (os.environ.get(ACCESS_TOKEN_ENV) or "").strip() or None
+    if access_token is None and args.host not in LOOPBACK_HOSTS:
+        print(
+            f"다른 PC에서 접속할 수 있는 주소({args.host})로 열려면 접근 코드가 필요합니다: "
+            f"환경변수나 .env에 {ACCESS_TOKEN_ENV}를 넣으세요.",
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
+    if access_token is not None and not ACCESS_TOKEN_SHAPE.fullmatch(access_token):
+        print(
+            f"{ACCESS_TOKEN_ENV}는 공백 없이 영문·숫자·기호로만 정하세요 (HTTP 헤더로 보냄).",
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
+
     logging.basicConfig(level=logging.INFO)  # failed jobs log their details here
+    # httpx logs every request URL at INFO; the search request carries the API key in it.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
 
     from agent_adoption.api.app import create_app
     from agent_adoption.net_guard import system_resolver
@@ -211,5 +239,11 @@ def _run_serve(args: argparse.Namespace) -> int:
             run_id=run_id,
         )
 
-    uvicorn.run(create_app(runner), host=args.host, port=args.port)
+    ui_dir = args.ui if (args.ui / "index.html").is_file() else None
+    if ui_dir is None:
+        print(f"빌드한 웹 화면이 없어 API만 엽니다 ({args.ui}). 화면은 frontend에서 bun run build.")
+    else:
+        print(f"웹 화면도 같이 엽니다: http://{args.host}:{args.port}/ ({ui_dir})")
+    app = create_app(runner, access_token=access_token, ui_dir=ui_dir)
+    uvicorn.run(app, host=args.host, port=args.port)
     return EXIT_OK

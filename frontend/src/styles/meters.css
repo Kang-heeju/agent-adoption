@@ -10,14 +10,17 @@
   display: block;
   flex: 1;
   height: 0.625rem;
-  border-radius: 0 4px 4px 0;
-  background: var(--read-wash);
+  background: var(--wash);
+}
+
+/* 핵심 지표의 "에이전트가 받는 글자": 남은 부분이 곧 사라진 글자라 빗금 */
+.kpi-visual .meter {
+  background: var(--hatch);
 }
 
 .meter-fill {
   display: block;
   height: 100%;
-  border-radius: 0 4px 4px 0;
   background: var(--read);
   transition: width 0.3s ease;
 }
@@ -57,6 +60,7 @@
 }
 
 button.meter-name {
+  min-height: 1.5rem;
   text-decoration: underline;
   text-decoration-color: var(--rule-strong);
   text-underline-offset: 0.25em;
@@ -133,7 +137,7 @@ button.meter-name[aria-pressed="true"] {
 
 .legend-fill {
   height: 0.5rem;
-  border-radius: 0 3px 3px 0;
+  border-radius: 0;
   background: var(--read);
 }
 
@@ -166,7 +170,7 @@ button.meter-name[aria-pressed="true"] {
   position: absolute;
   top: calc(50% - 1px);
   height: 2px;
-  background: var(--read-soft);
+  background: var(--after);
 }
 
 .dumbbell-dot {
@@ -184,25 +188,22 @@ button.meter-name[aria-pressed="true"] {
 }
 
 .dumbbell-after {
-  background: var(--read);
+  background: var(--after);
 }
 
-/* 핵심 지표의 단위 점 */
+/* 핵심 지표의 단위 눈금: 먹색 칸은 전달된 정답, 빗금 칸은 사라진 정답 */
 .unit-dots {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  gap: 3px;
 }
 
 .unit-dot {
-  flex: none;
-  width: 0.625rem;
+  flex: 1;
+  max-width: 1.75rem;
   height: 0.625rem;
-  border: 2px solid var(--rule-strong);
-  border-radius: 50%;
+  background: var(--hatch);
 }
 
 .unit-on {
-  border-color: var(--read);
   background: var(--read);
 }

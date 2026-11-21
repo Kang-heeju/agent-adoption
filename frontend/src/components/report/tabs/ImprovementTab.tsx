@@ -1,6 +1,6 @@
 import type { AppliedFix, Improvement, InvarianceReport, PairedTest } from "../../../api/analysisResult";
 import type { FactView } from "../../../lib/facts";
-import { formatChars, formatPText } from "../../../lib/format";
+import { formatChars, formatPText, markdownNote } from "../../../lib/format";
 import { FIX_TYPE_LABEL, METRIC_LABEL } from "../../../lib/labels";
 import { Dumbbell, PercentAxis } from "../charts/Dumbbell";
 import { PassMark } from "../parts/Badges";
@@ -106,15 +106,25 @@ function TestRow({ test }: { test: PairedTest }) {
   );
 }
 
-function FixesSection({ improvement, views, ui }: { improvement: Improvement; views: readonly FactView[]; ui: ReportUi }) {
+function FixesSection({
+  improvement,
+  truncated,
+  views,
+  ui,
+}: {
+  improvement: Improvement;
+  truncated: boolean;
+  views: readonly FactView[];
+  ui: ReportUi;
+}) {
   const fixes = improvement.fixes ?? [];
   const skipped = improvement.skipped ?? [];
-  const chars = `${formatChars(improvement.webfetch_chars_before)}에서 ${formatChars(improvement.webfetch_chars_after)}`;
+  const chars = markdownNote(improvement.webfetch_chars_before, improvement.webfetch_chars_after, truncated);
   return (
     <Section
       id="fixes"
       title="적용한 수정"
-      description={`실제 사이트가 아니라 저장해 둔 사본에 적용했습니다. 에이전트가 읽는 글자는 ${chars}가 됐습니다.`}
+      description={`실제 사이트가 아니라 저장해 둔 사본에 적용했습니다. ${chars}`}
     >
       {fixes.length === 0 ? (
         <p className="muted">적용한 수정이 없습니다.</p>
@@ -147,7 +157,7 @@ function TestsSection({ tests }: { tests: readonly PairedTest[] }) {
     <Section
       id="tests"
       title="같은 조건으로 다시 잰 결과"
-      description="원본과 개선 사본을 같은 질문, 같은 시행끼리 짝지어 비교했습니다 (McNemar 정확 검정). 옅은 점은 원본, 진한 점은 개선 후."
+      description="원본과 개선 사본을 같은 질문, 같은 시행끼리 짝지어 비교했습니다 (McNemar 정확 검정). 회색 점은 원본, 파란 점은 개선 후입니다."
     >
       {tests.length === 0 ? (
         <p className="muted">검정 결과 없음</p>
@@ -190,7 +200,12 @@ export function ImprovementTab({ result, views, ui }: TabProps) {
       >
         <Invariance report={comparison.improvement.invariance} />
       </Section>
-      <FixesSection improvement={comparison.improvement} views={views} ui={ui} />
+      <FixesSection
+        improvement={comparison.improvement}
+        truncated={result.snapshot.webfetch?.truncated === true}
+        views={views}
+        ui={ui}
+      />
       <TestsSection tests={comparison.tests ?? []} />
     </>
   );

@@ -14,9 +14,7 @@
   place-items: center;
   width: 1.5rem;
   height: 1.5rem;
-  border: 1px solid var(--rule-strong);
-  border-radius: 50%;
-  color: var(--ink-2);
+  color: var(--muted);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
@@ -43,14 +41,16 @@
   display: block;
   min-width: 2px;
   height: 0.875rem;
-  border-radius: 0 4px 4px 0;
-  background: var(--read-soft);
+  background: var(--read);
   transform-origin: left center;
   animation: bar-grow 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
-.funnel-final .funnel-bar {
-  background: var(--read);
+/* 화면 글자 가운데 이 단계까지 오며 사라진 몫 */
+.funnel-lost {
+  display: block;
+  height: 0.875rem;
+  background: var(--hatch);
 }
 
 .funnel-track:hover .funnel-bar,
@@ -133,9 +133,8 @@
 }
 
 .loss-button[aria-pressed="true"] {
-  border-color: var(--ink);
-  box-shadow: inset 3px 0 0 var(--ink);
-  background: var(--read-wash);
+  border-color: var(--after);
+  background: var(--select-wash);
 }
 
 .loss-count {

@@ -1,15 +1,17 @@
 import { useState, type FormEvent, type MouseEvent } from "react";
 import type { TextMetrics } from "../api/analysisResult";
 import type { Job } from "../api/types";
-import { FunnelMini } from "../components/report/charts/Funnel";
-import { funnelStages } from "../lib/pipeline";
+import type { FactView } from "../lib/facts";
+import { formatChars } from "../lib/format";
+import { CAUSE_LABEL } from "../lib/labels";
 
 interface Props {
   startAnalysis: (url: string) => Promise<Job>;
   onStarted: (job: Job) => void;
   onDemo: () => void;
-  /** 예시 리포트의 글자 수. 주면 깔때기 그림으로 보여준다. */
+  /** 예시 리포트의 글자 수와 정답 항목. 둘 다 주면 "사람이 보는 값 / 에이전트가 받는 값" 표를 보여준다. */
   example?: TextMetrics | null;
+  exampleFacts?: readonly FactView[];
 }
 
 const STEPS = [
@@ -93,11 +95,57 @@ function DemoLink({ onDemo, children }: { onDemo: () => void; children: string }
   );
 }
 
-export function SubmitPage({ startAnalysis, onStarted, onDemo, example }: Props) {
+/** 값이 에이전트가 읽는 글자(마지막 단계)에 남아 있는지. */
+function reachesAgent(view: FactView): boolean {
+  return view.reach?.[view.reach.length - 1] === true;
+}
+
+/** 빗금 띠의 폭: 가려진 값의 글자 수만큼 (너무 길면 자른다). */
+function hatchWidth(value: string): string {
+  return `${Math.min(Math.max(value.length, 2), 9)}em`;
+}
+
+function ExampleSheet({ facts }: { facts: readonly FactView[] }) {
+  return (
+    <table className="sheet-table">
+      <thead>
+        <tr>
+          <th scope="col">
+            <span className="sr-only">정답 항목</span>
+          </th>
+          <th scope="col">사람이 보는 화면</th>
+          <th scope="col">에이전트가 받는 글</th>
+        </tr>
+      </thead>
+      <tbody>
+        {facts.map((view) => (
+          <tr key={view.key}>
+            <th scope="row">{view.label}</th>
+            <td>{view.expected}</td>
+            <td>
+              {reachesAgent(view) ? (
+                view.expected
+              ) : (
+                <span className="sheet-lost">
+                  <span className="sheet-hatch" style={{ width: hatchWidth(view.expected ?? "") }} aria-hidden="true" />
+                  <span className="sr-only">닿지 않음:</span>
+                  <span className="sheet-cause">{view.cause ? CAUSE_LABEL[view.cause] : "전달 안 됨"}</span>
+                </span>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+export function SubmitPage({ startAnalysis, onStarted, onDemo, example, exampleFacts }: Props) {
   const [url, setUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const stages = funnelStages(example);
+  const facts = (exampleFacts ?? []).filter((view) => view.expected && view.reach);
+  const lost = facts.filter((view) => !reachesAgent(view)).length;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -130,11 +178,13 @@ export function SubmitPage({ startAnalysis, onStarted, onDemo, example }: Props)
         </p>
       </div>
 
-      {stages.length > 0 && (
+      {example && facts.length > 0 && (
         <figure className="submit-figure">
-          <FunnelMini stages={stages} />
+          <ExampleSheet facts={facts} />
           <figcaption>
-            예시 상품 페이지에서 에이전트에게 닿는 글자 수. <DemoLink onDemo={onDemo}>예시 리포트 보기</DemoLink>
+            예시 상품 페이지입니다. 화면에 보이는 {formatChars(example.rendered_text_chars)} 가운데 에이전트가 읽는 글자는{" "}
+            {formatChars(example.webfetch_chars)}이고, 빗금 친 {lost}개 항목은 에이전트에게 닿지 않습니다.{" "}
+            <DemoLink onDemo={onDemo}>예시 리포트 보기</DemoLink>
           </figcaption>
         </figure>
       )}

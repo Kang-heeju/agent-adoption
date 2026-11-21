@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { AnalysisResult } from "../../api/types";
 import { deliveryCount, type FactView } from "../../lib/facts";
-import { formatChars, formatPercent, NOT_MEASURED, ratio } from "../../lib/format";
+import { formatChars, formatPercent, NOT_MEASURED, ratio, receivedNote } from "../../lib/format";
 import { pooledAdoption } from "../../lib/summary";
 import { Dumbbell } from "./charts/Dumbbell";
 import { RateMeter } from "./charts/RateMeter";
@@ -76,11 +76,7 @@ export function KpiRow({ result, views, ui }: Props) {
         tab="loss"
         onOpen={open}
         value={share === null && metrics ? formatChars(metrics.webfetch_chars) : formatPercent(share)}
-        note={
-          share === null
-            ? undefined
-            : `화면 ${formatChars(metrics?.rendered_text_chars)} 중 ${formatChars(metrics?.webfetch_chars)}`
-        }
+        note={share === null ? undefined : receivedNote(metrics?.rendered_text_chars, metrics?.webfetch_chars)}
         visual={share === null ? null : <RateMeter label="화면 대비 에이전트가 받는 글자" rate={share} plain />}
       />
       <Tile

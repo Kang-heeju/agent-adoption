@@ -11,7 +11,7 @@ function hasValue(value: number | null | undefined): value is number {
   return value !== null && value !== undefined;
 }
 
-/** 0–100% 축 위의 원본(옅은 점) → 개선 후(진한 점). */
+/** 0–100% 축 위의 원본(회색 점) → 개선 후(파란 점). */
 export function Dumbbell({ label, before, after }: Props) {
   const both = hasValue(before) && hasValue(after);
   return (

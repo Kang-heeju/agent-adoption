@@ -1,66 +1,75 @@
-/* 색·글자 토큰. 차트 색은 dataviz 규칙으로 고르고 검증한 값이다:
-   - 파랑 한 색(--read)이 "에이전트에게 닿는 것"을 뜻한다. 옅은 단계(--read-soft)는 비교 기준·중간 상태.
+/* 색·글자 토큰 (7주차 개편). 화면 전체가 지키는 규칙:
+   - 먹색(--read)은 "에이전트에게 닿는 것", 빗금(--hatch)은 "도중에 사라진 것"이다.
+   - 코발트(--after)는 "개선 후"와 누를 수 있는 것(링크·초점·선택)에만 쓴다. 원본은 회색(--read-soft).
    - 상태색(좋음·경고·치명)은 진단과 검사 결과에만 쓰고, 항상 아이콘·글자와 함께 쓴다.
-   - 글자는 차트 색을 입지 않는다. */
+   - 제목과 큰 숫자는 명조 계열(--display), 나머지는 고딕(--font). */
 :root {
   color-scheme: light;
-  --paper: #f7f9fc;
+  --ground: #f0f1ed;
+  --paper: #f0f1ed;
   --raised: #ffffff;
-  --ink: #0f1b2d;
-  --ink-2: #46536a;
-  --muted: #5f6b80;
-  --rule: #dde3ec;
-  --rule-strong: #c3ccd9;
-  --wash: #eaeef4;
+  --ink: #16181b;
+  --ink-2: #3b3f45;
+  --muted: #5c6168;
+  --rule: #e3e5df;
+  --rule-strong: #c5c8c1;
+  --wash: #e9ebe5;
 
-  --read: #2a78d6;
-  --read-soft: #6da7ec;
-  --read-wash: #d9e7f9;
+  --read: #16181b;
+  --read-soft: #6f747b;
   --on-read: #ffffff;
-  --on-soft: #0f1b2d;
-  --link: #1c5cab;
+  --on-soft: #ffffff;
+  --after: #2440e0;
+  --link: #2440e0;
+  --select-wash: #e9ecfd;
+  --hatch-line: rgba(22, 24, 27, 0.6);
+  --hatch: repeating-linear-gradient(135deg, var(--hatch-line) 0 1.5px, transparent 1.5px 6px);
 
-  --good: #0ca30c;
-  --good-ink: #006300;
-  --good-wash: #e6f5e6;
-  --warn: #fab219;
-  --warn-ink: #7a4f00;
-  --warn-wash: #fdf3d7;
-  --crit: #d03b3b;
-  --crit-ink: #b02a2a;
-  --crit-wash: #fdecec;
+  --good: #1b7a3f;
+  --good-ink: #17643a;
+  --good-wash: #e4f1e7;
+  --warn: #c98500;
+  --warn-ink: #7a4e00;
+  --warn-wash: #f8edd2;
+  --crit: #c0362c;
+  --crit-ink: #a3261d;
+  --crit-wash: #f9e7e4;
 
-  --shadow: 0 12px 32px rgba(15, 27, 45, 0.14);
-  --radius: 6px;
+  --shadow: 0 8px 28px rgba(22, 24, 27, 0.16);
+  --radius: 3px;
   --font: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Hahmlet", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --paper: #10141b;
-    --raised: #181d27;
-    --ink: #e8ecf3;
-    --ink-2: #b3bccb;
-    --muted: #8a93a3;
-    --rule: #262d3a;
-    --rule-strong: #3a4455;
-    --wash: #1c222d;
+    --ground: #121416;
+    --paper: #121416;
+    --raised: #1a1d20;
+    --ink: #ecede9;
+    --ink-2: #c2c5c0;
+    --muted: #9a9e99;
+    --rule: #2a2e31;
+    --rule-strong: #43484b;
+    --wash: #24282c;
 
-    --read: #3987e5;
-    --read-soft: #184f95;
-    --read-wash: #1a2c47;
-    --on-read: #ffffff;
-    --on-soft: #e8ecf3;
-    --link: #86b6ef;
+    --read: #ecede9;
+    --read-soft: #8e938f;
+    --on-read: #121416;
+    --on-soft: #121416;
+    --after: #8fa0ff;
+    --link: #9dacff;
+    --select-wash: #1e2547;
+    --hatch-line: rgba(236, 237, 233, 0.5);
 
-    --good-ink: #7fd07f;
-    --good-wash: #132613;
-    --warn-ink: #fab219;
+    --good-ink: #7fd09a;
+    --good-wash: #14261a;
+    --warn-ink: #f0b545;
     --warn-wash: #2b2412;
-    --crit-ink: #f0a5a5;
-    --crit-wash: #2b1717;
+    --crit-ink: #f0a59e;
+    --crit-wash: #2b1816;
 
-    --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
   }
 }

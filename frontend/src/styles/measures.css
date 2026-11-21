@@ -70,7 +70,6 @@
   max-width: 52rem;
   margin-top: 0.9rem;
   padding: 0.9rem 1rem;
-  border-left: 3px solid var(--ink);
   background: var(--wash);
 }
 
@@ -142,6 +141,7 @@
   border-radius: var(--radius);
   background: var(--raised);
   font-weight: 500;
+  scroll-margin-top: 3.75rem;
 }
 
 .fact-chip:hover,
@@ -150,7 +150,8 @@
 }
 
 .fact-chip[aria-expanded="true"] {
-  background: var(--read-wash);
+  border-color: var(--after);
+  background: var(--select-wash);
 }
 
 .fact-chip-score {

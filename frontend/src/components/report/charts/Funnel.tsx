@@ -15,7 +15,19 @@ interface Props {
   onCause: (cause: FactCause | null) => void;
 }
 
-function StageRow({ stage, index, last }: { stage: FunnelStage; index: number; last: boolean }) {
+/** 첫 단계(화면) 막대 끝까지 가운데 이 단계에서 비는 폭. 화면보다 긴 단계는 0. */
+function lostWidth(stages: readonly FunnelStage[], stage: FunnelStage): number {
+  return Math.max(0, (stages[0]?.width ?? 0) - stage.width);
+}
+
+interface StageProps {
+  stage: FunnelStage;
+  index: number;
+  last: boolean;
+  lost: number;
+}
+
+function StageRow({ stage, index, last, lost }: StageProps) {
   const share = stage.share === null ? null : `화면의 ${formatPercent(stage.share)}`;
   const reading = [formatChars(stage.chars), share].filter((part) => part !== null).join(", ");
   return (
@@ -40,6 +52,7 @@ function StageRow({ stage, index, last }: { stage: FunnelStage; index: number; l
         }
       >
         <span className="funnel-bar" style={{ width: toCssPercent(stage.width), animationDelay: `${index * 90}ms` }} />
+        {lost > 0 && <span className="funnel-lost" style={{ width: toCssPercent(lost) }} />}
       </Tip>
       <span className="funnel-value num">{formatChars(stage.chars)}</span>
       <span className="funnel-share num">{stage.share === null ? "" : formatPercent(stage.share)}</span>
@@ -93,7 +106,7 @@ export function Funnel({ stages, views, cause, onCause }: Props) {
         const drop = DROPS.find((item) => item.after === stage.id);
         return (
           <Fragment key={stage.id}>
-            <StageRow stage={stage} index={index} last={index === stages.length - 1} />
+            <StageRow stage={stage} index={index} last={index === stages.length - 1} lost={lostWidth(stages, stage)} />
             {drop && (
               <DropRow drop={drop} delta={dropDelta(stages, stage.id)} views={views} cause={cause} onCause={onCause} />
             )}
@@ -113,6 +126,9 @@ export function FunnelMini({ stages }: { stages: readonly FunnelStage[] }) {
           <span className="funnel-mini-name">{stage.label}</span>
           <span className="funnel-track">
             <span className="funnel-bar" style={{ width: toCssPercent(stage.width), animationDelay: `${index * 90}ms` }} />
+            {lostWidth(stages, stage) > 0 && (
+              <span className="funnel-lost" style={{ width: toCssPercent(lostWidth(stages, stage)) }} />
+            )}
           </span>
           <span className="funnel-value num">{formatChars(stage.chars)}</span>
         </li>

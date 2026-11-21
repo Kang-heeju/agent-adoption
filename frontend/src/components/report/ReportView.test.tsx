@@ -42,7 +42,7 @@ describe("ReportView (예시 결과)", () => {
     expect(numbers.getByRole("row", { name: /^채택/ })).toHaveTextContent("1/12 (8%)4/12 (33%)");
     const first = within(region("먼저 고칠 것"));
     expect(first.getAllByText("치명")).toHaveLength(3);
-    expect(first.getByRole("button", { name: "진단 9개 전체" })).toBeInTheDocument();
+    expect(first.getByRole("button", { name: "진단 9개 모두 보기" })).toBeInTheDocument();
     expect(within(region("고친 뒤의 변화")).getByText("통과")).toBeInTheDocument();
   });
 

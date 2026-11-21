@@ -1,6 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ApiError } from "../api/client";
+import type { AnalysisResult } from "../api/types";
+import demo from "../fixtures/demoResult.json";
+import { factViews } from "../lib/facts";
 import { makeJob } from "../test/factories";
 import { checkUrl, SubmitPage } from "./SubmitPage";
 
@@ -44,13 +47,22 @@ describe("SubmitPage", () => {
     expect(screen.getByRole("button", { name: "분석 시작" })).toBeEnabled();
   });
 
-  it("예시 글자 수를 주면 깔때기 그림과 예시 리포트 링크를 보여준다", async () => {
+  it("예시를 주면 사람이 보는 값과 에이전트가 받는 값을 나란히 보여준다", async () => {
     const onDemo = vi.fn();
     const example = { rendered_text_chars: 12480, raw_text_chars: 5310, converted_chars: 4620, webfetch_chars: 3980 };
-    render(<SubmitPage startAnalysis={vi.fn()} onStarted={vi.fn()} onDemo={onDemo} example={example} />);
+    const facts = factViews(demo as AnalysisResult);
+    render(
+      <SubmitPage startAnalysis={vi.fn()} onStarted={vi.fn()} onDemo={onDemo} example={example} exampleFacts={facts} />,
+    );
     const figure = screen.getByRole("figure");
-    expect(figure).toHaveTextContent("에이전트가 읽는 글자");
-    expect(figure).toHaveTextContent("3,980자");
+    expect(figure).toHaveTextContent("에이전트가 읽는 글자는 3,980자");
+    expect(figure).toHaveTextContent("빗금 친 6개 항목");
+    // 전달된 값은 두 열에 모두 적히고, 닿지 않는 값은 사람 쪽에만 적히고 원인이 붙는다.
+    const delivered = within(figure).getByRole("row", { name: /배송비/ });
+    expect(within(delivered).getAllByText("무료배송")).toHaveLength(2);
+    const hidden = within(figure).getByRole("row", { name: /판매가/ });
+    expect(within(hidden).getAllByText("89,000원")).toHaveLength(1);
+    expect(hidden).toHaveTextContent("JS로만 표시");
     await userEvent.setup().click(screen.getByRole("link", { name: "예시 리포트 보기" }));
     expect(onDemo).toHaveBeenCalledOnce();
   });

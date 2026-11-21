@@ -48,7 +48,7 @@ function LanesSection({ views, ui }: Pick<TabProps, "views" | "ui">) {
     <Section
       id="lanes"
       title="정답 항목 추적"
-      description="정답 값이 각 단계의 글자 안에 있는지 찾았습니다. 채운 점은 있음, 빈 점은 없음. 항목을 누르면 상세가 열립니다."
+      description="정답 값이 각 단계의 글자 안에 있는지 찾았습니다. 검은 띠는 있음, 빗금은 없음이고, 띠가 끊기는 곳이 값이 사라진 단계입니다. 항목을 누르면 상세가 열립니다."
     >
       {located.length === 0 ? (
         <NotMeasured reason="정답이 없어 항목별 위치를 확인하지 않았습니다" />

@@ -1,3 +1,4 @@
+import logging
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -85,3 +86,80 @@ def test_serve_builds_the_app_with_the_dns_guard(monkeypatch: pytest.MonkeyPatch
     assert main(["serve", "--port", "8123"]) == EXIT_OK
     assert captured["host"] == "127.0.0.1" and captured["port"] == 8123
     assert captured["app"].title == "agent-adoption"
+    # httpx logs whole request URLs at INFO, and the search key travels in one.
+    assert logging.getLogger("httpx").level >= logging.WARNING
+
+
+@pytest.mark.parametrize(
+    ("host", "token", "expected"),
+    [
+        ("0.0.0.0", None, EXIT_USAGE),
+        ("0.0.0.0", "code", EXIT_OK),
+        ("localhost", None, EXIT_OK),
+        ("localhost", "한글 코드", EXIT_USAGE),  # an HTTP header cannot carry it
+        ("localhost", "open sesame", EXIT_USAGE),  # the screen refuses a code with a space
+    ],
+)
+def test_serve_refuses_to_listen_publicly_without_an_access_token(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    host: str,
+    token: str | None,
+    expected: int,
+) -> None:
+    started: list[Any] = []
+    fake = SimpleNamespace(run=lambda app, host, port: started.append(app))
+    monkeypatch.setitem(sys.modules, "uvicorn", fake)
+    monkeypatch.setattr(cli_run, "make_llm", lambda *_: None)
+    monkeypatch.delenv(cli_run.ACCESS_TOKEN_ENV, raising=False)
+    if token:
+        monkeypatch.setenv(cli_run.ACCESS_TOKEN_ENV, token)
+
+    assert main(["serve", "--host", host]) == expected
+    assert len(started) == (1 if expected == EXIT_OK else 0)
+    if expected == EXIT_USAGE:
+        assert cli_run.ACCESS_TOKEN_ENV in capsys.readouterr().err
+
+
+def test_serve_checks_the_code_the_way_requests_are_compared(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Requests are compared stripped: a code saved with stray spaces must still match."""
+    import agent_adoption.api.app as api_app
+
+    seen: dict[str, Any] = {}
+    monkeypatch.setitem(sys.modules, "uvicorn", SimpleNamespace(run=lambda app, host, port: None))
+    monkeypatch.setattr(cli_run, "make_llm", lambda *_: None)
+    monkeypatch.setattr(api_app, "create_app", lambda runner, **kwargs: seen.update(kwargs))
+    monkeypatch.setenv(cli_run.ACCESS_TOKEN_ENV, "  code \n")
+
+    assert main(["serve"]) == EXIT_OK
+    assert seen["access_token"] == "code"
+
+    monkeypatch.setenv(cli_run.ACCESS_TOKEN_ENV, "   ")  # blank: the same as not set
+    assert main(["serve"]) == EXIT_OK
+    assert seen["access_token"] is None
+    assert main(["serve", "--host", "0.0.0.0"]) == EXIT_USAGE
+
+
+def test_serve_hands_the_built_ui_folder_to_the_app(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    seen: list[Any] = []
+
+    def fake_create_app(runner: Any, **options: Any) -> Any:
+        seen.append(options)
+        return SimpleNamespace(title="agent-adoption")
+
+    monkeypatch.setitem(sys.modules, "uvicorn", SimpleNamespace(run=lambda app, host, port: None))
+    monkeypatch.setattr("agent_adoption.api.app.create_app", fake_create_app)
+    monkeypatch.setattr(cli_run, "make_llm", lambda *_: None)
+    monkeypatch.delenv(cli_run.ACCESS_TOKEN_ENV, raising=False)
+    built = tmp_path / "dist"
+    built.mkdir()
+    (built / "index.html").write_text("<!doctype html>", encoding="utf-8")
+
+    assert main(["serve", "--ui", str(built)]) == EXIT_OK
+    assert seen[-1]["ui_dir"] == built and "웹 화면" in capsys.readouterr().out
+    assert main(["serve", "--ui", str(tmp_path / "none")]) == EXIT_OK
+    assert seen[-1]["ui_dir"] is None and "API만" in capsys.readouterr().out

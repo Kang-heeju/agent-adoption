@@ -188,3 +188,72 @@ async def test_user_facing_failures_pass_through_and_old_jobs_are_forgotten() ->
     queue.submit(URL)
     await queue.drain()
     assert queue.get(first.id) is None and queue.get(second.id) is not None
+
+
+async def test_an_access_token_guards_everything_but_health(pages: PageBuilder) -> None:
+    runner = Runner(pages)
+    client, queue = client_for(runner, access_token="open-sesame")
+    async with client:
+        assert (await client.get("/api/health")).status_code == 200
+        missing = await client.post("/api/analyses", json={"url": URL})
+        assert missing.status_code == 401 and "접근 코드가 필요" in missing.json()["error"]
+        assert missing.json() == {"success": False, "data": None, "error": missing.json()["error"]}
+        for header in ("Bearer wrong-code", "open-sesame", "Basic open-sesame"):
+            wrong = await client.get("/api/analyses/nope", headers={"Authorization": header})
+            assert wrong.status_code == 401 and "맞지 않습니다" in wrong.json()["error"]
+        assert runner.urls == []
+
+        allowed = {"Authorization": "Bearer open-sesame"}
+        started = await client.post("/api/analyses", json={"url": URL}, headers=allowed)
+        assert started.status_code == 202
+        await queue.drain()  # type: ignore[attr-defined]
+        job_id = started.json()["data"]["id"]
+        assert (await client.get(f"/api/analyses/{job_id}/result")).status_code == 401
+        assert (
+            await client.get(f"/api/analyses/{job_id}/result", headers=allowed)
+        ).status_code == 200
+
+
+async def test_a_browser_preflight_passes_without_the_token(pages: PageBuilder) -> None:
+    client, _ = client_for(Runner(pages), access_token="code")
+    async with client:
+        preflight = await client.options(
+            "/api/analyses",
+            headers={
+                "Origin": "http://localhost:5173",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "authorization,content-type",
+            },
+        )
+        assert preflight.status_code == 200
+        assert "authorization" in preflight.headers["access-control-allow-headers"].lower()
+        refused = await client.get("/api/analyses/x", headers={"Origin": "http://localhost:5173"})
+        assert refused.status_code == 401
+        assert refused.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+async def test_the_built_web_ui_is_served_next_to_the_api(
+    pages: PageBuilder, tmp_path: Path
+) -> None:
+    ui = tmp_path / "dist"
+    (ui / "assets").mkdir(parents=True)
+    (ui / "index.html").write_text("<!doctype html><title>화면</title>", encoding="utf-8")
+    (ui / "assets" / "app.js").write_text("console.log(1)", encoding="utf-8")
+    client, _ = client_for(Runner(pages), access_token="code", ui_dir=ui)
+    async with client:
+        home = await client.get("/")
+        assert home.status_code == 200 and "화면" in home.text
+        assert home.headers["content-type"].startswith("text/html")
+        assert (await client.get("/?job=abc")).status_code == 200  # the UI routes by query string
+        assert (await client.get("/assets/app.js")).text == "console.log(1)"
+        assert (await client.get("/nothing.js")).status_code == 404
+        # The API keeps its own answers, and only the API asks for the access code.
+        assert (await client.get("/api/health")).json()["data"] == {"status": "ok"}
+        assert (await client.get("/api/analyses/x")).status_code == 401
+
+
+async def test_without_a_built_ui_only_the_api_answers(pages: PageBuilder, tmp_path: Path) -> None:
+    client, _ = client_for(Runner(pages), ui_dir=tmp_path / "missing")
+    async with client:
+        assert (await client.get("/")).status_code == 404
+        assert (await client.get("/api/health")).status_code == 200

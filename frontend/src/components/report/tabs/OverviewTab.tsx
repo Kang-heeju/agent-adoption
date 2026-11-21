@@ -3,7 +3,6 @@ import { formatPText } from "../../../lib/format";
 import { funnelStages } from "../../../lib/pipeline";
 import { pooledAdoption } from "../../../lib/summary";
 import { overviewNumbers } from "../../../lib/overviewNumbers";
-import { Icon } from "../../ui/Icon";
 import { Dumbbell } from "../charts/Dumbbell";
 import { FunnelMini } from "../charts/Funnel";
 import { CauseTag, PassMark, SeverityBadge } from "../parts/Badges";
@@ -19,7 +18,6 @@ function Jump({ ui, tab, children }: { ui: ReportUi; tab: TabId; children: strin
   return (
     <button type="button" className="text-button jump" onClick={() => ui.goTab(tab)}>
       {children}
-      <Icon name="arrowRight" />
     </button>
   );
 }
@@ -58,7 +56,7 @@ function TopFindings({ result, ui }: Pick<TabProps, "result" | "ui">) {
           </li>
         ))}
       </ol>
-      <Jump ui={ui} tab="loss">{`진단 ${entries.length}개 전체`}</Jump>
+      <Jump ui={ui} tab="loss">{`진단 ${entries.length}개 모두 보기`}</Jump>
     </>
   );
 }
@@ -90,7 +88,7 @@ function Effect({ result, ui }: Pick<TabProps, "result" | "ui">) {
         {accuracyTest && <span className="num">인지 정확도 {formatPText(accuracyTest.p_value)}</span>}
       </p>
       <Jump ui={ui} tab="improvement">
-        개선 효과
+        적용한 수정과 검정 보기
       </Jump>
     </>
   );
@@ -142,7 +140,7 @@ export function OverviewTab({ result, views, ui }: TabProps) {
             <FunnelMini stages={stages} />
           )}
           <Jump ui={ui} tab="loss">
-            정보 손실
+            단계별로 사라지는 정답 보기
           </Jump>
         </Section>
         <Section id="ov-causes" title="정답 항목이 사라지는 곳">

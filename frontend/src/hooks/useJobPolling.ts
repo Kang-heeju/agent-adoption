@@ -42,8 +42,9 @@ export function useJobPolling(jobId: string, { getJob, intervalMs = POLL_INTERVA
         if (cancelled) return;
         failures += 1;
         const message = exc instanceof Error ? exc.message : String(exc);
-        const fatal =
-          (exc instanceof ApiError && exc.status === 404) || failures >= MAX_CONSECUTIVE_FAILURES;
+        // 없는 작업(404)과 접근 코드 문제(401)는 다시 물어도 같다.
+        const hopeless = exc instanceof ApiError && (exc.status === 404 || exc.status === 401);
+        const fatal = hopeless || failures >= MAX_CONSECUTIVE_FAILURES;
         setState((prev) => ({ job: prev.job, error: message }));
         if (!fatal) timer = setTimeout(poll, intervalMs);
       }

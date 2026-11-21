@@ -13,6 +13,25 @@ export function formatChars(chars: Maybe<number>): string {
   return `${chars.toLocaleString("ko-KR")}자`;
 }
 
+/** 화면 글자 수와 에이전트가 받는 글자 수를 한 줄로. 원본 HTML의 숨은 메뉴 등으로 받는 쪽이 더 많을 수도 있다. */
+export function receivedNote(screen: Maybe<number>, received: Maybe<number>): string {
+  if (typeof screen === "number" && typeof received === "number" && received > screen) {
+    return `화면 ${formatChars(screen)}보다 많은 ${formatChars(received)} (숨은 글 포함)`;
+  }
+  return `화면 ${formatChars(screen)} 중 ${formatChars(received)}`;
+}
+
+/**
+ * 개선 사본에서 에이전트가 받는 마크다운 길이의 변화. 핵심 지표의 "받는 글자"(기호를 뺀 글자 수)와
+ * 다른 수라서 무엇을 센 것인지 적는다. 길이 제한에 걸린 페이지는 넣은 만큼 뒤가 잘려 길이가 그대로다.
+ */
+export function markdownNote(before: number, after: number, truncated = false): string {
+  const subject = "에이전트가 받는 마크다운(기호 포함)은";
+  if (before !== after) return `${subject} ${formatChars(before)}에서 ${formatChars(after)}가 됐습니다.`;
+  if (truncated) return `${subject} 길이 제한인 ${formatChars(after)} 그대로입니다. 앞에 넣은 만큼 뒤쪽이 잘립니다.`;
+  return `${subject} ${formatChars(after)} 그대로입니다.`;
+}
+
 export function formatCount(count: number, total: number): string {
   return `${count}/${total}`;
 }

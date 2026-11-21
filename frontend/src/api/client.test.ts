@@ -1,5 +1,5 @@
 import { jsonResponse, makeJob } from "../test/factories";
-import { ApiError, createApiClient } from "./client";
+import { ApiError, createApiClient, watchUnauthorized } from "./client";
 
 describe("api client", () => {
   it("분석 요청을 POST하고 봉투에서 작업을 꺼낸다", async () => {
@@ -44,5 +44,35 @@ describe("api client", () => {
   it("결과 형식이 이상하면 거부한다", async () => {
     const fetchFn = vi.fn().mockResolvedValue(jsonResponse({ success: true, data: { foo: 1 }, error: null }));
     await expect(createApiClient(fetchFn).getResult("abc")).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it("접근 코드가 있으면 모든 요청에 Authorization 헤더로 보낸다", async () => {
+    const fetchFn = vi.fn(() => Promise.resolve(jsonResponse({ success: true, data: makeJob(), error: null })));
+    const api = createApiClient(fetchFn, () => "open-sesame");
+
+    await api.getJob("abc");
+    await api.startAnalysis("https://shop.example.com/p/1");
+    const [[, read], [, start]] = fetchFn.mock.calls as unknown as [[string, RequestInit], [string, RequestInit]];
+    expect(read.headers).toEqual({ Authorization: "Bearer open-sesame" });
+    expect(start.headers).toEqual({ "Content-Type": "application/json", Authorization: "Bearer open-sesame" });
+  });
+
+  it("401이면 알리고 오류는 그대로 던진다", async () => {
+    const refused = new ApiError(401, "접근 코드가 필요합니다.");
+    const onUnauthorized = vi.fn();
+    const api = watchUnauthorized(
+      {
+        startAnalysis: vi.fn().mockRejectedValue(refused),
+        getJob: vi.fn().mockRejectedValue(new ApiError(404, "없는 분석입니다.")),
+        getResult: vi.fn().mockRejectedValue(refused),
+      },
+      onUnauthorized,
+    );
+
+    await expect(api.getJob("abc")).rejects.toMatchObject({ status: 404 });
+    expect(onUnauthorized).not.toHaveBeenCalled();
+    await expect(api.startAnalysis("https://shop.example.com")).rejects.toBe(refused);
+    await expect(api.getResult("abc")).rejects.toBe(refused);
+    expect(onUnauthorized).toHaveBeenCalledTimes(2);
   });
 });

@@ -5,10 +5,10 @@
   bottom: 0;
   left: 0;
   z-index: 20;
-  max-height: 72vh;
+  max-height: 64vh;
   padding: 1.25rem 20px 1.5rem;
   border-top: 1px solid var(--rule-strong);
-  border-radius: 12px 12px 0 0;
+  border-radius: 4px 4px 0 0;
   background: var(--raised);
   box-shadow: var(--shadow);
   overflow-y: auto;
@@ -19,9 +19,15 @@
   outline-offset: -2px;
 }
 
+/* 좁은 화면: 시트가 열려 있어도 표의 마지막 줄까지 시트 위로 올릴 수 있게 아래를 비운다 */
+.report-body.with-detail {
+  padding-bottom: 64vh;
+}
+
 @media (min-width: 1080px) {
   .report-body.with-detail {
     grid-template-columns: minmax(0, 1fr) 23rem;
+    padding-bottom: 0;
   }
 
   .detail {
@@ -34,7 +40,7 @@
     margin-top: 1.75rem;
     padding: 1.25rem;
     border: 1px solid var(--rule-strong);
-    border-radius: 8px;
+    border-radius: 2px;
     animation-name: panel-in;
   }
 }
@@ -125,6 +131,21 @@
   color: var(--muted);
 }
 
+/* 경로 표식: 표의 띠와 같은 뜻으로 먹색 네모는 있음, 빗금 네모는 없음 */
+.detail-path .lane-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 0;
+}
+
+.detail-path .lane-on {
+  background: var(--read);
+}
+
+.detail-path .lane-off {
+  background: var(--hatch);
+}
+
 .path-state {
   margin-left: auto;
   font-size: 0.8125rem;
@@ -141,7 +162,6 @@
 
 .detail-rx p {
   padding: 0.6rem 0.75rem;
-  border-left: 3px solid var(--ink);
   background: var(--wash);
 }
 

@@ -19,7 +19,7 @@ function hasValue(value: number | null | undefined): value is number {
   return value !== null && value !== undefined;
 }
 
-/** 0–100% 막대 하나. 빈 부분은 같은 색의 옅은 단계로 둔다. */
+/** 0–100% 막대 하나. 빈 부분은 옅은 바탕으로 둔다 (빗금은 "사라진 정보"에만 쓴다). */
 export function RateMeter({ label, rate, reference, referenceLabel, low, high, plain = false }: Props) {
   const interval = hasValue(low) && hasValue(high);
   const summary = [
