@@ -7,7 +7,7 @@ from agent_adoption import pipeline
 from agent_adoption.collector import CollectedPage
 from agent_adoption.config import CollectConfig, CompeteConfig, MeasureConfig
 from agent_adoption.errors import InvalidUrlError
-from agent_adoption.models import AnalysisResult, QuerySet, SearchQuery
+from agent_adoption.models import AnalysisResult, QuerySet, SearchQuery, SkippedFix
 from agent_adoption.pipeline import STEPS, RunOptions, run_pipeline
 from agent_adoption.store import ANALYSIS_FILE, find_queries, save_model, truth_path
 
@@ -138,6 +138,74 @@ async def test_truth_is_extracted_when_missing_and_failures_recorded(
     other = RunOptions(truth_dir=tmp_path / "other", adoption=False)
     outcome = await run_pipeline(URL, other, llm=FakeLlm(respond), search=None)
     assert outcome.result.ground_truth is None and "정답 추출 실패" in outcome.result.errors[0]
+
+
+@pytest.mark.parametrize(
+    ("cause", "reported"),
+    [
+        ("렌더링 실패: 시간 초과", "화면 렌더링 실패: 시간 초과"),
+        # A managed Chrome kills automated windows: point at the bundled browser.
+        ("렌더링 실패: Target page has been closed", "AGENT_ADOPTION_BROWSER=chromium"),
+    ],
+)
+async def test_a_failed_render_is_reported_with_its_cause(
+    cause: str, reported: str, pages: PageBuilder, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without the cause the report only says the truth is missing."""
+
+    async def collect_unrendered(url: str, config: CollectConfig, **_: object) -> CollectedPage:
+        directory, snapshot = pages.build(RAW, RENDERED, config=SHORT, url=url)
+        assert snapshot.rendered is not None
+        broken = snapshot.rendered.model_copy(update={"error": cause})
+        return CollectedPage(
+            snapshot=snapshot.model_copy(update={"rendered": broken}), directory=directory
+        )
+
+    monkeypatch.setattr(pipeline, "collect_page", collect_unrendered)
+    bare = RunOptions(truth_dir=tmp_path / "none", adoption=False)
+    outcome = await run_pipeline(URL, bare, llm=None, search=None)
+    assert reported in outcome.result.errors[0]
+
+
+BLOCKED = "에이전트가 페이지를 받지 못함"
+NO_FACT = "해당하는 정답 항목이 없습니다."
+
+
+@pytest.mark.parametrize(
+    ("skipped", "reported"),
+    [
+        # every fix skipped for one reason: say it once
+        (
+            (("front_load", BLOCKED), ("llm_summary", BLOCKED)),
+            f"적용할 수 있는 수정이 없어 재측정하지 않았습니다: {BLOCKED}",
+        ),
+        # otherwise by reason, with the names the screen uses
+        (
+            (("text_for_hidden", NO_FACT), ("front_load", NO_FACT), ("llm_summary", "빈 요약")),
+            "적용할 수 있는 수정이 없어 재측정하지 않았습니다 "
+            f"(숨은 정보를 텍스트로, 핵심 정보를 앞으로: {NO_FACT} / 상품 요약 문장: 빈 요약)",
+        ),
+    ],
+)
+async def test_no_applicable_fix_says_why_nothing_was_remeasured(
+    skipped: tuple[tuple[str, str], ...],
+    reported: str,
+    options: RunOptions,
+    collect: FakeCollect,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The improvement tab is empty then: the report has to say why."""
+    real = pipeline.improve_snapshot
+
+    async def nothing_to_fix(*args: Any, **kwargs: Any) -> Any:
+        target, improvement = await real(*args, **kwargs)
+        skips = tuple(SkippedFix(fix_type=kind, reason=reason) for kind, reason in skipped)
+        return target, improvement.model_copy(update={"fixes": (), "skipped": skips})
+
+    monkeypatch.setattr(pipeline, "improve_snapshot", nothing_to_fix)
+    outcome = await run_pipeline(URL, options, llm=FakeLlm(respond), search=None)
+    assert outcome.result.comparison is None
+    assert outcome.result.errors[-1] == reported
 
 
 async def test_bad_urls_are_raised(monkeypatch: pytest.MonkeyPatch) -> None:

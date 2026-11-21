@@ -14,6 +14,7 @@ from pathlib import Path
 from agent_adoption.checks.page_texts import load_page_texts
 from agent_adoption.checks.report import run_static_check
 from agent_adoption.config import ImproveConfig, WebFetchConfig
+from agent_adoption.improve.explain import describe_findings
 from agent_adoption.improve.fixes import apply_fixes
 from agent_adoption.improve.invariance import check_invariance
 from agent_adoption.improve.summary import write_summary
@@ -104,7 +105,7 @@ async def _summary(
     except LlmError as exc:
         return None, (_skip(f"요약 문장 생성 실패: {exc}"),), exc.usage
     if failed is not None:
-        reason = f"사실 불변 검사 실패로 버림: {failed.model_dump(exclude_defaults=True)}"
+        reason = f"사실 불변 검사 실패로 버림: {describe_findings(failed)}"
         return None, (_skip(reason),), usage
     return text, (() if text else (_skip("모델이 빈 요약을 돌려줬습니다."),)), usage
 

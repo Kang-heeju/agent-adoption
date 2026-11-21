@@ -53,6 +53,7 @@ async def test_a_summary_that_breaks_a_fact_is_dropped(pages: PageBuilder) -> No
     assert FixType.LLM_SUMMARY not in {fix.fix_type for fix in improvement.fixes}
     reason = next(s.reason for s in improvement.skipped if s.fix_type is FixType.LLM_SUMMARY)
     assert "사실 불변 검사 실패" in reason and improvement.invariance.passed
+    assert "원본에 없는 숫자" in reason and "{" not in reason  # readable in the report
 
 
 @pytest.mark.parametrize(

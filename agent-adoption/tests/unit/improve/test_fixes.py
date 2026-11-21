@@ -85,6 +85,26 @@ def test_nothing_to_restate_and_summary_only(pages: PageBuilder) -> None:
     assert with_summary.applied[0].fix_type is FixType.LLM_SUMMARY
 
 
+def test_unreviewed_image_values_are_named_as_the_reason(pages: PageBuilder) -> None:
+    """A web run has no reviewed truth: say why its image-only facts stay untouched."""
+    raw = (
+        "<html><body><h1>매일두유</h1><p>판매가 16,990원 블루투스 5.3 용량 190mL</p></body></html>"
+    )
+    directory, snapshot = pages.build(raw, RENDERED, config=FULL)
+    report = run_static_check(directory, snapshot, TRUTH)
+    result = apply_fixes(raw, report, TRUTH, wanted=(FixType.TEXT_FOR_HIDDEN,))
+    assert result.applied[0].fact_keys == ("weight",)  # the reviewed one still moves
+
+    unreviewed = TRUTH.updated(facts=tuple(f for f in TRUTH.facts if f.key != "weight"))
+    report = run_static_check(directory, snapshot, unreviewed)
+    result = apply_fixes(raw, report, unreviewed, wanted=(FixType.TEXT_FOR_HIDDEN,))
+    assert result.applied == ()
+    assert result.skipped[0].reason == (
+        "이미지에만 있는 정답 1개는 사람이 검수한 뒤에만 텍스트로 옮깁니다 "
+        "(자동으로 읽은 값은 옮기지 않음)."
+    )
+
+
 def test_a_blocked_page_cannot_be_fixed_by_editing_it(pages: PageBuilder) -> None:
     report, _ = build(pages, blocked=True)
     result = apply_fixes(RAW, report, TRUTH)

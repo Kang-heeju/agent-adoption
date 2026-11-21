@@ -64,7 +64,9 @@ def apply_fixes(
     rows: list[Fact] = []
     for fix_type, keys in _fact_fixes(truth, causes, wanted):
         if not keys:
-            skipped.append(SkippedFix(fix_type=fix_type, reason="해당하는 정답 항목이 없습니다."))
+            skipped.append(
+                SkippedFix(fix_type=fix_type, reason=_no_fact_reason(fix_type, truth, causes))
+            )
             continue
         rows.extend(fact for fact in truth.facts if fact.key in keys and fact not in rows)
         applied.append(_fact_fix(fix_type, truth, keys))
@@ -92,6 +94,19 @@ def apply_fixes(
             else:
                 skipped.append(outcome)
     return FixResult(html=html, applied=tuple(applied), skipped=tuple(skipped))
+
+
+def _no_fact_reason(fix_type: FixType, truth: GroundTruth, causes: dict[str, FactCause]) -> str:
+    """Image-only facts nobody reviewed are left alone: say so, they do look fixable."""
+    unreviewed = sum(
+        causes.get(fact.key) is FactCause.IMAGE_ONLY and not fact.reviewed for fact in truth.facts
+    )
+    if fix_type is FixType.TEXT_FOR_HIDDEN and unreviewed:
+        return (
+            f"이미지에만 있는 정답 {unreviewed}개는 사람이 검수한 뒤에만 텍스트로 옮깁니다 "
+            "(자동으로 읽은 값은 옮기지 않음)."
+        )
+    return "해당하는 정답 항목이 없습니다."
 
 
 def _supported(truth: GroundTruth, causes: dict[str, FactCause]) -> list[Fact]:

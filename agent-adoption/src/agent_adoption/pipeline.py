@@ -19,6 +19,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from agent_adoption.browser_launch import BROWSER_ENV
 from agent_adoption.checks.report import run_static_check
 from agent_adoption.collector import collect_many, collect_page
 from agent_adoption.compete.arena import build_arena, missing_queries
@@ -27,6 +28,7 @@ from agent_adoption.compete.serp import SearchError, SearchFn
 from agent_adoption.config import CollectConfig, CompeteConfig, ImproveConfig, MeasureConfig
 from agent_adoption.improve.apply import improve_snapshot
 from agent_adoption.improve.compare import measure_set, paired_tests
+from agent_adoption.improve.explain import no_fix_message
 from agent_adoption.measure.llm import LlmClient, LlmError
 from agent_adoption.measure.truth_extraction import extract_ground_truth
 from agent_adoption.models import (
@@ -99,6 +101,7 @@ async def run_pipeline(
     report("collect")
     page = await collect_page(url, options.collect, guard=guard)
     directory, snapshot = page.directory, page.snapshot
+    _note_render_failure(snapshot, errors)
     report("truth")
     truth = await _truth(directory, snapshot, options, llm, errors)
     report("static_check")
@@ -128,6 +131,17 @@ async def run_pipeline(
     )
     save_model(directory, ANALYSIS_FILE, result)
     return RunResult(directory=directory, result=result)
+
+
+def _note_render_failure(snapshot: PageSnapshot, errors: list[str]) -> None:
+    """The steps after it only say the truth is missing; name the cause first."""
+    cause = snapshot.rendered.error if snapshot.rendered else None
+    if not cause:
+        return
+    message = f"화면 렌더링 실패: {cause.removeprefix('렌더링 실패: ')}"
+    if "has been closed" in cause:
+        message += f" (브라우저가 도중에 종료됨. 관리형 Chrome이면 {BROWSER_ENV}=chromium)"
+    errors.append(message)
 
 
 async def _truth(
@@ -245,7 +259,10 @@ async def _improve(
     if not improvement.invariance.passed:
         errors.append("개선 사본이 사실 불변 검사를 통과하지 못해 재측정하지 않았습니다.")
         return None
-    if not improvement.fixes or baseline is None:
+    if not improvement.fixes:
+        errors.append(no_fix_message(improvement.skipped))
+        return None
+    if baseline is None:
         return None
     report("remeasure")
     after = await _measure(target, load_snapshot(target), truth, options, llm, errors)
