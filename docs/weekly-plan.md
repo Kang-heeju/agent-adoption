@@ -40,8 +40,8 @@
 | 영역 | 선택 |
 |---|---|
 | 백엔드 | Python + FastAPI. 긴 분석 작업은 백그라운드 작업 + 진행 상태 폴링 |
-| 프론트 | React + TypeScript + Vite (검색 노출이 필요 없는 도구라 Next.js 불필요). 화면은 3개로 한정 |
-| UI · 차트 | TanStack Query, shadcn/ui, Recharts |
+| 프론트 | React + TypeScript + Vite (검색 노출이 필요 없는 도구라 Next.js 불필요). 화면은 3개로 한정. 배포는 빌드한 화면을 백엔드가 같이 내보내는 서버 하나로 (7주차) |
+| UI · 차트 | 라이브러리 없이 직접 작성 (상태는 React 훅, 차트는 HTML/CSS). 처음 계획한 TanStack Query·shadcn/ui·Recharts는 화면이 3개뿐이라 쓰지 않음 (6주차) |
 | AI 코딩 규칙 | 레포 루트 `CLAUDE.md`에 스택, 폴더 구조, 코딩 규칙, 테스트 명령어를 적어 세션이 바뀌어도 같은 규칙으로 개발 |
 
 ## 대상: 상품 상세페이지 (커머스)

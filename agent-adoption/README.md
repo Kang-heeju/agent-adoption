@@ -68,6 +68,8 @@ uv run agent-adoption adoption data/dev --trials 6                       # 스�
 # 6. 개선 + 재측정: 사본에 수정 적용(<스냅샷>/improved/all) → 원본과 사본을 같은 조건으로 측정
 uv run agent-adoption improve data/dev --truth samples/dev_truth            # --fixes front_load,... / --no-llm
 uv run agent-adoption compare data/dev --truth samples/dev_truth --trials 3 --adoption-trials 6
+# 다른 모델로 같은 조건을 다시 잴 때: 본실험 결과(comparison.json)를 덮어쓰지 않게 다른 파일로
+uv run agent-adoption compare data/dev --truth samples/dev_truth --model claude-sonnet-5-5 --save-as comparison.mid.json
 
 # 한 번에 전부 (5주차): 수집 → 정답 → 정적 검사 → 질의·검색 결과 → 측정 → 개선 → 재측정 → analysis.json
 uv run agent-adoption run https://www.kurly.com/goods/1002081088            # --no-adoption, --trials, --adoption-trials
@@ -265,14 +267,39 @@ URL ─ 검증 ─┼─ ② 브라우저 렌더링 (Playwright Chromium) ─→
 
 ## 한 번에 실행 (`run`)과 수정 유형별 효과 (`effects`)
 
-`run URL`은 계획서의 기능 1–3을 한 번에 돌려 스냅샷 폴더에 `analysis.json`(AnalysisResult)을 남긴다. 이미 있는 정답·질의·고정된 검색 결과는 다시 만들지 않고 쓴다. 단계마다 실패를 `errors`에 적고 나머지는 계속한다. 모델이 없으면 정적 검사까지, `SERPAPI_API_KEY`가 없으면 채택률 없이, 사본이 사실 불변 검사에 걸리면 재측정 없이 끝난다.
+`run URL`은 계획서의 기능 1–3을 한 번에 돌려 스냅샷 폴더에 `analysis.json`(AnalysisResult)을 남긴다. 이미 있는 정답·질의·고정된 검색 결과는 다시 만들지 않고 쓴다. 단계마다 실패를 `errors`에 적고 나머지는 계속한다. 모델이 없으면 정적 검사까지, `SERPAPI_API_KEY`가 없으면 채택률 없이, 사본이 사실 불변 검사에 걸리거나 적용할 수정이 하나도 없으면 재측정 없이 끝난다. 재측정하지 않은 이유(수정마다 왜 건너뛰었는지)와 화면 렌더링 실패 원인도 `errors`에 적혀 리포트 머리말에 나온다.
 
 `effects`는 수정 유형마다 그 수정만 넣은 사본(`<스냅샷>/improved/<유형>/`)을 만들어, 원본을 한 번 잰 기준과 인지 정확도로 짝지어 비교한다(계획서: 수정 유형별 효과는 비용이 싼 인지 정확도로). 결과는 `effects.json`(EffectsReport)이다.
+
+## 7주차 확인 실험과 표 (`scripts/`)
+
+본실험(`scripts/run_main_experiment.sh`)을 돌린 PC에서, 같은 수집본·검색 결과·개선 사본으로 실행한다. 본실험 결과가 없는 페이지가 있으면 아무것도 재지 않고 멈춘다.
+
+```bash
+scripts/run_week7_checks.sh                    # 중급 모델 5개 페이지 + 수정 유형별 효과 + 표 (끊기면 이어서)
+MID_TRIALS=10 scripts/run_week7_checks.sh      # 중급 모델 반복 횟수 줄이기 (기본 30)
+uv run python scripts/summarize_experiment.py   # 표만 다시 (결과 파일이 없는 PC에서는 eval/main_results.csv로 본실험 표를 만든다)
+uv run python scripts/export_main_results.py    # 본실험 페이지별 수치 → eval/main_results.csv (결과 파일이 있는 PC에서)
+uv run python scripts/plot_main_results.py      # eval/main_results.csv → ../docs/figures/main_results.svg (페이지별 전후 그림)
+uv run python scripts/export_public_eval_set.py # 공개용 평가셋 목록 → eval/public_eval_set.csv (URL, 질의, 정답. 수집한 페이지는 읽지 않음)
+```
+
+| 단계 | 내용 | 결과 |
+|---|---|---|
+| 중급 모델 확인 | 5개 페이지(평가셋 4·19·21·25·29)를 `claude-sonnet-5-5`로 수정 전후 30회 | `<스냅샷>/comparison.mid.json` |
+| 수정 유형별 효과 | 평가셋 전체에 수정을 하나씩만 적용해 인지 정확도로 (저가 모델, 10회) | `<스냅샷>/effects.json` |
+| 표 | 페이지별 인지 정확도·채택률 전후와 p, 합계, 모델 비교, 수정 유형별 합산 (마크다운 출력) | `eval/main_results.csv`(본실험), `eval/model_check.csv`(모델 비교). 수치만 담아 커밋 가능 |
+| 그림 | 페이지별 인지 정확도·채택률의 원본(회색 점)과 개선 후(코발트 점), 유의한 변화는 굵은 숫자. 그리는 라이브러리 없이 SVG를 직접 쓴다 | `docs/figures/main_results.svg` |
+
+중급 모델 5개는 본실험 결과에서 서로 다른 경우를 골랐다: 채택률에 천장이 없던 3개(라운드랩·이랜드몰·알라딘), 채택률이 내려간 무신사, 못 읽는데도 추천된 LG전자. 고른 근거와 예상 비용(API 환산 약 $27)은 스크립트 머리말에 있다.
+
+`eval/main_results.csv`는 `export_main_results.py`만 쓴다. `summarize_experiment.py --csv`는 그 이름을 거부하고, 결과 파일(`data/eval/…/comparison.json`)이 없으면 이 CSV를 읽어 본실험 표를 만든다.
 
 ## 웹 API (`serve`)
 
 ```bash
-uv run agent-adoption serve --port 8000            # 기본 127.0.0.1 (이 PC에서만 접속)
+uv run agent-adoption serve --port 8000            # 기본 127.0.0.1 (이 PC에서만 접속). 화면도 같이: http://127.0.0.1:8000/
+uv run agent-adoption serve --host 0.0.0.0         # 다른 PC에서도 접속: .env에 AGENT_ADOPTION_API_TOKEN 필수
 curl -X POST localhost:8000/api/analyses -H 'content-type: application/json' -d '{"url": "https://..."}'
 curl localhost:8000/api/analyses/<id>              # 상태와 진행 단계
 curl localhost:8000/api/analyses/<id>/result       # AnalysisResult
@@ -286,10 +313,12 @@ curl localhost:8000/api/analyses/<id>/trace        # 채택률 시행마다 연 
 | `GET /api/analyses/{id}/result` | 끝나기 전 409 |
 | `GET /api/analyses/{id}/trace` | 수정 전(`baseline`)·후(`improved`)의 채택률 시행 기록 |
 
+- **웹 화면 (7주차):** `frontend/`에서 `bun run build`로 만든 `frontend/dist`가 있으면 같은 서버가 `/`에서 화면도 내보낸다(다른 폴더는 `--ui`). 없으면 API만 연다. 서버 하나, 주소 하나로 배포할 수 있고 화면과 API가 같은 주소라 CORS 설정이 필요 없다. 접근 코드는 API에만 걸리므로 화면은 코드 없이 열리고, 분석을 시작할 때 코드를 묻는다.
 - 응답은 모두 `{success, data, error}` 형식이다.
 - 작업은 한 번에 하나씩 백그라운드에서 돌고, 대기열은 3개로 제한한다(모델 호출 비용이 쌓이지 않게). 작업 목록은 메모리에만 있어 서버를 다시 켜면 사라진다(결과 파일은 남는다).
 - 입력 URL은 문자열 검사(`validate_url`)와 DNS 검사(모든 해석 주소가 공개 주소)를 거친다. 실행 중에는 리다이렉트, robots.txt·llms.txt, 검색 결과 페이지 수집까지 같은 검사를 하고, 브라우저는 로컬 검사 프록시(`browser_proxy.py`)를 거쳐서만 연결한다(리다이렉트·WebSocket 포함). 서버 쪽 파일 경로는 응답에 내보내지 않는다.
-- CORS는 Vite 개발 서버(`localhost:5173`)만 허용한다(6주차 화면). 인증이 없으므로 외부에 공개할 때는 앞단에 인증과 요청 수 제한을 둔다. 공개 서버에서는 구독 로그인을 쓸 수 없어 `--backend api`로 띄운다.
+- **접근 코드 (7주차):** 환경변수나 `.env`에 `AGENT_ADOPTION_API_TOKEN`을 넣으면 `/api/health`를 뺀 모든 요청에 `Authorization: Bearer <코드>`가 있어야 한다(없으면 401 "접근 코드가 필요합니다", 틀리면 401 "접근 코드가 맞지 않습니다"). 코드는 공백 없이 영문·숫자·기호로 정한다(앞뒤 공백은 무시). `--host`를 이 PC 밖에서 접속할 수 있는 주소(`0.0.0.0` 등)로 주면서 코드를 정하지 않으면 서버가 뜨지 않는다. 웹 화면은 401을 받으면 접근 코드 입력란을 띄우고, 넣은 코드를 브라우저에 저장해 요청마다 보낸다.
+- CORS는 Vite 개발 서버(`localhost:5173`)만 허용한다(6주차 화면). 접근 코드는 하나를 같이 쓰는 방식이라 사용자 구분이나 요청 수 제한은 없다(대기열 3개 제한만 있음). 공개 서버에서는 구독 로그인을 쓸 수 없어 `--backend api`로 띄운다.
 
 ## 정답 검수 시트 (`export-review`, `import-review`)
 
@@ -334,11 +363,11 @@ data/arenas/<호스트>-<URL 해시>/<질의 해시>/
 ├── arena.json                              # 고정된 검색 결과 (Arena)
 └── pages/<호스트>-<URL 해시>/<수집 시각>/   # 경쟁 페이지 스냅샷 (렌더링 없음)
 ```
-`run`의 결과는 스냅샷 폴더의 `analysis.json`, `effects`의 결과는 `effects.json`이다. 스냅샷 폴더의 `adoption.json`은 `adoption` 결과(질의별 AdoptionReport)다. 개선 사본은 `<스냅샷>/improved/<variant>/`(`raw.html`, `webfetch.md`, `snapshot.json`, `improvement.json`)에, 전후 비교는 `<스냅샷>/comparison.json`에 저장한다.
+`run`의 결과는 스냅샷 폴더의 `analysis.json`, `effects`의 결과는 `effects.json`이다. `compare --save-as`로 잰 결과(중급 모델은 `comparison.mid.json`)도 같은 폴더에 둔다. 스냅샷 폴더의 `adoption.json`은 `adoption` 결과(질의별 AdoptionReport)다. 개선 사본은 `<스냅샷>/improved/<variant>/`(`raw.html`, `webfetch.md`, `snapshot.json`, `improvement.json`)에, 전후 비교는 `<스냅샷>/comparison.json`에 저장한다.
 
 결과 형식은 [`schema/analysis_result.schema.json`](schema/analysis_result.schema.json)에 있다. Pydantic 모델(`src/agent_adoption/models/`)에서 생성하며, 모델과 파일이 어긋나면 테스트가 실패한다. 모델을 고친 뒤에는 `uv run agent-adoption schema > schema/analysis_result.schema.json`으로 다시 만든다.
 
-**`data/`는 커밋하지 않는다.** 수집한 페이지는 제3자 저작물이다. URL 목록과 정답만 커밋한다(평가셋 정답은 검수 후 `eval/truth/`에 둔다).
+**`data/`는 공개하지 않는다.** 수집한 페이지는 제3자 저작물이다. `data/` 전체가 gitignore이고 커밋하지 않는다. 공개용은 URL 목록과 정답뿐이다(평가셋 정답은 검수 후 `eval/truth/`에 둔다).
 
 ## 개발용 샘플과 평가셋 후보
 

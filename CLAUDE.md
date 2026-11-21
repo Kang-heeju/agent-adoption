@@ -9,18 +9,18 @@
 
 | 경로 | 내용 |
 |---|---|
-| `docs/` | 계획서(`weekly-plan.md`), 주간 보고(`weekly-report.md`: 작업을 마치면 계획서 주차 기준으로 해당 주차에 기록) |
+| `docs/` | 계획서(`weekly-plan.md`), 주간 보고(`weekly-report.md`: 작업을 마치면 계획서 주차 기준으로 해당 주차에 기록), 그림(`figures/`: `scripts/plot_main_results.py`로 생성) |
 | `agent-adoption/` | 시스템 코드 (Python 패키지 `agent_adoption`) |
 | `agent-adoption/schema/` | 결과 JSON 스키마 (Pydantic 모델에서 생성, 프론트와의 계약) |
 | `agent-adoption/samples/` | 개발용 샘플 페이지 URL 목록과 검수한 정답(`dev_truth/`), 질의(`dev_queries/`) |
-| `agent-adoption/eval/` | 평가셋 후보 판정(`candidates.csv`), 확정 평가셋(`eval_set.csv`), 정답(`truth/`)과 검수 시트, 검수한 질의(`queries/`, `query_sheet.csv`), 실제 AI 서비스 관찰(`observations/`), 본실험 페이지별 결과(`main_results.csv`: `scripts/export_main_results.py`로 생성) |
+| `agent-adoption/eval/` | 평가셋 후보 판정(`candidates.csv`), 확정 평가셋(`eval_set.csv`), 정답(`truth/`)과 검수 시트, 검수한 질의(`queries/`, `query_sheet.csv`), 실제 AI 서비스 관찰(`observations/`), 본실험 페이지별 결과(`main_results.csv`: `scripts/export_main_results.py`로만 생성), 공개용 평가셋 목록(`public_eval_set.csv`: `scripts/export_public_eval_set.py`) |
 | `frontend/` | 웹 화면 (React + TypeScript + Vite, bun). 결과 타입은 `schema/`에서 생성 |
 | `agent-adoption/data/` | 수집한 페이지(제3자 저작물). gitignore이고 커밋하지 않는다 |
 
 ## 스택
 
 - 백엔드: Python 3.12, uv, httpx, Playwright(Chromium), trafilatura, markdownify, Pydantic v2, Protego(robots.txt), Anthropic SDK(structured outputs), Claude Agent SDK(Max 구독 백엔드), Pillow, FastAPI + uvicorn(웹 API, 5주차)
-- 프론트: React + TypeScript + Vite, 패키지 관리는 bun (`frontend/`, 6주차 초안). 명령은 `frontend/`에서 `bun install`, `bun run dev`(`?demo=1`이면 백엔드 없이 예시 리포트), `bun run test`, `bun run typecheck`, `bun run build`
+- 프론트: React + TypeScript + Vite, 패키지 관리는 bun (`frontend/`, 6주차 초안, 7주차 디자인 개편: 색·표식의 뜻은 `frontend/README.md`의 "디자인 규칙"을 지킨다). 명령은 `frontend/`에서 `bun install`, `bun run dev`(`?demo=1`이면 백엔드 없이 예시 리포트), `bun run test`, `bun run typecheck`, `bun run build`
 
 ## 명령어 (`agent-adoption/`에서 실행)
 
@@ -44,7 +44,11 @@ uv run agent-adoption improve <스냅샷 폴더> --truth samples/dev_truth     #
 uv run agent-adoption compare <스냅샷 폴더> --truth samples/dev_truth     # 원본·사본 같은 조건 재측정, McNemar
 uv run agent-adoption run <URL>           # 5주차 단일 진입점: 수집 → … → 개선 → 재측정 → analysis.json
 uv run agent-adoption effects <스냅샷 폴더> --truth samples/dev_truth     # 수정 유형별 효과 (인지 정확도)
-uv run agent-adoption serve --port 8000   # 웹 API (FastAPI): POST /api/analyses, GET /api/analyses/{id}[/result|/trace]
+uv run agent-adoption serve --port 8000   # 웹 API (FastAPI) + 빌드한 화면(frontend/dist가 있으면 /): POST /api/analyses, GET /api/analyses/{id}[/result|/trace]. 이 PC 밖에 열 때(--host)는 .env의 AGENT_ADOPTION_API_TOKEN(접근 코드) 필수
+scripts/run_week7_checks.sh               # 7주차: 중급 모델 5개 + 수정 유형별 효과 + 표 (본실험 자료가 있는 PC에서만)
+uv run python scripts/summarize_experiment.py   # comparison.json·effects.json → 표 (모델 호출 없음. 결과 파일이 없으면 eval/main_results.csv로)
+uv run python scripts/plot_main_results.py      # eval/main_results.csv → docs/figures/main_results.svg
+uv run python scripts/export_public_eval_set.py # 공개용 평가셋 목록 (URL·질의·정답) → eval/public_eval_set.csv
 uv run agent-adoption export-review --out review.csv   # 정답 검수 시트 (import-review로 반영)
 uv run agent-adoption schema              # 결과 JSON 스키마 출력
 ```
