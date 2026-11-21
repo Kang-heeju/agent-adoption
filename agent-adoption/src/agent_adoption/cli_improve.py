@@ -6,7 +6,7 @@ compare : the same measurements on the original and the copy, paired -> comparis
 
 import argparse
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -61,6 +61,15 @@ def register(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") ->
     compare.add_argument("--trials", type=int, default=3, help="인지 정확도 반복 횟수")
     compare.add_argument("--adoption-trials", type=int, default=6, help="채택률 반복 횟수")
     compare.add_argument("--no-adoption", action="store_true", help="채택률은 재지 않음")
+    compare.add_argument(
+        "--model", help="답변·쇼핑 에이전트 모델을 바꿔서 잼 (예: 중급 모델 claude-sonnet-5-5)"
+    )
+    compare.add_argument(
+        "--save-as",
+        default=COMPARISON_FILE,
+        metavar="NAME.json",
+        help="결과 파일 이름 (다른 모델로 잴 때 본실험 결과를 덮어쓰지 않게)",
+    )
     compare.set_defaults(handler=_run_compare)
 
 
@@ -119,11 +128,21 @@ def _run_compare(args: argparse.Namespace) -> int:
     if llm is None:
         print("ANTHROPIC_API_KEY가 없습니다. --backend max로 Claude Code 로그인을 쓰세요.")
         return EXIT_USAGE
+    if not _plain_json_name(args.save_as):
+        print(f"--save-as는 폴더 없이 .json으로 끝나는 파일 이름이어야 합니다: {args.save_as}")
+        return EXIT_USAGE
     measure = MeasureConfig(trials=args.trials)
     compete = CompeteConfig(trials=args.adoption_trials)
+    if args.model:
+        measure = replace(measure, answer_model=args.model)
+        compete = replace(compete, agent_model=args.model)
     arenas = None if args.no_adoption else args.arenas
-    sources = _Sources(truth=args.truth, arenas=arenas, queries=args.queries)
+    sources = _Sources(truth=args.truth, arenas=arenas, queries=args.queries, save_as=args.save_as)
     return asyncio.run(_compare_pages(args.paths, sources, measure, compete, llm))
+
+
+def _plain_json_name(name: str) -> bool:
+    return Path(name).name == name and name.endswith(".json") and len(name) > len(".json")
 
 
 @dataclass(frozen=True)
@@ -131,6 +150,7 @@ class _Sources:
     truth: Path
     arenas: Path | None  # None: no adoption
     queries: Path
+    save_as: str = COMPARISON_FILE
 
 
 async def _compare_pages(
@@ -157,7 +177,7 @@ async def _compare_pages(
                 compete=compete,
                 queries_dir=sources.queries,
             )
-            saved = save_model(directory, COMPARISON_FILE, comparison)
+            saved = save_model(directory, sources.save_as, comparison)
         except (*_PAGE_ERRORS, FileNotFoundError) as exc:
             failed += 1
             print(f"  실패       : {exc}")

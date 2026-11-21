@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 630" width="980" height="630" font-family="'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" role="img" aria-label="본실험 19개 페이지의 인지 정확도와 채택률, 원본과 개선 후">
+<rect width="980" height="630" fill="#ffffff"/>
+<text x="178.0" y="34.0" font-size="15" fill="#16181b" font-weight="600">인지 정확도</text>
+<line x1="178.0" y1="86.0" x2="178.0" y2="578.0" stroke="#e3e5df"/>
+<text x="178.0" y="78.0" font-size="12" fill="#5c6168" text-anchor="middle">0%</text>
+<line x1="318.0" y1="86.0" x2="318.0" y2="578.0" stroke="#e3e5df"/>
+<text x="318.0" y="78.0" font-size="12" fill="#5c6168" text-anchor="middle">50%</text>
+<line x1="458.0" y1="86.0" x2="458.0" y2="578.0" stroke="#e3e5df"/>
+<text x="458.0" y="78.0" font-size="12" fill="#5c6168" text-anchor="middle">100%</text>
+<text x="598.0" y="34.0" font-size="15" fill="#16181b" font-weight="600">채택률</text>
+<line x1="598.0" y1="86.0" x2="598.0" y2="578.0" stroke="#e3e5df"/>
+<text x="598.0" y="78.0" font-size="12" fill="#5c6168" text-anchor="middle">0%</text>
+<line x1="738.0" y1="86.0" x2="738.0" y2="578.0" stroke="#e3e5df"/>
+<text x="738.0" y="78.0" font-size="12" fill="#5c6168" text-anchor="middle">50%</text>
+<line x1="878.0" y1="86.0" x2="878.0" y2="578.0" stroke="#e3e5df"/>
+<text x="878.0" y="78.0" font-size="12" fill="#5c6168" text-anchor="middle">100%</text>
+<circle cx="183" cy="52" r="5" fill="#6f747b"/>
+<text x="194.0" y="56.0" font-size="12" fill="#3b3f45">원본</text>
+<circle cx="247" cy="52" r="5" fill="#2440e0"/>
+<text x="258.0" y="56.0" font-size="12" fill="#3b3f45">개선 후</text>
+<circle cx="323.0" cy="52.0" r="4.5" fill="#6f747b" stroke="#2440e0" stroke-width="2"/>
+<text x="334.0" y="56.0" font-size="12" fill="#3b3f45">변화 없음</text>
+<text x="418.0" y="56.0" font-size="12" fill="#3b3f45">굵은 숫자: 짝지은 검정에서 유의 (p &lt; 0.05)</text>
+<text x="16.0" y="104.5" font-size="13" fill="#16181b">지그재그</text>
+<line x1="178.0" y1="100.0" x2="428.0" y2="100.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="178.0" cy="100.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="428.0" cy="100.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="474.0" y="104.5" font-size="13" fill="#16181b" font-weight="600">0 → 89</text>
+<circle cx="598.0" cy="100.0" r="4.5" fill="#6f747b" stroke="#2440e0" stroke-width="2"/>
+<text x="894.0" y="104.5" font-size="13" fill="#5c6168" font-weight="400">0 → 0</text>
+<line x1="16" y1="113.0" x2="964" y2="113.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="130.5" font-size="13" fill="#16181b">LG전자</text>
+<line x1="178.0" y1="126.0" x2="434.8" y2="126.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="178.0" cy="126.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="434.8" cy="126.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="474.0" y="130.5" font-size="13" fill="#16181b" font-weight="600">0 → 92</text>
+<circle cx="878.0" cy="126.0" r="4.5" fill="#6f747b" stroke="#2440e0" stroke-width="2"/>
+<text x="894.0" y="130.5" font-size="13" fill="#5c6168" font-weight="400">100 → 100</text>
+<line x1="16" y1="139.0" x2="964" y2="139.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="156.5" font-size="13" fill="#16181b">이랜드몰</text>
+<line x1="178.0" y1="152.0" x2="437.8" y2="152.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="178.0" cy="152.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="437.8" cy="152.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="474.0" y="156.5" font-size="13" fill="#16181b" font-weight="600">0 → 93</text>
+<line x1="598.0" y1="152.0" x2="878.0" y2="152.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="598.0" cy="152.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="878.0" cy="152.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="894.0" y="156.5" font-size="13" fill="#16181b" font-weight="600">0 → 100</text>
+<line x1="16" y1="165.0" x2="964" y2="165.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="182.5" font-size="13" fill="#16181b">알라딘</text>
+<line x1="178.0" y1="178.0" x2="458.0" y2="178.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="178.0" cy="178.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="458.0" cy="178.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="474.0" y="182.5" font-size="13" fill="#16181b" font-weight="600">0 → 100</text>
+<line x1="775.2" y1="178.0" x2="878.0" y2="178.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="775.2" cy="178.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="878.0" cy="178.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="894.0" y="182.5" font-size="13" fill="#16181b" font-weight="600">63 → 100</text>
+<line x1="16" y1="191.0" x2="964" y2="191.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="208.5" font-size="13" fill="#16181b">핫트랙스</text>
+<line x1="271.2" y1="204.0" x2="458.0" y2="204.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="271.2" cy="204.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="458.0" cy="204.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="474.0" y="208.5" font-size="13" fill="#16181b" font-weight="600">33 → 100</text>
+<circle cx="878.0" cy="204.0" r="4.5" fill="#6f747b" stroke="#2440e0" stroke-width="2"/>
+<text x="894.0" y="208.5" font-size="13" fill="#5c6168" font-weight="400">100 → 100</text>
+<line x1="16" y1="217.0" x2="964" y2="217.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="234.5" font-size="13" fill="#16181b">무신사</text>
+<line x1="272.1" y1="230.0" x2="396.1" y2="230.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="272.1" cy="230.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="396.1" cy="230.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="474.0" y="234.5" font-size="13" fill="#16181b" font-weight="600">34 → 78</text>
+<line x1="822.0" y1="230.0" x2="803.2" y2="230.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="822.0" cy="230.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="803.2" cy="230.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="894.0" y="234.5" font-size="13" fill="#5c6168" font-weight="400">80 → 73</text>
+<line x1="16" y1="243.0" x2="964" y2="243.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="260.5" font-size="13" fill="#16181b">삼성닷컴</text>
+<line x1="340.7" y1="256.0" x2="435.3" y2="256.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="340.7" cy="256.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="435.3" cy="256.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="474.0" y="260.5" font-size="13" fill="#16181b" font-weight="600">58 → 92</text>
+<line x1="868.8" y1="256.0" x2="878.0" y2="256.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="868.8" cy="256.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="878.0" cy="256.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="894.0" y="260.5" font-size="13" fill="#5c6168" font-weight="400">97 → 100</text>
+<line x1="16" y1="269.0" x2="964" y2="269.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="286.5" font-size="13" fill="#16181b">YES24</text>
+<line x1="348.2" y1="282.0" x2="458.0" y2="282.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="348.2" cy="282.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="458.0" cy="282.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="474.0" y="286.5" font-size="13" fill="#16181b" font-weight="600">61 → 100</text>
+<circle cx="878.0" cy="282.0" r="4.5" fill="#6f747b" stroke="#2440e0" stroke-width="2"/>
+<text x="894.0" y="286.5" font-size="13" fill="#5c6168" font-weight="400">100 → 100</text>
+<line x1="16" y1="295.0" x2="964" y2="295.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="312.5" font-size="13" fill="#16181b">라운드랩 공식몰</text>
+<line x1="356.1" y1="308.0" x2="427.5" y2="308.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="356.1" cy="308.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="427.5" cy="308.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="474.0" y="312.5" font-size="13" fill="#16181b" font-weight="600">64 → 89</text>
+<line x1="598.0" y1="308.0" x2="672.8" y2="308.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="598.0" cy="308.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="672.8" cy="308.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="894.0" y="312.5" font-size="13" fill="#16181b" font-weight="600">0 → 27</text>
+<line x1="16" y1="321.0" x2="964" y2="321.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="338.5" font-size="13" fill="#16181b">컬리</text>
+<line x1="360.8" y1="334.0" x2="400.3" y2="334.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="360.8" cy="334.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="400.3" cy="334.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="474.0" y="338.5" font-size="13" fill="#16181b" font-weight="600">65 → 79</text>
+<circle cx="878.0" cy="334.0" r="4.5" fill="#6f747b" stroke="#2440e0" stroke-width="2"/>
+<text x="894.0" y="338.5" font-size="13" fill="#5c6168" font-weight="400">100 → 100</text>
+<line x1="16" y1="347.0" x2="964" y2="347.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="364.5" font-size="13" fill="#16181b">11번가</text>
+<line x1="374.0" y1="360.0" x2="444.6" y2="360.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="374.0" cy="360.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="444.6" cy="360.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="474.0" y="364.5" font-size="13" fill="#16181b" font-weight="600">70 → 95</text>
+<line x1="850.0" y1="360.0" x2="868.8" y2="360.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="850.0" cy="360.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="868.8" cy="360.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="894.0" y="364.5" font-size="13" fill="#5c6168" font-weight="400">90 → 97</text>
+<line x1="16" y1="373.0" x2="964" y2="373.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="390.5" font-size="13" fill="#16181b">EQL</text>
+<line x1="395.8" y1="386.0" x2="458.0" y2="386.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="395.8" cy="386.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="458.0" cy="386.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="474.0" y="390.5" font-size="13" fill="#16181b" font-weight="600">78 → 100</text>
+<line x1="598.0" y1="386.0" x2="607.2" y2="386.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="598.0" cy="386.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="607.2" cy="386.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="894.0" y="390.5" font-size="13" fill="#5c6168" font-weight="400">0 → 3</text>
+<line x1="16" y1="399.0" x2="964" y2="399.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="416.5" font-size="13" fill="#16181b">코오롱몰</text>
+<line x1="402.0" y1="412.0" x2="430.0" y2="412.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="402.0" cy="412.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="430.0" cy="412.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="474.0" y="416.5" font-size="13" fill="#16181b" font-weight="600">80 → 90</text>
+<circle cx="878.0" cy="412.0" r="4.5" fill="#6f747b" stroke="#2440e0" stroke-width="2"/>
+<text x="894.0" y="416.5" font-size="13" fill="#5c6168" font-weight="400">100 → 100</text>
+<line x1="16" y1="425.0" x2="964" y2="425.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="442.5" font-size="13" fill="#16181b">29CM</text>
+<line x1="409.8" y1="438.0" x2="441.8" y2="438.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="409.8" cy="438.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="441.8" cy="438.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="474.0" y="442.5" font-size="13" fill="#16181b" font-weight="600">83 → 94</text>
+<circle cx="878.0" cy="438.0" r="4.5" fill="#6f747b" stroke="#2440e0" stroke-width="2"/>
+<text x="894.0" y="442.5" font-size="13" fill="#5c6168" font-weight="400">100 → 100</text>
+<line x1="16" y1="451.0" x2="964" y2="451.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="468.5" font-size="13" fill="#16181b">IKEA 코리아</text>
+<line x1="416.0" y1="464.0" x2="446.0" y2="464.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="416.0" cy="464.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="446.0" cy="464.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="474.0" y="468.5" font-size="13" fill="#16181b" font-weight="600">85 → 96</text>
+<circle cx="878.0" cy="464.0" r="4.5" fill="#6f747b" stroke="#2440e0" stroke-width="2"/>
+<text x="894.0" y="468.5" font-size="13" fill="#5c6168" font-weight="400">100 → 100</text>
+<line x1="16" y1="477.0" x2="964" y2="477.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="494.5" font-size="13" fill="#16181b">아모레몰</text>
+<circle cx="423.0" cy="490.0" r="4.5" fill="#6f747b" stroke="#2440e0" stroke-width="2"/>
+<text x="474.0" y="494.5" font-size="13" fill="#5c6168" font-weight="400">88 → 88</text>
+<circle cx="878.0" cy="490.0" r="4.5" fill="#6f747b" stroke="#2440e0" stroke-width="2"/>
+<text x="894.0" y="494.5" font-size="13" fill="#5c6168" font-weight="400">100 → 100</text>
+<line x1="16" y1="503.0" x2="964" y2="503.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="520.5" font-size="13" fill="#16181b">텐바이텐</text>
+<line x1="434.8" y1="516.0" x2="458.0" y2="516.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="434.8" cy="516.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="458.0" cy="516.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="474.0" y="520.5" font-size="13" fill="#16181b" font-weight="600">92 → 100</text>
+<circle cx="878.0" cy="516.0" r="4.5" fill="#6f747b" stroke="#2440e0" stroke-width="2"/>
+<text x="894.0" y="520.5" font-size="13" fill="#5c6168" font-weight="400">100 → 100</text>
+<line x1="16" y1="529.0" x2="964" y2="529.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="546.5" font-size="13" fill="#16181b">KREAM</text>
+<circle cx="458.0" cy="542.0" r="4.5" fill="#6f747b" stroke="#2440e0" stroke-width="2"/>
+<text x="474.0" y="546.5" font-size="13" fill="#5c6168" font-weight="400">100 → 100</text>
+<line x1="868.8" y1="542.0" x2="878.0" y2="542.0" stroke="#2440e0" stroke-width="2"/>
+<circle cx="868.8" cy="542.0" r="5" fill="#6f747b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="878.0" cy="542.0" r="5" fill="#2440e0" stroke="#ffffff" stroke-width="2"/>
+<text x="894.0" y="546.5" font-size="13" fill="#5c6168" font-weight="400">97 → 100</text>
+<line x1="16" y1="555.0" x2="964" y2="555.0" stroke="#e3e5df" stroke-width="0.6"/>
+<text x="16.0" y="572.5" font-size="13" fill="#16181b">Logitech Korea</text>
+<circle cx="458.0" cy="568.0" r="4.5" fill="#6f747b" stroke="#2440e0" stroke-width="2"/>
+<text x="474.0" y="572.5" font-size="13" fill="#5c6168" font-weight="400">100 → 100</text>
+<circle cx="878.0" cy="568.0" r="4.5" fill="#6f747b" stroke="#2440e0" stroke-width="2"/>
+<text x="894.0" y="572.5" font-size="13" fill="#5c6168" font-weight="400">100 → 100</text>
+<line x1="16" y1="588.0" x2="964" y2="588.0" stroke="#c5c8c1"/>
+<text x="16.0" y="616.0" font-size="12" fill="#5c6168">인지 정확도 원본이 낮은 순. 숫자는 % (원본 → 개선 후), 페이지마다 수정 전후 30회.</text>
+</svg>

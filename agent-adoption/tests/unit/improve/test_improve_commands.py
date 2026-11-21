@@ -79,3 +79,25 @@ def test_improve_reports_a_failed_invariance_check(
 
 def test_parse_fixes() -> None:
     assert parse_fixes("front_load, llm_summary,") == (FixType.FRONT_LOAD, FixType.LLM_SUMMARY)
+
+
+def test_compare_with_another_model_saves_beside_the_main_result(
+    page: tuple[Path, Path], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The mid-tier check (week 7): same pages and copies, another model, another file."""
+    directory, truth_dir = page
+    truth = ["--truth", str(truth_dir)]
+    assert main(["improve", str(directory), *truth, "--fixes", "text_for_hidden"]) == EXIT_OK
+    args = ["compare", str(directory), *truth, "--trials", "1", "--no-adoption"]
+    mid = [*args, "--model", "claude-sonnet-5-5", "--save-as", "comparison.mid.json"]
+    assert main(mid) == EXIT_OK
+
+    assert not (directory / COMPARISON_FILE).exists()
+    saved = Comparison.model_validate_json((directory / "comparison.mid.json").read_text("utf-8"))
+    assert saved.before.accuracy is not None and saved.after.accuracy is not None
+    assert saved.before.accuracy.model == saved.after.accuracy.model == "claude-sonnet-5-5"
+    assert "comparison.mid.json" in capsys.readouterr().out
+
+    for bad in ("../outside.json", "sub/x.json", "notes.txt", ".json"):
+        assert main([*args, "--save-as", bad]) == EXIT_USAGE
+    assert "파일 이름" in capsys.readouterr().out
