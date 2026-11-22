@@ -271,7 +271,7 @@
 
 **리드**
 - [ ] 결과 보고서: 관련 연구(제안서의 진행 동기·참고 자료 바탕), 결과, 논의, 한계
-- [ ] 기술 블로그 ("How we built" — 엔지니어링 결정 중심)
+- ~~기술 블로그 ("How we built" — 엔지니어링 결정 중심)~~ → 11/22 리드 결정으로 하지 않음
 - [ ] 레포 README, 설치 가이드
 
 **팀원**
@@ -285,7 +285,7 @@
 
 모두 Google Sheets로 만들고 리드와 공유한다. 열 이름을 그대로 쓴다.
 
-- 평가셋: [제품 웹페이지 모음](https://docs.google.com/spreadsheets/d/1Z85rNO3emrMUVY1mDNj85ww3x9mNUbFz-A4UvQkfUVI/edit?gid=1924033210#gid=1924033210) ("테스트 URL 30개" 탭, 1주차 후보 30개). 확정 19개는 `agent-adoption/eval/eval_set.csv` (11/6 COSRX 제외). 판매가·스펙이 이미지로만 있음 열은 아직 없음
+- 평가셋: [제품 웹페이지 모음](https://docs.google.com/spreadsheets/d/1Z85rNO3emrMUVY1mDNj85ww3x9mNUbFz-A4UvQkfUVI/edit?gid=1924033210#gid=1924033210) ("테스트 URL 30개" 탭, 1주차 후보 30개). 확정 19개는 `agent-adoption/eval/eval_set.csv` (11/6 COSRX 제외). 수집 가능·평가셋 포함 여부·판매가·스펙이 이미지로만 있음 열은 11/22에 M–R열로 채움
 
 | 시트 | 열 | 작성 시기 |
 |---|---|---|
