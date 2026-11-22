@@ -5,9 +5,24 @@ function isWebUrl(url: string): boolean {
   return /^https?:\/\//i.test(url);
 }
 
+function hostOf(url: string): string {
+  try {
+    return new URL(url).host || url;
+  } catch {
+    return url;
+  }
+}
+
+/** 상품명(렌더링한 페이지의 제목). 브라우저도 오류 페이지를 받았으면 그 제목("Access Denied")은 상품명이 아니다. */
+function reportTitle(result: AnalysisResult): string {
+  const rendered = result.snapshot.rendered;
+  if (rendered?.status_code != null && rendered.status_code >= 400) return hostOf(result.url);
+  return rendered?.title ?? result.url;
+}
+
 /** 어떤 페이지를 언제 분석했는지와, 건너뛰거나 실패한 단계. */
 export function ReportHeader({ result, demo }: { result: AnalysisResult; demo: boolean }) {
-  const title = result.snapshot.rendered?.title ?? result.url;
+  const title = reportTitle(result);
   const errors = result.errors ?? [];
   return (
     <header className="report-header">

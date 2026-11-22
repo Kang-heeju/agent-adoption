@@ -89,6 +89,21 @@ describe("ReportView (측정이 빠진 결과)", () => {
     );
   });
 
+  it("브라우저도 오류 페이지를 받았으면 그 페이지의 제목 대신 쇼핑몰 주소를 제목으로 쓴다", () => {
+    const refused = minimalResult();
+    refused.snapshot.rendered = { title: "Access Denied", status_code: 403 };
+    render(<ReportView result={refused} />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("shop.example.com");
+    expect(screen.queryByText("Access Denied")).not.toBeInTheDocument();
+  });
+
+  it("브라우저가 정상 페이지를 받았으면 그 제목을 쓴다", () => {
+    const blockedForAgent = minimalResult();
+    blockedForAgent.snapshot.rendered = { title: "무가당 두유 190mL", status_code: 200 };
+    render(<ReportView result={blockedForAgent} />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("무가당 두유 190mL");
+  });
+
   it("비교가 없으면 전후 전환을 숨기고 개선 효과는 측정 안 됨으로 둔다", async () => {
     const user = userEvent.setup();
     render(<ReportView result={minimalResult()} />);

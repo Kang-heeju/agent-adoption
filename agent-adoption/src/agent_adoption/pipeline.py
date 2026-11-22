@@ -64,6 +64,8 @@ STEPS = (
     "done",
 )
 _STEP_ERRORS = (OSError, ValueError, ValidationError, LlmError, SearchError)
+_HTTP_ERROR = 400
+_REFUSALS = frozenset({401, 403, 429})  # the shop turned us away, not a missing page
 
 
 @dataclass(frozen=True)
@@ -144,6 +146,21 @@ def _note_render_failure(snapshot: PageSnapshot, errors: list[str]) -> None:
     errors.append(message)
 
 
+def _refused_page(snapshot: PageSnapshot) -> str | None:
+    """Why no truth can be made, when the browser itself was served an error page.
+
+    Reading that page for facts only ends in "no usable facts", which hides the cause.
+    """
+    status = snapshot.rendered.status_code if snapshot.rendered else None
+    if status is None or status < _HTTP_ERROR:
+        return None
+    what = "쇼핑몰이 접속을 막았습니다" if status in _REFUSALS else "페이지가 오류로 응답했습니다"
+    return (
+        f"{what} (HTTP {status}): 브라우저로 연 화면도 오류 페이지라 "
+        "정답을 만들 수 없어 측정을 건너뛰었습니다."
+    )
+
+
 async def _truth(
     directory: Path,
     snapshot: PageSnapshot,
@@ -159,6 +176,10 @@ async def _truth(
         return None
     if truth is not None:
         return truth
+    refused = _refused_page(snapshot)
+    if refused:
+        errors.append(refused)
+        return None
     if llm is None:
         errors.append("모델이 없어 정답 추출과 에이전트 측정을 건너뛰었습니다.")
         return None

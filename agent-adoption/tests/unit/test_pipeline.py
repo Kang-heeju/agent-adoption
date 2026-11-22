@@ -167,6 +167,59 @@ async def test_a_failed_render_is_reported_with_its_cause(
     assert reported in outcome.result.errors[0]
 
 
+@pytest.mark.parametrize(
+    ("status", "reported"),
+    [
+        (403, "쇼핑몰이 접속을 막았습니다 (HTTP 403)"),
+        (404, "페이지가 오류로 응답했습니다 (HTTP 404)"),
+    ],
+)
+async def test_an_error_page_in_the_browser_is_the_cause_and_is_not_read_for_the_truth(
+    status: int,
+    reported: str,
+    pages: PageBuilder,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A shop that refuses the browser too (Coupang): extracting from its error page
+    only reported "no usable facts", which hid why."""
+
+    async def collect_refused(url: str, config: CollectConfig, **_: object) -> CollectedPage:
+        directory, snapshot = pages.build(RAW, RENDERED, config=SHORT, url=url)
+        assert snapshot.rendered is not None
+        refused = snapshot.rendered.model_copy(update={"status_code": status})
+        return CollectedPage(
+            snapshot=snapshot.model_copy(update={"rendered": refused}), directory=directory
+        )
+
+    async def extract(*args: object) -> object:
+        raise AssertionError("an error page must not be read for the truth")
+
+    monkeypatch.setattr(pipeline, "collect_page", collect_refused)
+    monkeypatch.setattr(pipeline, "extract_ground_truth", extract)
+    bare = RunOptions(truth_dir=tmp_path / "none", adoption=False)
+    outcome = await run_pipeline(URL, bare, llm=FakeLlm(respond), search=None)
+    assert outcome.result.ground_truth is None
+    (message,) = outcome.result.errors
+    assert message.startswith(reported) and "정답을 만들 수 없" in message
+
+
+async def test_a_reviewed_truth_is_still_used_when_the_browser_gets_an_error_page(
+    options: RunOptions, pages: PageBuilder, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def collect_refused(url: str, config: CollectConfig, **_: object) -> CollectedPage:
+        directory, snapshot = pages.build(RAW, RENDERED, config=SHORT, url=url)
+        assert snapshot.rendered is not None
+        refused = snapshot.rendered.model_copy(update={"status_code": 403})
+        return CollectedPage(
+            snapshot=snapshot.model_copy(update={"rendered": refused}), directory=directory
+        )
+
+    monkeypatch.setattr(pipeline, "collect_page", collect_refused)
+    outcome = await run_pipeline(URL, options, llm=None, search=None)
+    assert outcome.result.ground_truth == TRUTH
+
+
 BLOCKED = "에이전트가 페이지를 받지 못함"
 NO_FACT = "해당하는 정답 항목이 없습니다."
 
