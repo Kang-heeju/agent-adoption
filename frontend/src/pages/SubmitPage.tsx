@@ -177,9 +177,6 @@ export function SubmitPage({ startAnalysis, onStarted, onDemo, example, exampleF
           얼마나 밀리는지, 고치면 얼마나 나아지는지 보여줍니다.
         </p>
         <UrlForm url={url} error={error} submitting={submitting} onChange={setUrl} onSubmit={submit} />
-        <p className="submit-demo">
-          백엔드 없이 화면만 보려면 <DemoLink onDemo={onDemo}>예시 리포트</DemoLink>를 여세요 (가짜 상품 데이터).
-        </p>
       </div>
 
       {example && facts.length > 0 && (
