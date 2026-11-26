@@ -31,6 +31,19 @@ describe("SubmitPage", () => {
     expect(onStarted).toHaveBeenCalledWith(makeJob());
   });
 
+  it("분석이 안 될 수 있는 경우를 입력란 아래에 알리고 입력란 설명으로 잇는다", async () => {
+    const { user } = setup();
+    const note = screen.getByText(/자동화 접속을 막는 쇼핑몰은 .*분석이 불가능할 수 있습니다/);
+    expect(note).toHaveTextContent("쿠팡");
+    expect(note).toHaveTextContent("상품 상세페이지가 아닌 주소");
+    const input = screen.getByLabelText("상품 상세페이지 URL");
+    expect(input).toHaveAccessibleDescription(note.textContent ?? "");
+    // 오류가 나도 안내는 남고, 입력란 설명은 오류가 먼저다.
+    await user.click(screen.getByRole("button", { name: "분석 시작" }));
+    expect(note).toBeInTheDocument();
+    expect(input.getAttribute("aria-describedby")).toBe("url-error url-limits");
+  });
+
   it("형식이 틀리면 요청하지 않고 안내한다", async () => {
     const { startAnalysis, user } = setup();
     await user.type(screen.getByLabelText("상품 상세페이지 URL"), "not a url");

@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { ApiError } from "../api/client";
 import type { Job } from "../api/types";
 import { makeJob } from "../test/factories";
-import { MAX_CONSECUTIVE_FAILURES, useJobPolling } from "./useJobPolling";
+import { FORGOTTEN_JOB, INTERRUPTED_JOB, MAX_CONSECUTIVE_FAILURES, useJobPolling } from "./useJobPolling";
 
 const INTERVAL = 1000;
 
@@ -45,12 +45,29 @@ describe("useJobPolling", () => {
     expect(result.current.error).toBeNull();
   });
 
-  it("없는 작업(404)이면 바로 멈춘다", async () => {
+  it("처음부터 없는 작업(404)이면 바로 멈추고, 서버를 다시 시작하면 기록이 사라진다고 알린다", async () => {
     const getJob = vi.fn().mockRejectedValue(new ApiError(404, "없는 분석입니다."));
     const { result } = renderHook(() => useJobPolling("abc", { getJob, intervalMs: INTERVAL }));
     await advance(INTERVAL * 3);
     expect(getJob).toHaveBeenCalledTimes(1);
-    expect(result.current.error).toBe("없는 분석입니다.");
+    expect(result.current.error).toBe(FORGOTTEN_JOB);
+    expect(result.current.interrupted).toBe(false);
+  });
+
+  it("보이던 작업이 없는 작업(404)이 되면 서버가 다시 시작되어 중단됐다고 알린다", async () => {
+    const getJob = vi
+      .fn()
+      .mockResolvedValueOnce(makeJob({ status: "running", step: "baseline" }))
+      .mockRejectedValue(new ApiError(404, "없는 분석입니다."));
+    const { result } = renderHook(() => useJobPolling("abc", { getJob, intervalMs: INTERVAL }));
+    await advance(0);
+    expect(result.current.interrupted).toBe(false);
+    await advance(INTERVAL * 4);
+    expect(getJob).toHaveBeenCalledTimes(2);
+    expect(result.current.error).toBe(INTERRUPTED_JOB);
+    expect(INTERRUPTED_JOB).toBe("서버가 다시 시작되어 이 분석이 중단됐습니다. 다시 시도해 주세요.");
+    expect(result.current.interrupted).toBe(true);
+    expect(result.current.job?.step).toBe("baseline"); // 어디까지 갔는지는 남긴다
   });
 
   it("일시적 오류는 다시 시도하고, 연속으로 실패하면 멈춘다", async () => {

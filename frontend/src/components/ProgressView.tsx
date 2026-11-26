@@ -11,9 +11,12 @@ const STEP_STATE_LABEL: Record<StepState, string> = {
   failed: "여기서 실패",
   pending: "대기",
 };
+/** 서버가 다시 시작되어 끊긴 분석: 실패와 같은 모양에 말만 다르다. */
+const INTERRUPTED_STEP_LABEL = "여기서 중단";
+const INTERRUPTED_STATUS_LABEL = "중단됨";
 
 /** 단계별 상태. 건너뛴 단계(예: 검색 키 없음)도 지나간 것으로 표시한다. */
-export function stepStates(job: Job | null): StepState[] {
+export function stepStates(job: Job | null, interrupted = false): StepState[] {
   if (!job || job.status === "queued") return PIPELINE_STEPS.map(() => "pending");
   if (job.status === "done") return PIPELINE_STEPS.map(() => "done");
   const index = PIPELINE_STEPS.findIndex((step) => step.key === job.step);
@@ -21,7 +24,7 @@ export function stepStates(job: Job | null): StepState[] {
     if (index < 0) return "pending";
     if (i < index) return "done";
     if (i > index) return "pending";
-    return job.status === "failed" ? "failed" : "current";
+    return job.status === "failed" || interrupted ? "failed" : "current";
   });
 }
 
@@ -29,12 +32,14 @@ interface Props {
   jobId: string;
   job: Job | null;
   pollError: string | null;
+  /** 진행 중이던 분석을 서버가 잊었다 (서버 재시작). */
+  interrupted?: boolean;
   resultError: string | null;
   loadingResult: boolean;
   onBack: () => void;
 }
 
-function StepList({ states }: { states: readonly StepState[] }) {
+function StepList({ states, interrupted }: { states: readonly StepState[]; interrupted: boolean }) {
   return (
     <ol className="steps">
       {PIPELINE_STEPS.map((step, i) => {
@@ -46,7 +51,9 @@ function StepList({ states }: { states: readonly StepState[] }) {
               {state === "failed" && <Icon name="cross" />}
             </span>
             <span className="step-label">{step.label}</span>
-            <span className="step-state">{STEP_STATE_LABEL[state]}</span>
+            <span className="step-state">
+              {interrupted && state === "failed" ? INTERRUPTED_STEP_LABEL : STEP_STATE_LABEL[state]}
+            </span>
           </li>
         );
       })}
@@ -76,12 +83,21 @@ function Alerts({ job, pollError, resultError }: Pick<Props, "job" | "pollError"
   );
 }
 
-function Summary({ job, pollError, finished }: { job: Job | null; pollError: string | null; finished: number }) {
+interface SummaryProps {
+  job: Job | null;
+  pollError: string | null;
+  interrupted: boolean;
+  finished: number;
+}
+
+function Summary({ job, pollError, interrupted, finished }: SummaryProps) {
   const total = PIPELINE_STEPS.length;
   return (
     <>
       <div className="progress-summary">
-        {job ? (
+        {interrupted ? (
+          <span className="status status-failed">{INTERRUPTED_STATUS_LABEL}</span>
+        ) : job ? (
           <span className={`status status-${job.status}`}>{JOB_STATUS_LABEL[job.status]}</span>
         ) : (
           !pollError && <span className="muted">상태를 불러오는 중…</span>
@@ -104,8 +120,16 @@ function Summary({ job, pollError, finished }: { job: Job | null; pollError: str
   );
 }
 
-export function ProgressView({ jobId, job, pollError, resultError, loadingResult, onBack }: Props) {
-  const states = stepStates(job);
+export function ProgressView({
+  jobId,
+  job,
+  pollError,
+  interrupted = false,
+  resultError,
+  loadingResult,
+  onBack,
+}: Props) {
+  const states = stepStates(job, interrupted);
   const failed = job?.status === "failed";
   const waiting = !failed && !pollError && job?.status !== "done";
 
@@ -113,11 +137,16 @@ export function ProgressView({ jobId, job, pollError, resultError, loadingResult
     <section className="progress" aria-busy={!failed && !pollError}>
       <h1>분석 진행 상황</h1>
       {job && <p className="progress-url break">{job.url}</p>}
-      <Summary job={job} pollError={pollError} finished={states.filter((state) => state === "done").length} />
+      <Summary
+        job={job}
+        pollError={pollError}
+        interrupted={interrupted}
+        finished={states.filter((state) => state === "done").length}
+      />
       {job?.status === "queued" && (
         <p className="muted">앞선 분석이 끝나면 시작합니다. 분석은 한 번에 하나씩 진행됩니다.</p>
       )}
-      <StepList states={states} />
+      <StepList states={states} interrupted={interrupted} />
       <Alerts job={job} pollError={pollError} resultError={resultError} />
       {loadingResult && <p className="muted">결과를 불러오는 중…</p>}
       {waiting && (

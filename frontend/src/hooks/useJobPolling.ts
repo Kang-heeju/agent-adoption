@@ -6,6 +6,12 @@ export const POLL_INTERVAL_MS = 2000;
 /** 연속으로 이만큼 실패하면 폴링을 멈춘다. */
 export const MAX_CONSECUTIVE_FAILURES = 3;
 
+/** 보이던 작업이 사라졌다: 서버는 작업 목록을 메모리에만 두므로 다시 시작하면 진행 중이던 분석이 끊긴다. */
+export const INTERRUPTED_JOB = "서버가 다시 시작되어 이 분석이 중단됐습니다. 다시 시도해 주세요.";
+/** 처음부터 없는 작업: 옛 주소를 열었거나 작업 번호가 틀렸다. */
+export const FORGOTTEN_JOB =
+  "없는 분석입니다. 서버를 다시 시작하면 이전 분석 기록은 사라집니다. 주소를 다시 분석해 주세요.";
+
 export function isFinished(status: JobStatus): boolean {
   return status === "done" || status === "failed";
 }
@@ -14,7 +20,11 @@ export interface PollingState {
   job: Job | null;
   /** 폴링을 멈추게 한 오류 (작업 실패는 job.error에 있다). */
   error: string | null;
+  /** 진행 중이던 작업을 서버가 잊었다 (서버 재시작). job에는 마지막으로 본 상태가 남는다. */
+  interrupted: boolean;
 }
+
+const INITIAL: PollingState = { job: null, error: null, interrupted: false };
 
 interface Options {
   getJob: (id: string) => Promise<Job>;
@@ -23,29 +33,39 @@ interface Options {
 
 /** 작업이 끝날 때(done/failed)까지 상태를 주기적으로 가져온다. */
 export function useJobPolling(jobId: string, { getJob, intervalMs = POLL_INTERVAL_MS }: Options) {
-  const [state, setState] = useState<PollingState>({ job: null, error: null });
+  const [state, setState] = useState<PollingState>(INITIAL);
 
   useEffect(() => {
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let failures = 0;
-    setState({ job: null, error: null });
+    let seen = false;
+    setState(INITIAL);
 
     const poll = async () => {
       try {
         const job = await getJob(jobId);
         if (cancelled) return;
         failures = 0;
-        setState({ job, error: null });
+        seen = true;
+        setState({ job, error: null, interrupted: false });
         if (!isFinished(job.status)) timer = setTimeout(poll, intervalMs);
       } catch (exc) {
         if (cancelled) return;
         failures += 1;
-        const message = exc instanceof Error ? exc.message : String(exc);
+        const missing = exc instanceof ApiError && exc.status === 404;
+        const interrupted = missing && seen;
+        const message = missing
+          ? interrupted
+            ? INTERRUPTED_JOB
+            : FORGOTTEN_JOB
+          : exc instanceof Error
+            ? exc.message
+            : String(exc);
         // 없는 작업(404)과 접근 코드 문제(401)는 다시 물어도 같다.
-        const hopeless = exc instanceof ApiError && (exc.status === 404 || exc.status === 401);
+        const hopeless = missing || (exc instanceof ApiError && exc.status === 401);
         const fatal = hopeless || failures >= MAX_CONSECUTIVE_FAILURES;
-        setState((prev) => ({ job: prev.job, error: message }));
+        setState((prev) => ({ job: prev.job, error: message, interrupted }));
         if (!fatal) timer = setTimeout(poll, intervalMs);
       }
     };

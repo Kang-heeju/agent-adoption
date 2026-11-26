@@ -95,10 +95,17 @@
   border-color: var(--crit);
 }
 
-.submit-demo {
+.submit-demo,
+.submit-limits {
   margin-top: 1rem;
   color: var(--muted);
   font-size: 0.875rem;
+}
+
+/* 분석이 안 될 수 있는 경우: 입력란에 딸린 설명이라 줄 길이를 입력란 안쪽으로 둔다 */
+.submit-limits {
+  margin-top: 0.75rem;
+  max-width: 62ch;
 }
 
 /* 예시 상품의 정답 항목: 사람이 보는 값과 에이전트가 받는 값을 나란히. 빗금은 닿지 않는 값 */

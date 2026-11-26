@@ -68,7 +68,7 @@ function UrlForm({ url, error, submitting, onChange, onSubmit }: FormProps) {
           onChange={(event) => onChange(event.target.value)}
           disabled={submitting}
           aria-invalid={error !== null}
-          aria-describedby={error ? "url-error" : undefined}
+          aria-describedby={error ? "url-error url-limits" : "url-limits"}
         />
         <button type="submit" className="primary" disabled={submitting}>
           {submitting ? "요청 중…" : "분석 시작"}
@@ -79,6 +79,10 @@ function UrlForm({ url, error, submitting, onChange, onSubmit }: FormProps) {
           {error}
         </p>
       )}
+      <p id="url-limits" className="submit-limits">
+        쿠팡·아마존·G마켓처럼 자동화 접속을 막는 쇼핑몰은 페이지를 받지 못해 분석이 불가능할 수 있습니다. 로그인이
+        필요한 페이지나 상품 상세페이지가 아닌 주소(목록·검색 화면)도 상품 정보를 읽을 수 없어 분석되지 않습니다.
+      </p>
     </form>
   );
 }
