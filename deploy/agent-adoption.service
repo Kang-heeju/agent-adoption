@@ -1,0 +1,15 @@
+[Unit]
+Description=agent-adoption web (API + UI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=capstone
+WorkingDirectory=/home/capstone/capstone/agent-adoption
+Environment=HOME=/home/capstone
+ExecStart=/home/capstone/.local/bin/uv run --no-dev agent-adoption serve --host 127.0.0.1 --port 8000 --ui /home/capstone/capstone/frontend/dist
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

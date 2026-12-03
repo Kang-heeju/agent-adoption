@@ -59,6 +59,7 @@ cd ../agent-adoption && uv run agent-adoption serve --port 8000    # http://127.
 
 - 백엔드 없이 화면만 보려면 `cd frontend && bun run dev` 후 `http://localhost:5173/?demo=1` (가짜 상품의 예시 리포트).
 - 다른 PC에서 접속하게 열 때(`--host 0.0.0.0`)는 `.env`에 `AGENT_ADOPTION_API_TOKEN`(접근 코드)을 정해야 서버가 뜬다. 분석은 유료 모델 호출이라 코드 없이 열지 않는다.
+- 서버에 올릴 때의 설정은 [`deploy/`](deploy/)에 있다(11/22 Azure VM에 쓴 그대로): `agent-adoption.service`는 서버를 127.0.0.1:8000에만 띄우는 systemd 서비스이고, `Caddyfile`은 그 앞에서 HTTPS(443)를 받아 넘기며 압축·캐시·보안 헤더를 붙인다. 프록시 뒤에서는 서버가 127.0.0.1만 들어 "접근 코드 없이는 뜨지 않는" 검사가 걸리지 않으므로, `.env`에 `AGENT_ADOPTION_API_TOKEN`이 있는지 직접 확인한다(코드 없는 `POST /api/analyses`가 401이어야 한다).
 - 명령어 전체와 설정은 [`agent-adoption/README.md`](agent-adoption/README.md), 화면 구조는 [`frontend/README.md`](frontend/README.md)에 있다.
 
 ## 확인
