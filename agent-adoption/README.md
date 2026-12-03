@@ -29,6 +29,7 @@ claude                                # 최초 1회: Claude Code 로그인 (정�
 |---|---|---|
 | `max` (기본) | Claude 구독(Max 플랜) 사용량 | 이 PC에서 Claude Code에 로그인 |
 | `api` | API 크레딧 | `export ANTHROPIC_API_KEY=...` |
+| `openrouter` | OpenRouter 크레딧 | `.env`에 `OPENROUTER_API_KEY`. 다른 회사 모델로 잴 때만 쓴다(`compare --model openai/…`, 아래 "제출 후 보강") |
 
 API 키(`SERPAPI_API_KEY`, `api` 백엔드의 `ANTHROPIC_API_KEY`)는 `agent-adoption/.env`에 넣는다(`cp .env.example .env` 후 값 채우기). `.env`는 gitignore 대상이고 `agent-adoption` 명령을 실행할 때만 읽으며, 셸에 같은 변수가 있으면 셸 값이 우선한다. 코드에는 키를 적지 않는다. 쓰기 전에 Claude Console에서 월 사용 한도(hard limit)를 걸어 둔다. 다른 사람이 쓰는 웹 서비스로 공개할 때는 구독 로그인을 쓸 수 없으므로 `api`를 쓴다.
 
@@ -294,6 +295,31 @@ uv run python scripts/export_public_eval_set.py # 공개용 평가셋 목록 →
 중급 모델 5개는 본실험 결과에서 서로 다른 경우를 골랐다: 채택률에 천장이 없던 3개(라운드랩·이랜드몰·알라딘), 채택률이 내려간 무신사, 못 읽는데도 추천된 LG전자. 고른 근거와 예상 비용(API 환산 약 $27)은 스크립트 머리말에 있다.
 
 `eval/main_results.csv`는 `export_main_results.py`만 쓴다. `summarize_experiment.py --csv`는 그 이름을 거부하고, 결과 파일(`data/eval/…/comparison.json`)이 없으면 이 CSV를 읽어 본실험 표를 만든다.
+
+## 제출 후 보강 분석 (`scripts/`, 12/3)
+
+관련 연구 조사([`docs/related-work.md`](../docs/related-work.md))에서 나온 지적에 답하는 분석이다. 분석 스크립트 넷은 모델을 부르지 않고 저장된 시행 기록과 수집본만 읽는다.
+
+```bash
+uv run python scripts/reanalyze_stats.py          # 페이지·항목 단위 재분석 → eval/stats_reanalysis.csv
+uv run python scripts/reanalyze_stats.py --file comparison.mid.json --out eval/stats_mid.csv   # 다른 모델 결과로
+uv run python scripts/grading_sensitivity.py      # 채점 기준 민감도 → eval/answered_but_wrong.csv
+uv run python scripts/adoption_repeat.py         # 원본을 두 번 잰 채택률의 변동 → eval/adoption_repeat.csv
+uv run python scripts/length_limit_sensitivity.py # 길이 제한 민감도 → eval/length_limit.csv
+uv run python scripts/length_limit_sensitivity.py --prepare data/limit_check   # 잘리는 페이지를 제한 없이 변환해 둠
+uv run agent-adoption compare data/limit_check --truth eval/truth --no-adoption --trials 10    # 그 사본으로 전후 재측정
+MODEL=openai/gpt-6-luna TAG=gpt-luna scripts/run_model_check.sh   # 다른 회사 모델로 본실험 반복 (OPENROUTER_API_KEY)
+```
+
+| 스크립트 | 답하는 질문 | 내용 |
+|---|---|---|
+| `reanalyze_stats.py` | 같은 문항의 반복 시행을 독립으로 봐도 되는가, 19번 검정해도 되는가 | 항목마다 차이 하나로 접어 페이지별 부호 뒤집기 순열 검정, Holm 보정, 페이지 평균 변화의 t 구간과 페이지 재표집 부트스트랩 구간, Wilcoxon 부호순위 검정, 시행 반복성(ICC), 위치별 채택률, 인지 정확도 변화와 채택률 변화의 순위 상관 |
+| `grading_sensitivity.py` | 정확도 상승이 "정답 표기에 맞춰진 것"은 아닌가 | 오답을 "답하지 못함"과 "다른 표기로 답함"으로 나누고, 답을 했으면 정답으로 치는 너그러운 상한을 함께 낸다 |
+| `adoption_repeat.py` | 아무것도 바꾸지 않아도 채택률이 얼마나 움직이는가 | 원본을 같은 조건으로 한 번 더 잰 결과(`<스냅샷>/adoption.repeat.json`)를 본실험의 원본 측정과 시행 단위로 짝지어 비교 |
+| `length_limit_sensitivity.py` | 30,000자 제한이 없으면 결과가 얼마나 달라지는가 | 같은 수집본을 다른 제한으로 변환해 정답 값이 전달되는 수를 센다. `--prepare`는 본실험 파일을 건드리지 않고 사본을 만든다 |
+| `run_model_check.sh` | 다른 모델에서도 같은가 | 답변·쇼핑 에이전트 모델만 바꿔 `<스냅샷>/comparison.<TAG>.json`에 저장. 끊기면 이어서 한다 |
+
+통계 함수는 `src/agent_adoption/paired_stats.py`에 있다(외부 통계 라이브러리 없이 정확 검정).
 
 ## 웹 API (`serve`)
 
