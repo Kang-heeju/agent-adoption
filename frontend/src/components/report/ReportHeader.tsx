@@ -17,7 +17,23 @@ function hostOf(url: string): string {
 function reportTitle(result: AnalysisResult): string {
   const rendered = result.snapshot.rendered;
   if (rendered?.status_code != null && rendered.status_code >= 400) return hostOf(result.url);
-  return rendered?.title ?? result.url;
+  return rendered?.title?.trim() || hostOf(result.url);
+}
+
+/** 여러 줄로 온 안내(첫 줄은 무슨 일인지, 나머지는 항목별 사유)는 목록으로 나눠 보여준다. */
+function ErrorMessage({ message }: { message: string }) {
+  const [head, ...rest] = message.split("\n").filter((line) => line.trim() !== "");
+  if (rest.length === 0) return <>{message}</>;
+  return (
+    <>
+      {head}
+      <ul>
+        {rest.map((line, i) => (
+          <li key={i}>{line}</li>
+        ))}
+      </ul>
+    </>
+  );
 }
 
 /** 어떤 페이지를 언제 분석했는지와, 건너뛰거나 실패한 단계. */
@@ -56,7 +72,9 @@ export function ReportHeader({ result, demo }: { result: AnalysisResult; demo: b
           <strong>건너뛰거나 실패한 단계</strong>
           <ul>
             {errors.map((message, i) => (
-              <li key={i}>{message}</li>
+              <li key={i}>
+                <ErrorMessage message={message} />
+              </li>
             ))}
           </ul>
         </div>

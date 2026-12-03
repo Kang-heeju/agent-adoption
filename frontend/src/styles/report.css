@@ -171,6 +171,17 @@
   outline-offset: -2px;
 }
 
+/* 휴대폰 폭에서 탭 5개가 한 줄에 다 보이게: 넘치면 마지막 탭이 잘린 채로 밀 수 있다는 표시도 없다 */
+@media (max-width: 480px) {
+  .tabs {
+    gap: 0.75rem;
+  }
+
+  .tab {
+    font-size: 0.9375rem;
+  }
+}
+
 .report-body {
   scroll-margin-top: 3rem;
   display: grid;

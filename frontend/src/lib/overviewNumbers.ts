@@ -29,7 +29,10 @@ function countText(correct: number, total: number, rate: Maybe<number>): string 
 
 function responseText(raw: RawFetchResult): string {
   const status = raw.status_code ? `HTTP ${raw.status_code}` : null;
-  if (raw.blocked) return `${status ?? "응답 없음"} · 차단${raw.block_reason ? ` (${raw.block_reason})` : ""}`;
+  // 사유에 상태 코드가 이미 들어 있으면("접근 거부 응답 (HTTP 403)") 앞의 상태 코드는 겹치므로 뺀다.
+  const reason = raw.block_reason ?? "";
+  if (raw.blocked && status && reason.includes(status)) return `차단: ${reason}`;
+  if (raw.blocked) return `${status ?? "응답 없음"} · 차단${reason ? ` (${reason})` : ""}`;
   if (raw.error) return `${status ? `${status} · ` : ""}실패 (${raw.error})`;
   const bytes = raw.body_bytes ?? null;
   return bytes === null ? (status ?? "응답 없음") : `${status ?? "응답"} · ${bytes.toLocaleString("ko-KR")}바이트`;

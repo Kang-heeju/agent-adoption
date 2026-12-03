@@ -3,8 +3,8 @@ import { ApiError } from "../api/client";
 import type { Job, JobStatus } from "../api/types";
 
 export const POLL_INTERVAL_MS = 2000;
-/** 연속으로 이만큼 실패하면 폴링을 멈춘다. */
-export const MAX_CONSECUTIVE_FAILURES = 3;
+/** 조회가 실패하면 간격을 두 배씩 늘리되 이보다 길게 기다리지는 않는다. */
+export const MAX_RETRY_INTERVAL_MS = 15000;
 
 /** 보이던 작업이 사라졌다: 서버는 작업 목록을 메모리에만 두므로 다시 시작하면 진행 중이던 분석이 끊긴다. */
 export const INTERRUPTED_JOB = "서버가 다시 시작되어 이 분석이 중단됐습니다. 다시 시도해 주세요.";
@@ -22,9 +22,11 @@ export interface PollingState {
   error: string | null;
   /** 진행 중이던 작업을 서버가 잊었다 (서버 재시작). job에는 마지막으로 본 상태가 남는다. */
   interrupted: boolean;
+  /** 조회가 실패했지만 계속 다시 확인하는 중이다 (연결 끊김, 서버 일시 오류). */
+  retrying: boolean;
 }
 
-const INITIAL: PollingState = { job: null, error: null, interrupted: false };
+const INITIAL: PollingState = { job: null, error: null, interrupted: false, retrying: false };
 
 interface Options {
   getJob: (id: string) => Promise<Job>;
@@ -48,7 +50,7 @@ export function useJobPolling(jobId: string, { getJob, intervalMs = POLL_INTERVA
         if (cancelled) return;
         failures = 0;
         seen = true;
-        setState({ job, error: null, interrupted: false });
+        setState({ job, error: null, interrupted: false, retrying: false });
         if (!isFinished(job.status)) timer = setTimeout(poll, intervalMs);
       } catch (exc) {
         if (cancelled) return;
@@ -62,11 +64,13 @@ export function useJobPolling(jobId: string, { getJob, intervalMs = POLL_INTERVA
           : exc instanceof Error
             ? exc.message
             : String(exc);
-        // 없는 작업(404)과 접근 코드 문제(401)는 다시 물어도 같다.
+        // 없는 작업(404)과 접근 코드 문제(401)는 다시 물어도 같다. 그 밖의 오류(연결 끊김, 서버 일시
+        // 오류)에서는 분석이 서버에서 계속 돌고 있을 수 있으므로 멈추지 않고 간격만 늘린다.
         const hopeless = missing || (exc instanceof ApiError && exc.status === 401);
-        const fatal = hopeless || failures >= MAX_CONSECUTIVE_FAILURES;
-        setState((prev) => ({ job: prev.job, error: message, interrupted }));
-        if (!fatal) timer = setTimeout(poll, intervalMs);
+        setState((prev) => ({ job: prev.job, error: message, interrupted, retrying: !hopeless }));
+        if (!hopeless) {
+          timer = setTimeout(poll, Math.min(intervalMs * 2 ** (failures - 1), MAX_RETRY_INTERVAL_MS));
+        }
       }
     };
 

@@ -8,6 +8,11 @@ const apiTarget = process.env.API_TARGET ?? "http://127.0.0.1:8000";
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    // 작은 글꼴 조각이 CSS에 base64로 박히면(기본 4KB 미만) 첫 화면이 쓰지도 않는 글자를 받는다.
+    // 파일로 두면 브라우저가 화면에 나온 글자의 조각만 받는다.
+    assetsInlineLimit: 0,
+  },
   server: {
     port: 5173,
     proxy: {

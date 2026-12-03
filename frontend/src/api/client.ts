@@ -20,7 +20,8 @@ export interface ApiClient {
 
 type FetchFn = typeof fetch;
 
-const UNREACHABLE = "서버에 연결하지 못했습니다. 백엔드(agent-adoption serve)가 실행 중인지 확인하세요.";
+const RETRY_LATER = "잠시 후 다시 시도해 주세요.";
+const UNREACHABLE = `서버에 연결하지 못했습니다. ${RETRY_LATER}`;
 
 function isEnvelope(body: unknown): body is Envelope<unknown> {
   return typeof body === "object" && body !== null && "success" in body;
@@ -37,7 +38,8 @@ async function request<T>(fetchFn: FetchFn, path: string, init?: RequestInit): P
   try {
     body = await response.json();
   } catch {
-    throw new ApiError(response.status, `서버 응답을 읽지 못했습니다 (HTTP ${response.status}). ${UNREACHABLE}`);
+    // 서버가 내려가 있으면 앞단 프록시가 본문 없는 502를 준다.
+    throw new ApiError(response.status, `서버가 응답하지 못했습니다 (HTTP ${response.status}). ${RETRY_LATER}`);
   }
   if (!isEnvelope(body)) {
     throw new ApiError(response.status, `예상하지 못한 응답 형식입니다 (HTTP ${response.status}).`);

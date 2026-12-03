@@ -97,7 +97,7 @@ describe("인지 정확도 탭", () => {
     const user = await openTab("인지 정확도");
     const summary = region("인지 정확도");
     expect(summary.getByText("35%")).toBeInTheDocument();
-    expect(summary.getByText("질문 20개 중 7개 맞힘")).toBeInTheDocument();
+    expect(summary.getByText("답 20개 중 7개 맞힘")).toBeInTheDocument();
     expect(summary.getByText("개선 후 95% (+60%p)")).toBeInTheDocument();
     expect(within(factRow("판매가")).getByText("답 못 함")).toBeInTheDocument();
 
@@ -107,7 +107,7 @@ describe("인지 정확도 탭", () => {
 
     expect(toggle.getByRole("button", { name: "개선 후" })).toHaveAttribute("aria-pressed", "true");
     expect(summary.getByText("95%")).toBeInTheDocument();
-    expect(summary.getByText("질문 20개 중 19개 맞힘")).toBeInTheDocument();
+    expect(summary.getByText("답 20개 중 19개 맞힘")).toBeInTheDocument();
     expect(summary.getByText("원본 35% (+60%p)")).toBeInTheDocument();
     expect(within(factRow("판매가")).getAllByText("89,000원")).toHaveLength(2); // 정답과 에이전트 답
   });

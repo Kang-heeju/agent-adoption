@@ -237,6 +237,24 @@
   }
 }
 
+/* 상세 패널이 열리면 본문이 그만큼 좁아진다: 좁은 화면처럼 검정 줄을 2열로 접고 표는 옆으로 민다 */
+.report-body.with-detail .test-axis {
+  display: none;
+}
+
+.report-body.with-detail .test-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.report-body.with-detail .test-name,
+.report-body.with-detail .test-row .dumbbell {
+  grid-column: 1 / -1;
+}
+
+.report-body.with-detail .table-scroll {
+  overflow-x: auto;
+}
+
 /* 좁은 화면에서는 표를 옆으로 민다 */
 @media (max-width: 760px) {
   .table-scroll {

@@ -1637,8 +1637,8 @@
         "hidden_texts": [],
         "changed_values": []
       },
-      "webfetch_chars_before": 3980,
-      "webfetch_chars_after": 4212,
+      "webfetch_chars_before": 30000,
+      "webfetch_chars_after": 30000,
       "usage": null
     },
     "tests": [

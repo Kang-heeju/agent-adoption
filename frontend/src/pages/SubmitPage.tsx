@@ -1,4 +1,5 @@
-import { useState, type FormEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { ApiError } from "../api/client";
 import type { TextMetrics } from "../api/analysisResult";
 import type { Job } from "../api/types";
 import type { FactView } from "../lib/facts";
@@ -9,6 +10,8 @@ interface Props {
   startAnalysis: (url: string) => Promise<Job>;
   onStarted: (job: Job) => void;
   onDemo: () => void;
+  /** 접근 코드를 저장한 횟수. 코드가 없어 막혔던 요청은 저장하면 이어서 보낸다. */
+  unlocks?: number;
   /** 예시 리포트의 글자 수와 정답 항목. 둘 다 주면 "사람이 보는 값 / 에이전트가 받는 값" 표를 보여준다. */
   example?: TextMetrics | null;
   exampleFacts?: readonly FactView[];
@@ -144,15 +147,17 @@ function ExampleSheet({ facts }: { facts: readonly FactView[] }) {
   );
 }
 
-export function SubmitPage({ startAnalysis, onStarted, onDemo, example, exampleFacts }: Props) {
+export function SubmitPage({ startAnalysis, onStarted, onDemo, unlocks = 0, example, exampleFacts }: Props) {
   const [url, setUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const facts = (exampleFacts ?? []).filter((view) => view.expected && view.reach);
   const lost = facts.filter((view) => !reachesAgent(view)).length;
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  // 접근 코드가 없어(401) 막힌 요청. 코드를 저장하면 한 번 이어서 보낸다.
+  const blockedByCode = useRef(false);
+
+  const send = async () => {
     const invalid = checkUrl(url);
     if (invalid) {
       setError(invalid);
@@ -163,9 +168,23 @@ export function SubmitPage({ startAnalysis, onStarted, onDemo, example, exampleF
     try {
       onStarted(await startAnalysis(url.trim()));
     } catch (exc) {
+      blockedByCode.current = exc instanceof ApiError && exc.status === 401;
       setError(exc instanceof Error ? exc.message : String(exc));
       setSubmitting(false);
     }
+  };
+  const sendRef = useRef(send);
+  sendRef.current = send;
+
+  useEffect(() => {
+    if (!blockedByCode.current) return;
+    blockedByCode.current = false;
+    void sendRef.current();
+  }, [unlocks]);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void send();
   };
 
   return (

@@ -29,6 +29,13 @@
   font-size: 0.875rem;
 }
 
+/* 리포트·진행 화면에서 입력 화면으로 돌아가는 길 */
+.header-action {
+  margin-left: auto;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
 .app-main {
   padding: 0 20px 5rem;
 }

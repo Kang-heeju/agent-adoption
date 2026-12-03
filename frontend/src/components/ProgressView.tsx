@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import type { Job } from "../api/types";
-import { formatDateTime } from "../lib/format";
+import { formatDateTime, formatElapsed } from "../lib/format";
 import { JOB_STATUS_LABEL, PIPELINE_STEPS } from "../lib/labels";
 import { Icon } from "./ui/Icon";
 
@@ -34,6 +35,8 @@ interface Props {
   pollError: string | null;
   /** 진행 중이던 분석을 서버가 잊었다 (서버 재시작). */
   interrupted?: boolean;
+  /** 상태 조회가 실패했지만 계속 다시 확인하는 중이다 (pollError는 마지막 실패 이유). */
+  retrying?: boolean;
   resultError: string | null;
   loadingResult: boolean;
   onBack: () => void;
@@ -61,7 +64,9 @@ function StepList({ states, interrupted }: { states: readonly StepState[]; inter
   );
 }
 
-function Alerts({ job, pollError, resultError }: Pick<Props, "job" | "pollError" | "resultError">) {
+type AlertProps = Pick<Props, "job" | "pollError" | "retrying" | "resultError">;
+
+function Alerts({ job, pollError, retrying, resultError }: AlertProps) {
   return (
     <>
       {job?.status === "failed" && (
@@ -69,7 +74,12 @@ function Alerts({ job, pollError, resultError }: Pick<Props, "job" | "pollError"
           분석에 실패했습니다: {job.error ?? "원인을 알 수 없습니다."}
         </p>
       )}
-      {pollError && (
+      {pollError && retrying && (
+        <p className="alert alert-warn" role="status">
+          {pollError} 분석은 서버에서 계속 진행되며, 연결되면 이어서 보여 드립니다.
+        </p>
+      )}
+      {pollError && !retrying && (
         <p className="alert alert-error" role="alert">
           {pollError}
         </p>
@@ -90,8 +100,21 @@ interface SummaryProps {
   finished: number;
 }
 
+/** 접수한 뒤로 흐른 시간. 분석이 몇 분 걸리므로 멈춘 것이 아님을 보여 준다. */
+function Elapsed({ since }: { since: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const started = Date.parse(since);
+  if (Number.isNaN(started)) return null;
+  return <span className="progress-elapsed"> · {formatElapsed(now - started)} 지남</span>;
+}
+
 function Summary({ job, pollError, interrupted, finished }: SummaryProps) {
   const total = PIPELINE_STEPS.length;
+  const active = job !== null && !interrupted && (job.status === "queued" || job.status === "running");
   return (
     <>
       <div className="progress-summary">
@@ -104,6 +127,7 @@ function Summary({ job, pollError, interrupted, finished }: SummaryProps) {
         )}
         <span className="progress-count num">
           {finished}/{total} 단계
+          {active && job && <Elapsed since={job.created_at} />}
         </span>
       </div>
       <div
@@ -125,16 +149,18 @@ export function ProgressView({
   job,
   pollError,
   interrupted = false,
+  retrying = false,
   resultError,
   loadingResult,
   onBack,
 }: Props) {
   const states = stepStates(job, interrupted);
   const failed = job?.status === "failed";
-  const waiting = !failed && !pollError && job?.status !== "done";
+  const stopped = pollError !== null && !retrying;
+  const waiting = !failed && !stopped && job?.status !== "done";
 
   return (
-    <section className="progress" aria-busy={!failed && !pollError}>
+    <section className="progress" aria-busy={!failed && !stopped}>
       <h1>분석 진행 상황</h1>
       {job && <p className="progress-url break">{job.url}</p>}
       <Summary
@@ -147,12 +173,12 @@ export function ProgressView({
         <p className="muted">앞선 분석이 끝나면 시작합니다. 분석은 한 번에 하나씩 진행됩니다.</p>
       )}
       <StepList states={states} interrupted={interrupted} />
-      <Alerts job={job} pollError={pollError} resultError={resultError} />
+      <Alerts job={job} pollError={pollError} retrying={retrying} resultError={resultError} />
       {loadingResult && <p className="muted">결과를 불러오는 중…</p>}
       {waiting && (
         <p className="muted progress-hint">
-          분석에는 몇 분 이상 걸릴 수 있습니다. 이 주소를 열어 두면 다시 확인할 수 있습니다(서버를 다시 시작하면
-          작업 목록은 사라집니다).
+          분석은 보통 4–6분 걸립니다(페이지가 길거나 앞선 분석이 있으면 더 걸립니다). 이 주소를 열어 두면 다시
+          확인할 수 있습니다(서버를 다시 시작하면 작업 목록은 사라집니다).
         </p>
       )}
       <dl className="meta">

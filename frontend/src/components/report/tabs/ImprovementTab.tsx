@@ -80,6 +80,8 @@ function FixItem({ fix, views, ui }: { fix: AppliedFix; views: readonly FactView
 function TestRow({ test }: { test: PairedTest }) {
   const label = METRIC_LABEL[test.metric] ?? test.metric;
   const significant = test.p_value !== null && test.p_value < SIGNIFICANCE_LEVEL;
+  // 바뀐 짝이 하나도 없으면 "우연일 수 있는 차이"가 아니라 차이가 없는 것이다.
+  const unchanged = test.improved === 0 && test.worsened === 0;
   return (
     <li className="test-row">
       <p className="test-name">
@@ -98,7 +100,7 @@ function TestRow({ test }: { test: PairedTest }) {
         {formatPText(test.p_value)}
         {test.p_value !== null && (
           <span className={significant ? "test-verdict significant" : "test-verdict"}>
-            {significant ? "유의한 차이" : "우연일 수 있음"}
+            {significant ? "유의한 차이" : unchanged ? "차이 없음" : "우연일 수 있음"}
           </span>
         )}
       </p>
@@ -173,7 +175,10 @@ function TestsSection({ tests }: { tests: readonly PairedTest[] }) {
           </ul>
         </>
       )}
-      <p className="muted footnote">시행 수가 적으면 차이가 커도 p값이 클 수 있습니다.</p>
+      <p className="muted footnote">
+        p값은 이만한 차이가 우연히 나올 확률입니다. 0.05보다 작으면 우연으로 보기 어려운 차이(유의한 차이)로
+        봅니다. 시행 수가 적으면 차이가 커도 p값이 클 수 있습니다.
+      </p>
     </Section>
   );
 }

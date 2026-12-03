@@ -31,7 +31,7 @@ function Headline({ report, other, ui }: { report: AccuracyReport; other: Accura
       <p className="headline-label">{ui.compared ? `${VARIANT_LABEL[ui.variant]} 인지 정확도` : "인지 정확도"}</p>
       <p className="headline-value">{formatPercent(report.accuracy)}</p>
       <p className="headline-note">
-        질문 {items.length}개 중 {correct}개 맞힘
+        답 {items.length}개 중 {correct}개 맞힘
         {other && (
           <span className="block">
             {VARIANT_LABEL[otherVariant(ui.variant)]} {formatPercent(other.accuracy)}
@@ -40,7 +40,8 @@ function Headline({ report, other, ui }: { report: AccuracyReport; other: Accura
         )}
       </p>
       <p className="headline-meta">
-        모델 {report.model}, 항목마다 {report.trials}회
+        모델 {report.model},{" "}
+        {report.trials > 0 ? `항목마다 ${report.trials}회 질문` : "페이지를 받지 못해 질문하지 않음 (모두 틀림으로 처리)"}
       </p>
     </div>
   );

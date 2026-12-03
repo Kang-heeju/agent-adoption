@@ -56,6 +56,13 @@ export function formatDateTime(iso: Maybe<string>): string {
 }
 
 /** 퍼센트포인트 차이 (+12%p). 둘 중 하나라도 없으면 null. */
+/** 걸린 시간: "45초", "2분 10초". */
+export function formatElapsed(ms: number): string {
+  const seconds = Math.max(0, Math.floor(ms / 1000));
+  const minutes = Math.floor(seconds / 60);
+  return minutes > 0 ? `${minutes}분 ${seconds % 60}초` : `${seconds}초`;
+}
+
 export function formatDelta(before: Maybe<number>, after: Maybe<number>): string | null {
   if (before === null || before === undefined || after === null || after === undefined) return null;
   const points = Math.round((after - before) * 100);

@@ -19,7 +19,7 @@ describe("overviewNumbers", () => {
 
   it("차단되면 상태 코드와 사유만, 측정이 없으면 그 줄을 뺀다", () => {
     expect(overviewNumbers(minimalResult(), [])).toEqual([
-      { label: "원본 응답", before: "HTTP 403 · 차단 (HTTP 403)", after: null, test: null },
+      { label: "원본 응답", before: "차단: HTTP 403", after: null, test: null },
     ]);
   });
 

@@ -21,6 +21,18 @@ describe("stepStates", () => {
 });
 
 describe("ProgressView", () => {
+  it("진행 중에는 접수한 뒤로 흐른 시간을 보여 주고, 끝나면 보여 주지 않는다", () => {
+    const created_at = new Date(Date.now() - 130_400).toISOString();
+    const props = { jobId: "abc", pollError: null, resultError: null, loadingResult: false, onBack: noop };
+    const { rerender } = render(
+      <ProgressView {...props} job={makeJob({ status: "running", step: "baseline", created_at })} />,
+    );
+    expect(screen.getByText(/2분 1\d초 지남/)).toBeInTheDocument();
+    expect(screen.getByText(/보통 4–6분/)).toBeInTheDocument();
+    rerender(<ProgressView {...props} job={makeJob({ status: "failed", step: "baseline", created_at })} />);
+    expect(screen.queryByText(/초 지남/)).not.toBeInTheDocument();
+  });
+
   it("진행 중 단계를 표시한다", () => {
     render(
       <ProgressView
@@ -52,6 +64,24 @@ describe("ProgressView", () => {
     );
     expect(screen.getByRole("alert")).toHaveTextContent("분석 중 오류가 발생했습니다 (OSError).");
     expect(screen.getByText("여기서 실패")).toBeInTheDocument();
+  });
+
+  it("연결이 끊겨 다시 확인하는 중이면 오류로 멈춘 것처럼 보이지 않는다", () => {
+    render(
+      <ProgressView
+        jobId="abc"
+        job={makeJob({ status: "running", step: "baseline" })}
+        pollError="서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요."
+        retrying
+        resultError={null}
+        loadingResult={false}
+        onBack={noop}
+      />,
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("분석은 서버에서 계속 진행되며");
+    expect(screen.getByText("분석 중")).toBeInTheDocument();
+    expect(screen.getByText("원본 측정 (인지 정확도·채택률)").closest("li")).toHaveAttribute("aria-current", "step");
   });
 
   it("서버가 다시 시작되어 중단된 분석은 진행 중으로 보이지 않는다", () => {

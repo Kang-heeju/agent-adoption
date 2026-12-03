@@ -2,6 +2,7 @@ import {
   formatCharDelta,
   formatChars,
   formatDelta,
+  formatElapsed,
   formatInterval,
   formatPText,
   markdownNote,
@@ -74,5 +75,14 @@ describe("markdownNote", () => {
     expect(markdownNote(30000, 30000, true)).toBe(
       "에이전트가 받는 마크다운(기호 포함)은 길이 제한인 30,000자 그대로입니다. 앞에 넣은 만큼 뒤쪽이 잘립니다.",
     );
+  });
+});
+
+describe("formatElapsed", () => {
+  it("초, 그리고 1분부터는 분과 초로 쓴다", () => {
+    expect(formatElapsed(0)).toBe("0초");
+    expect(formatElapsed(45_900)).toBe("45초");
+    expect(formatElapsed(130_000)).toBe("2분 10초");
+    expect(formatElapsed(-5)).toBe("0초");
   });
 });

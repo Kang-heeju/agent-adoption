@@ -38,7 +38,7 @@ function rateVisual(label: string, before: number | null | undefined, after: num
 
 function accuracyNote(items: readonly { correct: boolean }[] | undefined): string | undefined {
   if (!items || items.length === 0) return undefined;
-  return `정답 ${items.filter((item) => item.correct).length}/${items.length}`;
+  return `맞힌 답 ${items.filter((item) => item.correct).length}/${items.length}`;
 }
 
 function DeliveryDots({ delivered, located }: { delivered: number; located: number }) {

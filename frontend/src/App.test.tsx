@@ -52,7 +52,7 @@ describe("App", () => {
     }
   });
 
-  it("서버가 접근 코드를 요구하면 입력란을 띄우고, 저장하면 다시 요청할 수 있다", async () => {
+  it("서버가 접근 코드를 요구하면 입력란을 띄우고, 저장하면 하던 요청을 이어서 보낸다", async () => {
     const api = fakeApi([makeJob({ status: "running", step: "collect" })]);
     api.startAnalysis = vi
       .fn()
@@ -72,10 +72,29 @@ describe("App", () => {
     await user.type(code, "open-sesame");
     await user.click(screen.getByRole("button", { name: "코드 저장" }));
 
-    expect(screen.queryByLabelText("접근 코드")).not.toBeInTheDocument();
     expect(window.localStorage.getItem("agent-adoption.access-code")).toBe("open-sesame");
-    expect(screen.getByLabelText("상품 상세페이지 URL")).toHaveValue("https://shop.example.com/products/1");
-    await user.click(screen.getByRole("button", { name: "분석 시작" }));
+    // "분석 시작"을 다시 누르지 않아도 넣어 둔 주소로 분석이 시작된다.
     expect(await screen.findByText("분석 진행 상황")).toBeInTheDocument();
+    expect(api.startAnalysis).toHaveBeenCalledTimes(2);
+    expect(api.startAnalysis).toHaveBeenLastCalledWith("https://shop.example.com/products/1");
+    expect(screen.queryByLabelText("접근 코드")).not.toBeInTheDocument();
+  });
+
+  it("저장한 접근 코드가 틀리면 입력란이 다시 뜨고 틀렸다고 알린다", async () => {
+    const api = fakeApi([makeJob({ status: "running", step: "collect" })]);
+    api.startAnalysis = vi
+      .fn()
+      .mockRejectedValueOnce(new ApiError(401, "접근 코드가 필요합니다."))
+      .mockRejectedValue(new ApiError(401, "접근 코드가 맞지 않습니다."));
+    render(<App api={api} />);
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText("상품 상세페이지 URL"), "https://shop.example.com/products/1");
+    await user.click(screen.getByRole("button", { name: "분석 시작" }));
+    await user.type(await screen.findByLabelText("접근 코드"), "wrong-code");
+    await user.click(screen.getByRole("button", { name: "코드 저장" }));
+
+    expect(await screen.findByText("접근 코드가 맞지 않습니다.")).toBeInTheDocument();
+    expect(screen.getByLabelText("접근 코드")).toBeInTheDocument();
+    expect(api.startAnalysis).toHaveBeenCalledTimes(2); // 틀린 코드로 계속 다시 보내지 않는다
   });
 });

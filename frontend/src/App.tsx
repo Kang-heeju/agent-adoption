@@ -44,6 +44,18 @@ export function App({ api = apiClient }: { api?: ApiClient }) {
           에이전트 채택률 분석
         </a>
         <span className="brand-sub">AI 에이전트가 상품 페이지를 읽고 추천하는지 측정합니다</span>
+        {route.name !== "home" && (
+          <a
+            className="header-action"
+            href="./"
+            onClick={(event) => {
+              event.preventDefault();
+              goHome();
+            }}
+          >
+            다른 URL 분석
+          </a>
+        )}
       </header>
       <main className="app-main">
         {access.locked && route.name !== "demo" && <AccessGate onSave={unlock} />}
@@ -52,6 +64,7 @@ export function App({ api = apiClient }: { api?: ApiClient }) {
             startAnalysis={guarded.startAnalysis}
             onStarted={(job) => navigate({ name: "job", jobId: job.id })}
             onDemo={() => navigate({ name: "demo" })}
+            unlocks={access.unlocks}
             example={DEMO_RESULT.static_check?.metrics}
             exampleFacts={DEMO_FACTS}
           />

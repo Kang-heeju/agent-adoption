@@ -16,7 +16,8 @@ function deltaTone(delta: string | null): string {
 
 /** 원본 값, 비교가 있으면 "원본 → 개선 후 +n%p". */
 export function BeforeAfter({ before, after, compared }: Props) {
-  if (!compared) return <span className="shift">{formatPercent(before)}</span>;
+  const unmeasured = (before === null || before === undefined) && (after === null || after === undefined);
+  if (!compared || unmeasured) return <span className="shift">{formatPercent(before)}</span>;
   const delta = formatDelta(before, after);
   return (
     <span className="shift">

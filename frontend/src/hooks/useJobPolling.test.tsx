@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { ApiError } from "../api/client";
 import type { Job } from "../api/types";
 import { makeJob } from "../test/factories";
-import { FORGOTTEN_JOB, INTERRUPTED_JOB, MAX_CONSECUTIVE_FAILURES, useJobPolling } from "./useJobPolling";
+import { FORGOTTEN_JOB, INTERRUPTED_JOB, MAX_RETRY_INTERVAL_MS, useJobPolling } from "./useJobPolling";
 
 const INTERVAL = 1000;
 
@@ -70,12 +70,32 @@ describe("useJobPolling", () => {
     expect(result.current.job?.step).toBe("baseline"); // 어디까지 갔는지는 남긴다
   });
 
-  it("일시적 오류는 다시 시도하고, 연속으로 실패하면 멈춘다", async () => {
+  it("일시적 오류는 멈추지 않고 간격을 늘려 가며 계속 다시 확인한다", async () => {
+    // 분석은 서버에서 계속 돌고 있다: 잠깐 끊겼다고 멈추면 새로 고침 말고는 방법이 없다.
     const getJob = vi.fn().mockRejectedValue(new ApiError(0, "서버에 연결하지 못했습니다."));
     const { result } = renderHook(() => useJobPolling("abc", { getJob, intervalMs: INTERVAL }));
-    await advance(INTERVAL * 10);
-    expect(getJob).toHaveBeenCalledTimes(MAX_CONSECUTIVE_FAILURES);
+    await advance(INTERVAL * 10); // 0초, 1초, 3초, 7초에 조회 (간격 1 → 2 → 4 → 8초)
+    expect(getJob).toHaveBeenCalledTimes(4);
     expect(result.current.error).toBe("서버에 연결하지 못했습니다.");
+    expect(result.current.retrying).toBe(true);
+    await advance(INTERVAL * 5 + MAX_RETRY_INTERVAL_MS * 2); // 15초, 그 뒤로는 상한 간격마다
+    expect(getJob).toHaveBeenCalledTimes(7);
+  });
+
+  it("끊겼다가 서버가 돌아오면 이어서 진행 상태를 보여 준다", async () => {
+    const getJob = vi
+      .fn()
+      .mockResolvedValueOnce(makeJob({ status: "running", step: "truth" }))
+      .mockRejectedValueOnce(new ApiError(502, "잠깐 오류"))
+      .mockRejectedValueOnce(new ApiError(0, "서버에 연결하지 못했습니다."))
+      .mockRejectedValueOnce(new ApiError(502, "잠깐 오류"))
+      .mockRejectedValueOnce(new ApiError(502, "잠깐 오류"))
+      .mockResolvedValue(makeJob({ status: "running", step: "baseline" }));
+    const { result } = renderHook(() => useJobPolling("abc", { getJob, intervalMs: INTERVAL }));
+    await advance(INTERVAL * 20);
+    expect(result.current.error).toBeNull();
+    expect(result.current.retrying).toBe(false);
+    expect(result.current.job?.step).toBe("baseline");
   });
 
   it("오류 뒤에 성공하면 오류를 지운다", async () => {
@@ -106,6 +126,7 @@ describe("useJobPolling", () => {
 
     await advance(0);
     expect(result.current.error).toBe("접근 코드가 필요합니다.");
+    expect(result.current.retrying).toBe(false);
     await advance(INTERVAL * 5);
     expect(getJob).toHaveBeenCalledTimes(1);
   });

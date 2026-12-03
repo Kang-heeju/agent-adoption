@@ -85,8 +85,29 @@ describe("ReportView (측정이 빠진 결과)", () => {
     expect(screen.getByText("모델이 없어 정답 추출과 에이전트 측정을 건너뛰었습니다.")).toBeInTheDocument();
     expect(screen.getAllByText(/측정 안 됨/).length).toBeGreaterThanOrEqual(6);
     expect(within(region("측정 수치")).getByRole("row", { name: /^원본 응답/ })).toHaveTextContent(
-      "HTTP 403 · 차단 (HTTP 403)",
+      "차단: HTTP 403",
     );
+  });
+
+  it("여러 줄로 온 안내는 첫 줄과 항목별 사유 목록으로 나눠 보여준다", () => {
+    const skipped = minimalResult();
+    skipped.errors = [
+      "적용할 수 있는 수정이 없어 재측정하지 않았습니다:\n핵심 정보를 앞으로: 해당하는 정답 항목이 없습니다.\nProduct JSON-LD: 상품 JSON-LD가 이미 있습니다.",
+    ];
+    render(<ReportView result={skipped} />);
+    const alert = screen.getByText("건너뛰거나 실패한 단계").closest("div") as HTMLElement;
+    const reasons = within(within(alert).getAllByRole("list")[1] as HTMLElement).getAllByRole("listitem");
+    expect(reasons.map((item) => item.textContent)).toEqual([
+      "핵심 정보를 앞으로: 해당하는 정답 항목이 없습니다.",
+      "Product JSON-LD: 상품 JSON-LD가 이미 있습니다.",
+    ]);
+  });
+
+  it("페이지 제목이 비어 있으면 쇼핑몰 주소를 제목으로 쓴다", () => {
+    const untitled = minimalResult();
+    untitled.snapshot.rendered = { title: "  ", status_code: 200 };
+    render(<ReportView result={untitled} />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("shop.example.com");
   });
 
   it("브라우저도 오류 페이지를 받았으면 그 페이지의 제목 대신 쇼핑몰 주소를 제목으로 쓴다", () => {

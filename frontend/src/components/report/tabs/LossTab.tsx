@@ -12,7 +12,8 @@ import type { TabProps } from "./types";
 
 function limitText(result: TabProps["result"]): string {
   const webfetch = result.snapshot.webfetch;
-  if (!webfetch) return "측정 안 됨";
+  // 차단된 페이지에서는 받은 것이 상품 페이지가 아니라 차단 안내문이다: 그 길이를 변환 결과로 적지 않는다.
+  if (!webfetch || !result.static_check?.metrics) return "측정 안 됨";
   const cut = webfetch.truncated ? "잘림" : "잘리지 않음";
   return `${formatChars(webfetch.max_chars)} (변환 결과 ${formatChars(webfetch.original_chars)}, ${cut})`;
 }

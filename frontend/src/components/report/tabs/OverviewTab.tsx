@@ -108,7 +108,7 @@ function NumbersTable({ result, views }: Pick<TabProps, "result" | "views">) {
             <th scope="col">항목</th>
             <th scope="col">원본</th>
             {compared && <th scope="col">개선 후</th>}
-            {compared && <th scope="col">McNemar</th>}
+            {compared && <th scope="col">전후 차이 (p값)</th>}
           </tr>
         </thead>
         <tbody>
@@ -126,14 +126,14 @@ function NumbersTable({ result, views }: Pick<TabProps, "result" | "views">) {
   );
 }
 
-/** 개요: 측정 수치 표, 글자가 줄어드는 과정, 정답이 사라지는 곳, 먼저 고칠 것, 고친 뒤의 변화. */
+/** 개요: 측정 수치 표, 단계별 글자 수, 정답이 사라지는 곳, 먼저 고칠 것, 고친 뒤의 변화. */
 export function OverviewTab({ result, views, ui }: TabProps) {
   const stages = funnelStages(result.static_check?.metrics);
   return (
     <>
       <NumbersTable result={result} views={views} />
       <div className="overview-grid">
-        <Section id="ov-funnel" title="글자가 줄어드는 과정">
+        <Section id="ov-funnel" title="화면에서 에이전트까지, 단계별 글자 수">
           {stages.length === 0 ? (
             <NotMeasured reason="받은 글자 없음" />
           ) : (
