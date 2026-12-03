@@ -2,7 +2,7 @@
 
 > AI 에이전트 행동 시뮬레이션 기반 웹사이트 AI 트래픽 및 채택률 측정·최적화 시스템 · 2026-11-21 기준 초안
 >
-> 수치의 출처는 [주간 보고](weekly-report.md)와 본실험 페이지별 결과 [`main_results.csv`](../agent-adoption/eval/main_results.csv)다. 설계 결정의 기준은 [계획서](weekly-plan.md)다. 중급 모델 확인과 평가셋의 수정 유형별 효과는 아직 실행 전이라 7장에 자리만 두었다.
+> 수치의 출처는 [주간 보고](weekly-report.md)와 본실험 페이지별 결과 [`main_results.csv`](../agent-adoption/eval/main_results.csv)다. 설계 결정의 기준은 [계획서](weekly-plan.md)다. 중급 모델 확인과 평가셋의 수정 유형별 효과는 11/22에 실행해 7장에 적었고, 본문 4–6절에는 아직 옮기지 않았다.
 
 ## 1. 요약
 
