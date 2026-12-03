@@ -1,0 +1,19 @@
+{
+  "url": "https://clubclio.co.kr/shop/goodsView/0000007865",
+  "queries": [
+    {
+      "text": "1만원 이하 트러블 진정 마스크팩 추천해줘",
+      "search_terms": "트러블 진정 마스크팩 1만원 이하",
+      "rationale": "판매가 7,500원, 트러블 진정 기능의 마스크팩이라는 점을 바탕으로 만듦",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1911,
+    "output_tokens": 359,
+    "cost_usd": 0.007412
+  }
+}

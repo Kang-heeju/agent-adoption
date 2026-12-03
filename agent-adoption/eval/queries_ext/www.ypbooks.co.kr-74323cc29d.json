@@ -1,0 +1,19 @@
+{
+  "url": "https://www.ypbooks.co.kr/books/202611092914586091",
+  "queries": [
+    {
+      "text": "1만원 이하 중학생 영어 교재 A2 초중급 추천해줘",
+      "search_terms": "영어 교재 A2 초중급 1만원 이하",
+      "rationale": "레벨 A2 Pre-Intermediate, 판매가 7,200원, 단행본 영어 교재 정보 기반",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1990,
+    "output_tokens": 388,
+    "cost_usd": 0.00786
+  }
+}

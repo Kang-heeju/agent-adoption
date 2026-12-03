@@ -1,0 +1,19 @@
+{
+  "url": "https://www.bullsonemall.com/store/product.detail.oz?pdtIdx=7455",
+  "queries": [
+    {
+      "text": "3만원대 디젤 휘발유 겸용 연료첨가제 엔진 클리너 추천해줘",
+      "search_terms": "연료첨가제 엔진클리너 경유 휘발유 3만원대",
+      "rationale": "카테고리(연료첨가제), 경유·휘발유 겸용, 판매가 36,900원을 포함하는 3만원대 가격으로 구성",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1973,
+    "output_tokens": 400,
+    "cost_usd": 0.007946
+  }
+}

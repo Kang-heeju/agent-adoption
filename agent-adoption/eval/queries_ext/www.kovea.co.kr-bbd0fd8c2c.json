@@ -1,0 +1,19 @@
+{
+  "url": "https://www.kovea.co.kr/product/detail.html?product_no=3268",
+  "queries": [
+    {
+      "text": "40만원대 4인용 돔 텐트 추천해줘",
+      "search_terms": "4인용 돔 텐트 40만원대",
+      "rationale": "수용인원 4인용, 돔형 텐트, 판매가 45만원을 포함하는 가격대",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1984,
+    "output_tokens": 363,
+    "cost_usd": 0.007598
+  }
+}

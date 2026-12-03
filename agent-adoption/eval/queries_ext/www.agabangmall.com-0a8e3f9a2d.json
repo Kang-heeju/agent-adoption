@@ -1,0 +1,19 @@
+{
+  "url": "https://www.agabangmall.com/product/detail.html?product_no=52399",
+  "queries": [
+    {
+      "text": "2만원 이하 민감성 피부 보습 로션 추천해줘",
+      "search_terms": "민감성 보습 로션 2만원 이하",
+      "rationale": "판매가 17,280원, 보습 지속력 48시간, 알레르기 유발 의심 성분 불검출 정보를 바탕으로 민감성 피부용 로션 질의로 구성",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 2001,
+    "output_tokens": 387,
+    "cost_usd": 0.007872
+  }
+}

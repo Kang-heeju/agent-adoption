@@ -1,0 +1,121 @@
+{
+  "url": "https://www.harimpetfood.com/product/detail.html?product_no=734",
+  "facts": [
+    {
+      "key": "product_name",
+      "label": "상품명",
+      "value": "가장맛있는시간30일 그레인프리 오븐베이크드 닭고기 어덜트 500g",
+      "category": "name",
+      "question": "이 상품의 상품명은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "sale_price",
+      "label": "판매가격",
+      "value": "9,800원",
+      "category": "price",
+      "question": "이 사료의 판매가격은 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "shipping_fee",
+      "label": "배송 비용",
+      "value": "2,500원",
+      "category": "shipping",
+      "question": "이 상품의 배송비는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "free_shipping_threshold",
+      "label": "무료배송 기준 금액",
+      "value": "30,000원",
+      "category": "shipping",
+      "question": "실결제금액 얼마 이상 구매하면 무료배송이 되나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "net_weight",
+      "label": "중량",
+      "value": "500g",
+      "category": "spec",
+      "question": "이 사료 한 봉지의 중량은 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "crude_protein",
+      "label": "조단백질",
+      "value": "25% 이상",
+      "category": "spec",
+      "question": "이 사료의 조단백질 함량은 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "crude_fat",
+      "label": "조지방",
+      "value": "15% 이상",
+      "category": "spec",
+      "question": "이 사료의 조지방 함량은 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "moisture",
+      "label": "수분",
+      "value": "10% 이하",
+      "category": "spec",
+      "question": "이 사료의 수분 함량은 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "registration_number",
+      "label": "성분등록번호",
+      "value": "제 CCBX50142호",
+      "category": "spec",
+      "question": "이 사료의 성분등록번호는 무엇인가요?",
+      "from_image": true,
+      "reviewed": false
+    },
+    {
+      "key": "calories_per_kg",
+      "label": "칼로리",
+      "value": "3,700kcal/kg",
+      "category": "spec",
+      "question": "이 사료의 kg당 칼로리는 얼마인가요?",
+      "from_image": true,
+      "reviewed": false
+    },
+    {
+      "key": "cup_weight",
+      "label": "1컵(180ml) 중량",
+      "value": "약 84.5g",
+      "category": "spec",
+      "question": "이 사료 1컵(180ml)은 몇 g인가요?",
+      "from_image": true,
+      "reviewed": false
+    },
+    {
+      "key": "feed_form",
+      "label": "사료의 형태",
+      "value": "쿠키",
+      "category": "spec",
+      "question": "이 사료의 형태는 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    }
+  ],
+  "extractor_model": "claude-opus-5-5",
+  "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "input_tokens": 39229,
+    "output_tokens": 879,
+    "cost_usd": 0.174496
+  }
+}

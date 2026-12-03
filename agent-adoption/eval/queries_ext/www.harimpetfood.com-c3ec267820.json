@@ -1,0 +1,19 @@
+{
+  "url": "https://www.harimpetfood.com/product/detail.html?product_no=734",
+  "queries": [
+    {
+      "text": "1만원 이하 강아지 그레인프리 소포장 사료 추천해줘",
+      "search_terms": "강아지 그레인프리 사료 500g 1만원 이하",
+      "rationale": "판매가 9,800원, 500g 소포장, 그레인프리 닭고기 어덜트 사료 정보를 바탕으로 작성",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 2038,
+    "output_tokens": 401,
+    "cost_usd": 0.008086
+  }
+}

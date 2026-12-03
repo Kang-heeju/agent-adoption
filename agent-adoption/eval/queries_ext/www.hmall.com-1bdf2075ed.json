@@ -1,0 +1,19 @@
+{
+  "url": "https://www.hmall.com/md/pda/itemPtc?slitmCd=2257928249",
+  "queries": [
+    {
+      "text": "15만원대 1인용 소형 전기장판 추천해줘",
+      "search_terms": "소형 전기장판 1인용 15만원대",
+      "rationale": "소형 크기, 판매가 약 15.5만원, 전기장판 카테고리를 바탕으로 작성",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1892,
+    "output_tokens": 345,
+    "cost_usd": 0.007234
+  }
+}

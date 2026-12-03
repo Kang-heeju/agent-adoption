@@ -1,0 +1,19 @@
+{
+  "url": "https://pethroom.com/product/detail.html?product_no=878",
+  "queries": [
+    {
+      "text": "2만원대 강아지 고양이 겸용 저자극 올인원 샴푸 추천해줘",
+      "search_terms": "강아지 고양이 겸용 올인원 샴푸 2만원대",
+      "rationale": "사용 대상(강아지·고양이 겸용), 올인원 유형, 판매가 24,900원 기반",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1996,
+    "output_tokens": 386,
+    "cost_usd": 0.007852
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "url": "https://www.gsshop.com/prd/prd.gs?prdid=1135059611",
+  "queries": [
+    {
+      "text": "2만원 이하 무항생제 유정란 40구 무료배송 추천해줘",
+      "search_terms": "무항생제 유정란 40구 2만원",
+      "rationale": "무항생제 유정란, 40구 구성, 판매가 19,900원, 무료배송 정보를 바탕으로 만들었습니다.",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1935,
+    "output_tokens": 403,
+    "cost_usd": 0.0079
+  }
+}

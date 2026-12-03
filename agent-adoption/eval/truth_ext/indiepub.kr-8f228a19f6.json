@@ -1,0 +1,121 @@
+{
+  "url": "https://indiepub.kr/product/detail.html?product_no=10264",
+  "facts": [
+    {
+      "key": "product_name",
+      "label": "제목",
+      "value": "러브 좀비 버스터즈",
+      "category": "name",
+      "question": "이 책의 제목은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "sale_price",
+      "label": "판매가",
+      "value": "18,000원",
+      "category": "price",
+      "question": "이 책의 판매가는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "shipping_fee",
+      "label": "배송비",
+      "value": "3,000원",
+      "category": "shipping",
+      "question": "이 상품의 기본 배송비는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "free_shipping_threshold",
+      "label": "무료배송 기준 금액",
+      "value": "50,000원",
+      "category": "shipping",
+      "question": "얼마 이상 구매하면 배송비가 무료인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "author",
+      "label": "지은이",
+      "value": "이서영, 삽화가(그림작가) : 이수현",
+      "category": "spec",
+      "question": "이 책의 지은이는 누구인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "publisher",
+      "label": "출판사",
+      "value": "주식회사 그린트리",
+      "category": "spec",
+      "question": "이 책의 출판사는 어디인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "publication_date",
+      "label": "출간일",
+      "value": "2026-11-30",
+      "category": "spec",
+      "question": "이 책의 출간일은 언제인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "page_count",
+      "label": "쪽수",
+      "value": "156p",
+      "category": "spec",
+      "question": "이 책은 몇 쪽인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "size",
+      "label": "크기",
+      "value": "148*210 (mm)",
+      "category": "spec",
+      "question": "이 책의 판형 크기는 어떻게 되나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "binding",
+      "label": "제본",
+      "value": "사철제본",
+      "category": "spec",
+      "question": "이 책은 어떤 방식으로 제본되었나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "isbn",
+      "label": "ISBN",
+      "value": "9791122215007",
+      "category": "spec",
+      "question": "이 책의 ISBN은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "genre",
+      "label": "분야",
+      "value": "소설",
+      "category": "spec",
+      "question": "이 책의 분야는 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    }
+  ],
+  "extractor_model": "claude-opus-5-5",
+  "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "input_tokens": 17450,
+    "output_tokens": 983,
+    "cost_usd": 0.08946
+  }
+}

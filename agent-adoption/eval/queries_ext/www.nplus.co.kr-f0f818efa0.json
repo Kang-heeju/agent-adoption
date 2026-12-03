@@ -1,0 +1,19 @@
+{
+  "url": "https://www.nplus.co.kr/product/view.asp?pno=48585",
+  "queries": [
+    {
+      "text": "30만원대 여성 초경량 구스다운 패딩 자켓 추천해줘",
+      "search_terms": "여성 초경량 구스다운 자켓 30만원대",
+      "rationale": "판매가 319,000원, 여성용 초경량 구스 다운 자켓 정보 기반",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 2007,
+    "output_tokens": 373,
+    "cost_usd": 0.007744
+  }
+}

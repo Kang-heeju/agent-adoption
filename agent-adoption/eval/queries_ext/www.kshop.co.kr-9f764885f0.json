@@ -1,0 +1,19 @@
+{
+  "url": "https://www.kshop.co.kr/display/product/8503395",
+  "queries": [
+    {
+      "text": "10만원대 여성 자세교정 운동화 추천해줘",
+      "search_terms": "여성 자세교정 운동화 10만원대",
+      "rationale": "카테고리(운동화), 자세교정 특징, 판매가 139,000원을 포함하는 10만원대 범위",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1984,
+    "output_tokens": 366,
+    "cost_usd": 0.007628
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "url": "https://store.hanssem.com/goods/822928",
+  "queries": [
+    {
+      "text": "20만원대 거실 서랍형 수납장 80cm 추천해줘",
+      "search_terms": "서랍형 수납장 80cm 20만원대",
+      "rationale": "카테고리(서랍형 수납장), 너비 80cm, 판매가 215,000원을 포함하는 20만원대 가격으로 구성",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1940,
+    "output_tokens": 363,
+    "cost_usd": 0.00751
+  }
+}

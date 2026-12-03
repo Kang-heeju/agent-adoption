@@ -1,0 +1,19 @@
+{
+  "url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1373334",
+  "queries": [
+    {
+      "text": "80만원대 사무용 미니타워 데스크탑 추천해줘",
+      "search_terms": "미니타워 데스크탑 사무용 80만원대",
+      "rationale": "판매가 80만원, 미니타워 데스크탑, 윈도우11 포함으로 사무용 수요를 가정",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 2028,
+    "output_tokens": 384,
+    "cost_usd": 0.007896
+  }
+}

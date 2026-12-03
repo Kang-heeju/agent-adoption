@@ -1,0 +1,19 @@
+{
+  "url": "https://romand.co.kr/product/detail.html?product_no=1189",
+  "queries": [
+    {
+      "text": "5천원 이하 쿠션 파운데이션 폴리우레탄 퍼프 추천해줘",
+      "search_terms": "쿠션 퍼프 폴리우레탄 5천원 이하",
+      "rationale": "상품은 폴리우레탄 소재의 커버 퍼프이며 판매가 4,900원이라 5천원 이하 가격대로 설정했습니다.",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1934,
+    "output_tokens": 438,
+    "cost_usd": 0.008248
+  }
+}

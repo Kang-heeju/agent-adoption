@@ -1,0 +1,19 @@
+{
+  "url": "https://www.hwabang.net/product/detail.html?product_no=68144",
+  "queries": [
+    {
+      "text": "1만원 이하 수채색연필 틴케이스 12색 추천해줘",
+      "search_terms": "수채색연필 틴케이스 12색 1만원 이하",
+      "rationale": "판매가 7,500원, 기본 12색 틴케이스 구성 기준",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 2024,
+    "output_tokens": 330,
+    "cost_usd": 0.007348
+  }
+}

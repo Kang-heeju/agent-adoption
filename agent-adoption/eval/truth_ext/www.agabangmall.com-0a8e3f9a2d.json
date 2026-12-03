@@ -1,0 +1,121 @@
+{
+  "url": "https://www.agabangmall.com/product/detail.html?product_no=52399",
+  "facts": [
+    {
+      "key": "product_name",
+      "label": "상품명",
+      "value": "퓨토 로션 200ml",
+      "category": "name",
+      "question": "이 상품의 이름은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "sale_price",
+      "label": "판매가",
+      "value": "17,280원",
+      "category": "price",
+      "question": "이 상품의 할인 적용된 판매가는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "original_price",
+      "label": "정가",
+      "value": "28,800원",
+      "category": "price",
+      "question": "이 상품의 할인 전 정가는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "discount_rate",
+      "label": "할인율",
+      "value": "40%",
+      "category": "price",
+      "question": "이 상품의 할인율은 몇 퍼센트인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "shipping_fee",
+      "label": "배송비",
+      "value": "3,000원",
+      "category": "shipping",
+      "question": "이 상품의 기본 배송비는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "free_shipping_threshold",
+      "label": "무료배송 기준 금액",
+      "value": "30,000원",
+      "category": "shipping",
+      "question": "얼마 이상 구매하면 무료배송이 되나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "model_number",
+      "label": "모델",
+      "value": "71T088003",
+      "category": "spec",
+      "question": "이 상품의 모델 번호는 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "brand",
+      "label": "브랜드",
+      "value": "퓨토 시크릿",
+      "category": "spec",
+      "question": "이 상품의 브랜드는 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "volume",
+      "label": "용량",
+      "value": "200ml",
+      "category": "spec",
+      "question": "이 로션의 용량은 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "moisture_duration",
+      "label": "보습 지속력",
+      "value": "48시간",
+      "category": "spec",
+      "question": "이 로션의 보습 지속 시간은 얼마인가요?",
+      "from_image": true,
+      "reviewed": false
+    },
+    {
+      "key": "allergen_test",
+      "label": "알레르기 유발 의심 성분 불검출",
+      "value": "26종",
+      "category": "spec",
+      "question": "알레르기 유발 의심 성분 몇 종에서 불검출 결과를 받았나요?",
+      "from_image": true,
+      "reviewed": false
+    },
+    {
+      "key": "patented_ingredient",
+      "label": "특허 진정 허브수",
+      "value": "NHEB-05™",
+      "category": "spec",
+      "question": "이 로션에 담긴 특허 진정 허브수의 이름은 무엇인가요?",
+      "from_image": true,
+      "reviewed": false
+    }
+  ],
+  "extractor_model": "claude-opus-5-5",
+  "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "input_tokens": 36686,
+    "output_tokens": 862,
+    "cost_usd": 0.163984
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "url": "https://www.kgcshop.co.kr/shop/goodsView?itemId=111197",
+  "queries": [
+    {
+      "text": "부모님 선물용 침향 진액 30병 30만원대 추천해줘",
+      "search_terms": "침향액 30병 선물 30만원대",
+      "rationale": "판매가 38만원, 20ml 30병 침향액이라 부모님 선물 수요와 30만원대 가격 범위를 반영",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1966,
+    "output_tokens": 395,
+    "cost_usd": 0.007882
+  }
+}

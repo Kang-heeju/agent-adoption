@@ -1,0 +1,112 @@
+{
+  "url": "https://www.manyo.co.kr/goods/goods_view.php?goodsNo=1000000397",
+  "facts": [
+    {
+      "key": "product_name",
+      "label": "상품명",
+      "value": "퓨어 소이빈 클렌징 오일 200ml",
+      "category": "name",
+      "question": "이 상품의 이름은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "sale_price",
+      "label": "판매가",
+      "value": "20,000원",
+      "category": "price",
+      "question": "이 상품의 할인 적용된 판매가는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "original_price",
+      "label": "정가",
+      "value": "25,000원",
+      "category": "price",
+      "question": "이 상품의 할인 전 정가는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "discount_rate",
+      "label": "할인율",
+      "value": "20%",
+      "category": "price",
+      "question": "이 상품의 할인율은 몇 퍼센트인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "volume",
+      "label": "용량",
+      "value": "200ml",
+      "category": "spec",
+      "question": "이 클렌징 오일의 용량은 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "soybean_oil_content",
+      "label": "돌콩오일 함량",
+      "value": "670,000ppm",
+      "category": "spec",
+      "question": "이 제품에 함유된 돌콩오일 함량은 얼마인가요?",
+      "from_image": true,
+      "reviewed": false
+    },
+    {
+      "key": "plant_oil_ratio",
+      "label": "소이빈 함유 식물성 오일 비율",
+      "value": "87%",
+      "category": "spec",
+      "question": "이 제품의 소이빈 함유 식물성 오일 비율은 몇 퍼센트인가요?",
+      "from_image": true,
+      "reviewed": false
+    },
+    {
+      "key": "blackhead_reduction",
+      "label": "1회 사용 후 블랙헤드 감소",
+      "value": "58.1%",
+      "category": "spec",
+      "question": "1회 사용 후 깊게 박힌 블랙헤드는 몇 퍼센트 감소했나요?",
+      "from_image": true,
+      "reviewed": false
+    },
+    {
+      "key": "sebum_reduction",
+      "label": "1회 사용 후 모공 속 피지 감소",
+      "value": "57.6%",
+      "category": "spec",
+      "question": "1회 사용 후 모공 속 피지는 몇 퍼센트 감소했나요?",
+      "from_image": true,
+      "reviewed": false
+    },
+    {
+      "key": "pore_waste_cleansing",
+      "label": "1회 사용 후 모공 속 노폐물 세정",
+      "value": "99%",
+      "category": "spec",
+      "question": "1회 사용 후 모공 속 노폐물 세정률은 몇 퍼센트인가요?",
+      "from_image": true,
+      "reviewed": false
+    },
+    {
+      "key": "irritation_index",
+      "label": "자극 지수",
+      "value": "0.00",
+      "category": "spec",
+      "question": "저자극 테스트 결과 이 제품의 자극 지수는 얼마인가요?",
+      "from_image": true,
+      "reviewed": false
+    }
+  ],
+  "extractor_model": "claude-opus-5-5",
+  "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "input_tokens": 36606,
+    "output_tokens": 908,
+    "cost_usd": 0.164584
+  }
+}

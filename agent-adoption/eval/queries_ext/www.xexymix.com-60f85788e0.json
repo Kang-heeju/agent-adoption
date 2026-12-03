@@ -1,0 +1,19 @@
+{
+  "url": "https://www.xexymix.com/shop/shopdetail.html?branduid=2079760",
+  "queries": [
+    {
+      "text": "10만원 이하 페이크 퍼 하이넥 블루종 여성 추천해줘",
+      "search_terms": "페이크퍼 하이넥 블루종 여성 10만원 이하",
+      "rationale": "소재(페이크 퍼), 하이넥 블루종 디자인, 판매가 99,900원을 포함하는 가격대 기준",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 2013,
+    "output_tokens": 431,
+    "cost_usd": 0.008336
+  }
+}

@@ -6,16 +6,21 @@
 #   scripts/prepare_eval_truth.sh --skip-collect   # 이미 수집한 스냅샷으로 정답 추출만
 #   BACKEND=api scripts/prepare_eval_truth.sh      # API 키로 실행 (기본: max = Claude Code 로그인)
 #
+# 다른 목록(평가셋 확장 후보 등)은 환경변수로 경로를 바꿔 같은 절차로 돌린다:
+#   EVAL_SET=eval/eval_set_ext.csv SNAPSHOTS=data/eval_ext TRUTH=eval/truth_ext \
+#     SHEET=eval/review_sheet_ext.csv scripts/prepare_eval_truth.sh
+#
 # 정답이 이미 있는 페이지는 다시 추출하지 않는다(검수한 정답을 지키기 위해).
 # 한 단계에서 일부 페이지가 실패해도 다음 단계는 진행하고, 끝에 실패 단계를 알린다.
 
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-EVAL_SET="$ROOT/eval/eval_set.csv"
-SNAPSHOTS="$ROOT/data/eval"
-TRUTH="$ROOT/eval/truth"
-SHEET="$ROOT/eval/review_sheet.csv"
+abs() { case "$1" in /*) printf '%s' "$1" ;; *) printf '%s' "$ROOT/$1" ;; esac; }  # 상대 경로는 agent-adoption/ 기준
+EVAL_SET="$(abs "${EVAL_SET:-eval/eval_set.csv}")"
+SNAPSHOTS="$(abs "${SNAPSHOTS:-data/eval}")"
+TRUTH="$(abs "${TRUTH:-eval/truth}")"
+SHEET="$(abs "${SHEET:-eval/review_sheet.csv}")"
 BACKEND="${BACKEND:-max}"
 
 skip_collect=false

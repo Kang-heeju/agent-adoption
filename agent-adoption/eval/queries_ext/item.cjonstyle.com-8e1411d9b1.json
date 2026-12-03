@@ -1,0 +1,19 @@
+{
+  "url": "https://item.cjonstyle.com/nfront/item/2093843077",
+  "queries": [
+    {
+      "text": "9만원 이하 여성 메리노울 100% V넥 니트 워머 세트 추천해줘",
+      "search_terms": "여성 메리노울 V넥 니트 워머 세트 9만원대",
+      "rationale": "소재 모 100% 메리노울, V넥 풀오버와 워머 세트 구성, 판매가 84,920원을 바탕으로 작성",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 2045,
+    "output_tokens": 412,
+    "cost_usd": 0.00821
+  }
+}

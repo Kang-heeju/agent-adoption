@@ -1,0 +1,19 @@
+{
+  "url": "https://store.nintendo.co.kr/beepaachakor",
+  "queries": [
+    {
+      "text": "스위치2로 가족이랑 같이 할 7만원 이하 스포츠 파티게임 추천해줘",
+      "search_terms": "닌텐도 스위치2 스포츠 파티게임 7만원 이하",
+      "rationale": "대상 본체 Switch 2, 장르 파티·스포츠, 판매가 6.8만원 기반",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 2010,
+    "output_tokens": 400,
+    "cost_usd": 0.00802
+  }
+}

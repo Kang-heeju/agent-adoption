@@ -1,0 +1,19 @@
+{
+  "url": "https://marketb.kr/product/detail.html?product_no=32019",
+  "queries": [
+    {
+      "text": "7만원대 5단 회전 서랍 트롤리 추천해줘",
+      "search_terms": "5단 회전 트롤리 서랍 7만원대",
+      "rationale": "상품 종류(회전서랍 트롤리), 5단, 판매가 73,900원 기반 가격대",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1965,
+    "output_tokens": 359,
+    "cost_usd": 0.00752
+  }
+}

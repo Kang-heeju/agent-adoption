@@ -1,0 +1,19 @@
+{
+  "url": "https://www.manyo.co.kr/goods/goods_view.php?goodsNo=1000000397",
+  "queries": [
+    {
+      "text": "2만원대 블랙헤드 모공 클렌징오일 추천해줘",
+      "search_terms": "블랙헤드 모공 클렌징오일 2만원대",
+      "rationale": "판매가 2만원, 블랙헤드·모공 피지 감소 효과 기반",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 2026,
+    "output_tokens": 349,
+    "cost_usd": 0.007542
+  }
+}

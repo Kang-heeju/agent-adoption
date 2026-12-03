@@ -1,0 +1,19 @@
+{
+  "url": "https://www.freebud.co.kr/products/43625",
+  "queries": [
+    {
+      "text": "3만원 이하 기타 스탠드 여러 대 세울 수 있는 걸로 추천해줘",
+      "search_terms": "멀티 기타스탠드 5대 3만원 이하",
+      "rationale": "판매가 26,800원, 거치 5대 멀티 스탠드 특성을 반영",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1991,
+    "output_tokens": 340,
+    "cost_usd": 0.007382
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "url": "https://dogpre.com/product/26150",
+  "queries": [
+    {
+      "text": "1만원대 강아지 배변패드 소형 50매 추천해줘",
+      "search_terms": "강아지 배변패드 소형 50매 1만원대",
+      "rationale": "카테고리(배변패드), 소형·50매 스펙, 할인가 12,900원을 포함하는 1만원대 가격대로 구성",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1975,
+    "output_tokens": 394,
+    "cost_usd": 0.00789
+  }
+}

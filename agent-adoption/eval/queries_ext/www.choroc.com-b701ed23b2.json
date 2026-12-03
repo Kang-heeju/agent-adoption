@@ -1,0 +1,19 @@
+{
+  "url": "https://www.choroc.com/new/goods/WG024490",
+  "queries": [
+    {
+      "text": "부모님 선물용 홍삼 스틱 3만원대 추천해줘",
+      "search_terms": "홍삼 스틱 선물 3만원대",
+      "rationale": "판매가 36,400원, 홍삼 스틱 30포 구성으로 부모님 선물 수요를 가정함",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 2054,
+    "output_tokens": 375,
+    "cost_usd": 0.007858
+  }
+}

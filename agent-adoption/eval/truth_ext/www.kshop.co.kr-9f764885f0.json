@@ -1,0 +1,121 @@
+{
+  "url": "https://www.kshop.co.kr/display/product/8503395",
+  "facts": [
+    {
+      "key": "product_name",
+      "label": "상품명",
+      "value": "자세교정특허★신미사 여성 바로워크 운동화 1종",
+      "category": "name",
+      "question": "이 상품의 정확한 상품명은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "sale_price",
+      "label": "판매가",
+      "value": "139,000원",
+      "category": "price",
+      "question": "이 운동화의 판매가는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "shipping_fee",
+      "label": "배송비",
+      "value": "무료배송",
+      "category": "shipping",
+      "question": "이 상품의 배송비는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "courier",
+      "label": "택배사",
+      "value": "CJ 대한통운",
+      "category": "shipping",
+      "question": "이 상품은 어느 택배사로 배송되나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "interest_free_installment",
+      "label": "무이자할부",
+      "value": "최대 6개월",
+      "category": "price",
+      "question": "이 상품은 무이자할부를 최대 몇 개월까지 할 수 있나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "min_size",
+      "label": "최소 사이즈",
+      "value": "230mm",
+      "category": "option",
+      "question": "이 운동화의 가장 작은 사이즈는 몇 mm인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "max_size",
+      "label": "최대 사이즈",
+      "value": "250mm",
+      "category": "option",
+      "question": "이 운동화의 가장 큰 사이즈는 몇 mm인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "size_interval",
+      "label": "사이즈 단위",
+      "value": "5mm",
+      "category": "option",
+      "question": "이 운동화의 사이즈는 몇 mm 단위로 나오나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "heel_height",
+      "label": "굽높이",
+      "value": "4.5cm",
+      "category": "spec",
+      "question": "이 운동화의 굽높이는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "upper_lining_material",
+      "label": "겉감·안감 소재",
+      "value": "폴리에스터",
+      "category": "spec",
+      "question": "이 운동화의 겉감과 안감은 어떤 소재인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "outsole_material",
+      "label": "아웃솔 소재",
+      "value": "EVA, NR+SBR",
+      "category": "spec",
+      "question": "이 운동화의 아웃솔은 어떤 소재로 만들어졌나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "midsole_structure",
+      "label": "미드솔 구조",
+      "value": "2중 미드솔",
+      "category": "spec",
+      "question": "이 운동화의 미드솔은 어떤 구조인가요?",
+      "from_image": false,
+      "reviewed": false
+    }
+  ],
+  "extractor_model": "claude-opus-5-5",
+  "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "input_tokens": 10662,
+    "output_tokens": 1112,
+    "cost_usd": 0.064888
+  }
+}

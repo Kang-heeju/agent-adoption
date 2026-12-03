@@ -1,0 +1,19 @@
+{
+  "url": "https://indiepub.kr/product/detail.html?product_no=10264",
+  "queries": [
+    {
+      "text": "2만원 이하 좀비 소재 로맨스 소설책 추천해줘",
+      "search_terms": "좀비 로맨스 소설 2만원 이하",
+      "rationale": "제목의 좀비·러브 키워드, 분야 소설, 판매가 18,000원을 바탕으로 만듦",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1998,
+    "output_tokens": 372,
+    "cost_usd": 0.007716
+  }
+}

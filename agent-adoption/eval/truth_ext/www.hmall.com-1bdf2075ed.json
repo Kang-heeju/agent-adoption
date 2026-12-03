@@ -1,0 +1,85 @@
+{
+  "url": "https://www.hmall.com/md/pda/itemPtc?slitmCd=2257928249",
+  "facts": [
+    {
+      "key": "product_name",
+      "label": "상품명",
+      "value": "[한일의료기] 헤링본 차콜 전기장판 소형",
+      "category": "name",
+      "question": "이 상품의 정확한 상품명은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "brand",
+      "label": "브랜드",
+      "value": "한일의료기",
+      "category": "name",
+      "question": "이 전기장판은 어느 브랜드 제품인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "sale_price",
+      "label": "판매가",
+      "value": "155,130원",
+      "category": "price",
+      "question": "이 상품의 할인 적용 판매가는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "list_price",
+      "label": "정가",
+      "value": "166,800원",
+      "category": "price",
+      "question": "이 상품의 할인 전 원래 가격은 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "discount_rate",
+      "label": "할인율",
+      "value": "7%",
+      "category": "price",
+      "question": "이 상품의 판매가에는 몇 퍼센트 할인이 적용되어 있나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "shipping_fee",
+      "label": "배송비",
+      "value": "무료배송",
+      "category": "shipping",
+      "question": "이 상품의 배송비는 얼마인가요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "courier",
+      "label": "택배사",
+      "value": "롯데택배",
+      "category": "shipping",
+      "question": "이 상품은 어느 택배사로 배송되나요?",
+      "from_image": false,
+      "reviewed": false
+    },
+    {
+      "key": "size",
+      "label": "크기",
+      "value": "소형",
+      "category": "spec",
+      "question": "이 전기장판의 크기 구분은 무엇인가요?",
+      "from_image": false,
+      "reviewed": false
+    }
+  ],
+  "extractor_model": "claude-opus-5-5",
+  "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "input_tokens": 5631,
+    "output_tokens": 667,
+    "cost_usd": 0.035864
+  }
+}

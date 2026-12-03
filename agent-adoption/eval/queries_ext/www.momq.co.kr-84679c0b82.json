@@ -1,0 +1,19 @@
+{
+  "url": "https://www.momq.co.kr/shop/32881",
+  "queries": [
+    {
+      "text": "3만원대 대용량 보습크림 1+1 추천해줘",
+      "search_terms": "대용량 보습크림 1+1 3만원대",
+      "rationale": "판매가 36,880원, 1+1 구성, 500g 대용량, 보습 크림 카테고리 기반",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 1894,
+    "output_tokens": 349,
+    "cost_usd": 0.007278
+  }
+}

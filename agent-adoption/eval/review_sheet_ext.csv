@@ -1,0 +1,345 @@
+﻿페이지 번호,항목,자동 추출 값,실제 값,일치(O/X),비고,URL,key,질문
+1,상품명,고른계란 난각번호 1번 무항생제 유정란 대란 40구(20구*2세트),,,,https://www.gsshop.com/prd/prd.gs?prdid=1135059611,product_name,이 상품의 정확한 상품명은 무엇인가요?
+1,판매가,"19,900원",,,,https://www.gsshop.com/prd/prd.gs?prdid=1135059611,sale_price,이 상품의 할인 적용된 판매가는 얼마인가요?
+1,기본가,"22,500원",,,,https://www.gsshop.com/prd/prd.gs?prdid=1135059611,list_price,이 상품의 할인 전 기본가는 얼마인가요?
+1,할인율,12%,,,,https://www.gsshop.com/prd/prd.gs?prdid=1135059611,discount_rate,이 상품의 할인율은 몇 퍼센트인가요?
+1,배송비,무료배송,,,,https://www.gsshop.com/prd/prd.gs?prdid=1135059611,shipping_fee,이 상품의 배송비는 얼마인가요?
+1,택배사,CJ대한통운,,,,https://www.gsshop.com/prd/prd.gs?prdid=1135059611,courier,이 상품은 어느 택배사로 배송되나요?
+1,구성,40구(20구*2세트),,,,https://www.gsshop.com/prd/prd.gs?prdid=1135059611,egg_count,이 상품은 계란 몇 구로 구성되어 있나요?
+1,난각번호,1번,,,,https://www.gsshop.com/prd/prd.gs?prdid=1135059611,shell_number,이 계란의 난각번호는 몇 번인가요?
+1,크기,대란,,,,https://www.gsshop.com/prd/prd.gs?prdid=1135059611,egg_size,이 계란의 크기 등급은 무엇인가요?
+1,브랜드,고른계란,,,,https://www.gsshop.com/prd/prd.gs?prdid=1135059611,brand,이 계란의 브랜드는 무엇인가요?
+2,상품명,26FW 메리노울100 V넥 풀오버 + 워머 세트,,,,https://item.cjonstyle.com/nfront/item/2093843077,product_name,이 상품의 상품명은 무엇인가요?
+2,판매가격,"84,920원",,,,https://item.cjonstyle.com/nfront/item/2093843077,sale_price,이 상품의 할인 적용 판매가는 얼마인가요?
+2,할인전 가격,"99,900원",,,,https://item.cjonstyle.com/nfront/item/2093843077,original_price,이 상품의 할인 전 가격은 얼마인가요?
+2,배송비,무료배송,,,,https://item.cjonstyle.com/nfront/item/2093843077,shipping_fee,이 상품의 배송비는 얼마인가요?
+2,색상,"차콜, 오트밀, 딥브라운, 마젠타퍼플",,,,https://item.cjonstyle.com/nfront/item/2093843077,color_options,이 상품은 어떤 색상 중에서 고를 수 있나요?
+2,치수,"55, 66, 77, 88",,,,https://item.cjonstyle.com/nfront/item/2093843077,size_options,이 상품은 어떤 사이즈로 나오나요?
+2,제품 소재,모 100%,,,,https://item.cjonstyle.com/nfront/item/2093843077,material,이 상품의 소재 혼용률은 어떻게 되나요?
+2,제조국,중국,,,,https://item.cjonstyle.com/nfront/item/2093843077,country_of_origin,이 상품의 제조국은 어디인가요?
+2,제조자,(주) 아네스,,,,https://item.cjonstyle.com/nfront/item/2093843077,manufacturer,이 상품의 제조자는 어디인가요?
+2,총장(55사이즈 기준),58cm,,,이미지에서 읽음,https://item.cjonstyle.com/nfront/item/2093843077,total_length,55사이즈 기준 이 풀오버의 총장은 얼마인가요?
+2,가슴둘레(55사이즈 기준),100cm,,,이미지에서 읽음,https://item.cjonstyle.com/nfront/item/2093843077,chest_circumference,55사이즈 기준 이 풀오버의 가슴둘레는 얼마인가요?
+2,세탁 방법,단독 석유계 드라이클리닝,,,,https://item.cjonstyle.com/nfront/item/2093843077,washing_method,이 상품은 어떻게 세탁해야 하나요?
+3,상품명,[한일의료기] 헤링본 차콜 전기장판 소형,,,,https://www.hmall.com/md/pda/itemPtc?slitmCd=2257928249,product_name,이 상품의 정확한 상품명은 무엇인가요?
+3,브랜드,한일의료기,,,,https://www.hmall.com/md/pda/itemPtc?slitmCd=2257928249,brand,이 전기장판은 어느 브랜드 제품인가요?
+3,판매가,"155,130원",,,,https://www.hmall.com/md/pda/itemPtc?slitmCd=2257928249,sale_price,이 상품의 할인 적용 판매가는 얼마인가요?
+3,정가,"166,800원",,,,https://www.hmall.com/md/pda/itemPtc?slitmCd=2257928249,list_price,이 상품의 할인 전 원래 가격은 얼마인가요?
+3,할인율,7%,,,,https://www.hmall.com/md/pda/itemPtc?slitmCd=2257928249,discount_rate,이 상품의 판매가에는 몇 퍼센트 할인이 적용되어 있나요?
+3,배송비,무료배송,,,,https://www.hmall.com/md/pda/itemPtc?slitmCd=2257928249,shipping_fee,이 상품의 배송비는 얼마인가요?
+3,택배사,롯데택배,,,,https://www.hmall.com/md/pda/itemPtc?slitmCd=2257928249,courier,이 상품은 어느 택배사로 배송되나요?
+3,크기,소형,,,,https://www.hmall.com/md/pda/itemPtc?slitmCd=2257928249,size,이 전기장판의 크기 구분은 무엇인가요?
+4,상품명,Blueprint 3 (WB+BIGBOX),,,,https://www.ypbooks.co.kr/books/202611092914586091,product_name,이 상품의 정확한 도서명은 무엇인가요?
+4,판매가,"7,200원",,,,https://www.ypbooks.co.kr/books/202611092914586091,sale_price,이 책의 할인 적용 판매가는 얼마인가요?
+4,정가,"8,000원",,,,https://www.ypbooks.co.kr/books/202611092914586091,list_price,이 책의 할인 전 정가는 얼마인가요?
+4,할인율,10%,,,,https://www.ypbooks.co.kr/books/202611092914586091,discount_rate,이 책은 정가에서 몇 퍼센트 할인되나요?
+4,배송비,"2,500원",,,,https://www.ypbooks.co.kr/books/202611092914586091,shipping_fee,이 책의 국내 배송비는 얼마인가요?
+4,저자,편집부,,,,https://www.ypbooks.co.kr/books/202611092914586091,author,페이지에 표시된 이 책의 저자는 누구인가요?
+4,출판사,COMPASS PUBLISHING,,,,https://www.ypbooks.co.kr/books/202611092914586091,publisher,이 책의 출판사는 어디인가요?
+4,출간일,2018년 07월 01일,,,,https://www.ypbooks.co.kr/books/202611092914586091,publication_date,이 책은 언제 출간되었나요?
+4,ISBN,9781613529270,,,,https://www.ypbooks.co.kr/books/202611092914586091,isbn,이 책의 ISBN-13 번호는 무엇인가요?
+4,쪽수,72쪽,,,,https://www.ypbooks.co.kr/books/202611092914586091,page_count,이 책은 몇 쪽인가요?
+4,제품구성,단행본,,,,https://www.ypbooks.co.kr/books/202611092914586091,product_composition,이 상품의 제품구성은 무엇인가요?
+4,레벨,A2 Pre-Intermediate,,,이미지에서 읽음,https://www.ypbooks.co.kr/books/202611092914586091,level,표지에 표시된 이 교재의 난이도 레벨은 무엇인가요?
+5,상품명,Newtone 5단 멀티기타스탠드 ZSJ-75,,,,https://www.freebud.co.kr/products/43625,product_name,이 상품의 상품명은 무엇인가요?
+5,판매가,"26,800원",,,,https://www.freebud.co.kr/products/43625,sale_price,이 상품의 할인 적용 판매가는 얼마인가요?
+5,정가,"51,000원",,,,https://www.freebud.co.kr/products/43625,original_price,이 상품의 할인 전 정가는 얼마인가요?
+5,할인율,47%,,,,https://www.freebud.co.kr/products/43625,discount_rate,이 상품의 할인율은 몇 퍼센트인가요?
+5,배송비,"3,000원",,,,https://www.freebud.co.kr/products/43625,shipping_fee,이 상품의 기본 배송비는 얼마인가요?
+5,무료배송 기준 금액,"25,000원",,,,https://www.freebud.co.kr/products/43625,free_shipping_threshold,얼마 이상 구매하면 무료배송이 되나요?
+5,배송기간,결제 후 1~3영업일,,,,https://www.freebud.co.kr/products/43625,shipping_period,결제 후 배송까지 기간은 얼마나 걸리나요?
+5,브랜드,Newtone,,,,https://www.freebud.co.kr/products/43625,brand,이 기타스탠드의 브랜드는 무엇인가요?
+5,모델명,ZSJ-75,,,,https://www.freebud.co.kr/products/43625,model_name,이 기타스탠드의 모델명은 무엇인가요?
+5,거치 가능 대수,5대,,,,https://www.freebud.co.kr/products/43625,guitar_capacity,이 스탠드에는 기타를 총 몇 대까지 거치할 수 있나요?
+5,A/S 기간,구입일로부터 1년,,,,https://www.freebud.co.kr/products/43625,as_period,이 상품의 A/S 기간은 얼마인가요?
+6,상품명,흡수혁명 배변패드 소형 50매,,,,https://dogpre.com/product/26150,product_name,이 상품의 정확한 상품명은 무엇인가요?
+6,나의 할인가,"12,900원",,,,https://dogpre.com/product/26150,sale_price,이 배변패드의 할인 적용된 실제 판매가는 얼마인가요?
+6,판매가,"17,800원",,,,https://dogpre.com/product/26150,list_price,이 배변패드의 할인 전 정가는 얼마인가요?
+6,할인율,28%,,,,https://dogpre.com/product/26150,discount_rate,이 배변패드의 할인율은 몇 퍼센트인가요?
+6,즉시할인,"-4,900원",,,,https://dogpre.com/product/26150,instant_discount,이 상품에 적용되는 즉시할인 금액은 얼마인가요?
+6,3개 구매 가격,"34,900원",,,,https://dogpre.com/product/26150,bundle_3_price,이 배변패드를 3개 묶음으로 구매하면 총 얼마인가요?
+6,3개 구매 시 1개당 가격,"11,633원",,,,https://dogpre.com/product/26150,bundle_3_unit_price,3개 구매 옵션을 선택하면 1개당 가격은 얼마인가요?
+6,무료배송 기준 금액,"30,000원",,,,https://dogpre.com/product/26150,free_shipping_threshold,이 상품은 얼마 이상 구매하면 무료배송이 되나요?
+6,제주 추가 배송비,"3,000원",,,,https://dogpre.com/product/26150,jeju_extra_shipping,제주 지역으로 배송받을 때 추가되는 배송비는 얼마인가요?
+6,도서산간 추가 배송비,"5,000원",,,,https://dogpre.com/product/26150,remote_area_extra_shipping,도서산간 지역으로 배송받을 때 추가되는 배송비는 얼마인가요?
+6,원산지,한국,,,,https://dogpre.com/product/26150,country_of_origin,이 배변패드의 원산지는 어디인가요?
+6,향,베이비 파우더향,,,,https://dogpre.com/product/26150,scent,이 배변패드에는 어떤 향이 나나요?
+7,제품명,6년근정성홍삼녹용스틱(10gx30포),,,,https://www.choroc.com/new/goods/WG024490,product_name,이 상품의 정확한 상품명은 무엇인가요?
+7,판매가,"36,400원",,,,https://www.choroc.com/new/goods/WG024490,sale_price,이 상품의 할인 적용 판매가는 얼마인가요?
+7,정가,"52,000원",,,,https://www.choroc.com/new/goods/WG024490,original_price,이 상품의 할인 전 정가는 얼마인가요?
+7,할인율,30%,,,,https://www.choroc.com/new/goods/WG024490,discount_rate,이 상품의 할인율은 몇 퍼센트인가요?
+7,배송비,"3,000원",,,,https://www.choroc.com/new/goods/WG024490,shipping_fee,무료배송 기준 미만으로 주문할 때 배송비는 얼마인가요?
+7,무료배송 기준 금액,"40,000원",,,,https://www.choroc.com/new/goods/WG024490,free_shipping_threshold,얼마 이상 구매하면 무료배송이 되나요?
+7,"포장단위별 내용물의 용량(중량), 수량",10g*30포,,,,https://www.choroc.com/new/goods/WG024490,package_quantity,이 상품의 포장 단위별 용량과 수량은 어떻게 되나요?
+7,식품의 유형,기타가공품(살균제품),,,,https://www.choroc.com/new/goods/WG024490,food_type,이 상품의 식품 유형은 무엇인가요?
+7,생산자 및 소재지,㈜그린바이오 / 경기도 이천시,,,,https://www.choroc.com/new/goods/WG024490,manufacturer,이 상품의 생산자와 소재지는 어디인가요?
+7,소비기한,제조(포장)일로부터 730일,,,,https://www.choroc.com/new/goods/WG024490,shelf_life,이 상품의 소비기한은 제조일로부터 며칠인가요?
+7,1포(10g)당 열량,20 kcal,,,이미지에서 읽음,https://www.choroc.com/new/goods/WG024490,calories_per_stick,이 상품 1포당 열량은 얼마인가요?
+7,홍삼추출액 함량,20%,,,이미지에서 읽음,https://www.choroc.com/new/goods/WG024490,red_ginseng_extract_content,이 상품에 들어간 홍삼추출액의 함량은 몇 퍼센트인가요?
+8,상품명,클린트 어반 매거진랙 수납장 80cm 서랍형,,,,https://store.hanssem.com/goods/822928,product_name,이 상품의 이름은 무엇인가요?
+8,브랜드,한샘,,,,https://store.hanssem.com/goods/822928,brand,이 상품의 브랜드는 어디인가요?
+8,판매가,"215,000원",,,,https://store.hanssem.com/goods/822928,sale_price,이 상품의 할인된 판매가는 얼마인가요?
+8,정가,"255,000원",,,,https://store.hanssem.com/goods/822928,original_price,이 상품의 할인 전 정가는 얼마인가요?
+8,할인율,16%,,,,https://store.hanssem.com/goods/822928,discount_rate,이 상품의 할인율은 몇 퍼센트인가요?
+8,배송비,무료,,,,https://store.hanssem.com/goods/822928,shipping_fee,이 상품의 배송비는 얼마인가요?
+8,배송 방법,한샘배송,,,,https://store.hanssem.com/goods/822928,shipping_method,이 상품은 어떤 배송 방법으로 배송되나요?
+8,제주특별자치도 추가 배송비,"15,000원",,,,https://store.hanssem.com/goods/822928,jeju_extra_shipping_fee,제주특별자치도로 배송할 때 1개당 추가 배송비는 얼마인가요?
+8,수납장 타입,"서랍형, 북진열대형",,,,https://store.hanssem.com/goods/822928,type_options,이 매거진랙 수납장 80cm는 어떤 타입 중에서 고를 수 있나요?
+8,너비,80cm,,,,https://store.hanssem.com/goods/822928,width,이 수납장의 가로 너비는 얼마인가요?
+9,상품명,퓨어 소이빈 클렌징 오일 200ml,,,,https://www.manyo.co.kr/goods/goods_view.php?goodsNo=1000000397,product_name,이 상품의 이름은 무엇인가요?
+9,판매가,"20,000원",,,,https://www.manyo.co.kr/goods/goods_view.php?goodsNo=1000000397,sale_price,이 상품의 할인 적용된 판매가는 얼마인가요?
+9,정가,"25,000원",,,,https://www.manyo.co.kr/goods/goods_view.php?goodsNo=1000000397,original_price,이 상품의 할인 전 정가는 얼마인가요?
+9,할인율,20%,,,,https://www.manyo.co.kr/goods/goods_view.php?goodsNo=1000000397,discount_rate,이 상품의 할인율은 몇 퍼센트인가요?
+9,용량,200ml,,,,https://www.manyo.co.kr/goods/goods_view.php?goodsNo=1000000397,volume,이 클렌징 오일의 용량은 얼마인가요?
+9,돌콩오일 함량,"670,000ppm",,,이미지에서 읽음,https://www.manyo.co.kr/goods/goods_view.php?goodsNo=1000000397,soybean_oil_content,이 제품에 함유된 돌콩오일 함량은 얼마인가요?
+9,소이빈 함유 식물성 오일 비율,87%,,,이미지에서 읽음,https://www.manyo.co.kr/goods/goods_view.php?goodsNo=1000000397,plant_oil_ratio,이 제품의 소이빈 함유 식물성 오일 비율은 몇 퍼센트인가요?
+9,1회 사용 후 블랙헤드 감소,58.1%,,,이미지에서 읽음,https://www.manyo.co.kr/goods/goods_view.php?goodsNo=1000000397,blackhead_reduction,1회 사용 후 깊게 박힌 블랙헤드는 몇 퍼센트 감소했나요?
+9,1회 사용 후 모공 속 피지 감소,57.6%,,,이미지에서 읽음,https://www.manyo.co.kr/goods/goods_view.php?goodsNo=1000000397,sebum_reduction,1회 사용 후 모공 속 피지는 몇 퍼센트 감소했나요?
+9,1회 사용 후 모공 속 노폐물 세정,99%,,,이미지에서 읽음,https://www.manyo.co.kr/goods/goods_view.php?goodsNo=1000000397,pore_waste_cleansing,1회 사용 후 모공 속 노폐물 세정률은 몇 퍼센트인가요?
+9,자극 지수,0.00,,,이미지에서 읽음,https://www.manyo.co.kr/goods/goods_view.php?goodsNo=1000000397,irritation_index,저자극 테스트 결과 이 제품의 자극 지수는 얼마인가요?
+10,상품명,(재입고)여성 에어써밋 초경량 다운 자켓,,,,https://www.nplus.co.kr/product/view.asp?pno=48585,product_name,이 상품의 이름은 무엇인가요?
+10,판매가,"319,000원",,,,https://www.nplus.co.kr/product/view.asp?pno=48585,sale_price,이 상품의 판매가는 얼마인가요?
+10,무료배송 기준 금액,3만원,,,,https://www.nplus.co.kr/product/view.asp?pno=48585,free_shipping_threshold,얼마 이상 구매하면 무료 배송이 되나요?
+10,사이즈 선택,"085, 090, 095, 100",,,,https://www.nplus.co.kr/product/view.asp?pno=48585,size_options,이 자켓에서 선택할 수 있는 사이즈는 무엇인가요?
+10,STYLE NO.,7M82010_L22,,,,https://www.nplus.co.kr/product/view.asp?pno=48585,style_no,이 상품의 스타일 번호는 무엇인가요?
+10,소재,초경량 나일론 10D RIP,,,,https://www.nplus.co.kr/product/view.asp?pno=48585,outer_fabric,이 자켓의 겉감에는 어떤 소재가 적용되었나요?
+10,충전재,유러피안 구스 다운 90:10,,,,https://www.nplus.co.kr/product/view.asp?pno=48585,down_ratio,이 자켓에는 어떤 충전재가 어떤 비율로 들어가나요?
+10,다운 충전량(여성 90호 기준),95g,,,,https://www.nplus.co.kr/product/view.asp?pno=48585,down_weight,여성 90호 기준 이 자켓의 다운 충전량은 몇 g인가요?
+10,안감,GRAPHENE,,,,https://www.nplus.co.kr/product/view.asp?pno=48585,lining,이 자켓에 적용된 기능성 안감은 무엇인가요?
+10,브랜드,NEPA,,,,https://www.nplus.co.kr/product/view.asp?pno=48585,brand,이 상품의 브랜드는 무엇인가요?
+11,상품명,퓨토 로션 200ml,,,,https://www.agabangmall.com/product/detail.html?product_no=52399,product_name,이 상품의 이름은 무엇인가요?
+11,판매가,"17,280원",,,,https://www.agabangmall.com/product/detail.html?product_no=52399,sale_price,이 상품의 할인 적용된 판매가는 얼마인가요?
+11,정가,"28,800원",,,,https://www.agabangmall.com/product/detail.html?product_no=52399,original_price,이 상품의 할인 전 정가는 얼마인가요?
+11,할인율,40%,,,,https://www.agabangmall.com/product/detail.html?product_no=52399,discount_rate,이 상품의 할인율은 몇 퍼센트인가요?
+11,배송비,"3,000원",,,,https://www.agabangmall.com/product/detail.html?product_no=52399,shipping_fee,이 상품의 기본 배송비는 얼마인가요?
+11,무료배송 기준 금액,"30,000원",,,,https://www.agabangmall.com/product/detail.html?product_no=52399,free_shipping_threshold,얼마 이상 구매하면 무료배송이 되나요?
+11,모델,71T088003,,,,https://www.agabangmall.com/product/detail.html?product_no=52399,model_number,이 상품의 모델 번호는 무엇인가요?
+11,브랜드,퓨토 시크릿,,,,https://www.agabangmall.com/product/detail.html?product_no=52399,brand,이 상품의 브랜드는 무엇인가요?
+11,용량,200ml,,,,https://www.agabangmall.com/product/detail.html?product_no=52399,volume,이 로션의 용량은 얼마인가요?
+11,보습 지속력,48시간,,,이미지에서 읽음,https://www.agabangmall.com/product/detail.html?product_no=52399,moisture_duration,이 로션의 보습 지속 시간은 얼마인가요?
+11,알레르기 유발 의심 성분 불검출,26종,,,이미지에서 읽음,https://www.agabangmall.com/product/detail.html?product_no=52399,allergen_test,알레르기 유발 의심 성분 몇 종에서 불검출 결과를 받았나요?
+11,특허 진정 허브수,NHEB-05™,,,이미지에서 읽음,https://www.agabangmall.com/product/detail.html?product_no=52399,patented_ingredient,이 로션에 담긴 특허 진정 허브수의 이름은 무엇인가요?
+12,상품명,불스원샷 시그니처 딥클린 500ml,,,,https://www.bullsonemall.com/store/product.detail.oz?pdtIdx=7455,product_name,이 상품의 이름은 무엇인가요?
+12,판매가,"36,900원",,,,https://www.bullsonemall.com/store/product.detail.oz?pdtIdx=7455,sale_price,이 상품의 할인 적용 판매가는 얼마인가요?
+12,정상가,"89,800원",,,,https://www.bullsonemall.com/store/product.detail.oz?pdtIdx=7455,list_price,이 상품의 할인 전 정상가는 얼마인가요?
+12,할인율,59%,,,,https://www.bullsonemall.com/store/product.detail.oz?pdtIdx=7455,discount_rate,이 상품의 할인율은 몇 %인가요?
+12,배송비,무료배송,,,,https://www.bullsonemall.com/store/product.detail.oz?pdtIdx=7455,shipping_fee,이 상품의 배송비는 얼마인가요?
+12,무료배송 기준 금액,"30,000원",,,,https://www.bullsonemall.com/store/product.detail.oz?pdtIdx=7455,free_shipping_threshold,얼마 이상 구매하면 무료배송이 되나요?
+12,제주 추가 배송비,"3,000원",,,,https://www.bullsonemall.com/store/product.detail.oz?pdtIdx=7455,jeju_extra_shipping,제주 지역 배송 시 추가 배송비는 얼마인가요?
+12,택배사,CJ대한통운,,,,https://www.bullsonemall.com/store/product.detail.oz?pdtIdx=7455,courier,이 상품은 어느 택배사로 배송되나요?
+12,크기,500 mL,,,,https://www.bullsonemall.com/store/product.detail.oz?pdtIdx=7455,capacity,이 상품의 용량은 얼마인가요?
+12,적용차종,"경유차용(Diesel), 휘발유차용(Gasoline)",,,,https://www.bullsonemall.com/store/product.detail.oz?pdtIdx=7455,applicable_vehicle,이 상품을 사용할 수 있는 차종(연료)은 무엇인가요?
+12,제조자,(주)불스원,,,,https://www.bullsonemall.com/store/product.detail.oz?pdtIdx=7455,manufacturer,이 상품의 제조자는 어디인가요?
+12,제조국,대한민국,,,,https://www.bullsonemall.com/store/product.detail.oz?pdtIdx=7455,country_of_origin,이 상품의 제조국은 어디인가요?
+13,상품명,천광수산 제철 통영 생굴1kg(실중량800g내외),,,,https://www.nonghyupmall.com/BC14010R/viewDetail.nh?wrsC=4039577555,product_name,이 상품의 정확한 상품명은 무엇인가요?
+13,할인가,"19,500원",,,,https://www.nonghyupmall.com/BC14010R/viewDetail.nh?wrsC=4039577555,sale_price,이 상품의 할인가는 얼마인가요?
+13,정가,"20,500원",,,,https://www.nonghyupmall.com/BC14010R/viewDetail.nh?wrsC=4039577555,list_price,이 상품의 할인 전 정가는 얼마인가요?
+13,배송비,무료,,,,https://www.nonghyupmall.com/BC14010R/viewDetail.nh?wrsC=4039577555,shipping_fee,이 상품의 배송비는 얼마인가요?
+13,제주지역 추가운송비,"4,000원",,,,https://www.nonghyupmall.com/BC14010R/viewDetail.nh?wrsC=4039577555,jeju_extra_shipping_fee,제주지역으로 배송할 때 추가운송비는 얼마인가요?
+13,규격정보,1kg(실중량800g내외),,,,https://www.nonghyupmall.com/BC14010R/viewDetail.nh?wrsC=4039577555,spec,이 생굴의 규격(중량)은 어떻게 되나요?
+13,생산자,천광수산,,,,https://www.nonghyupmall.com/BC14010R/viewDetail.nh?wrsC=4039577555,producer,이 상품의 생산자는 누구인가요?
+13,원산지,국내산,,,,https://www.nonghyupmall.com/BC14010R/viewDetail.nh?wrsC=4039577555,origin,상품정보제공고시에 표기된 이 굴의 원산지는 어디인가요?
+13,보관방법,냉장보관 또는 냉동보관,,,,https://www.nonghyupmall.com/BC14010R/viewDetail.nh?wrsC=4039577555,storage_method,이 상품은 어떻게 보관해야 하나요?
+13,수분 감량,약 10~20%,,,이미지에서 읽음,https://www.nonghyupmall.com/BC14010R/viewDetail.nh?wrsC=4039577555,moisture_loss,배송 중 발생할 수 있는 수분 감량은 어느 정도인가요?
+13,최대 포장 가능 중량,10kg,,,,https://www.nonghyupmall.com/BC14010R/viewDetail.nh?wrsC=4039577555,max_packaging,한 번에 최대 몇 kg까지 포장이 가능한가요?
+14,상품명,에르노 퀼팅 후드 숏 패딩 재킷 PI001390U12918 9300,,,,https://www.skstoa.com/display/goods/68588122,product_name,이 상품의 상품명은 무엇인가요?
+14,판매가,"764,520원",,,,https://www.skstoa.com/display/goods/68588122,sale_price,이 상품의 할인 적용 판매가는 얼마인가요?
+14,정가,"831,000원",,,,https://www.skstoa.com/display/goods/68588122,list_price,이 상품의 할인 전 정가는 얼마인가요?
+14,할인율,8%,,,,https://www.skstoa.com/display/goods/68588122,discount_rate,이 상품의 할인율은 몇 퍼센트인가요?
+14,배송비,무료,,,,https://www.skstoa.com/display/goods/68588122,shipping_fee,이 상품의 배송비는 얼마인가요?
+14,모델,PI001390U12918 9300,,,,https://www.skstoa.com/display/goods/68588122,model_number,이 상품의 모델명은 무엇인가요?
+14,제품 소재,100% 폴리에스터,,,,https://www.skstoa.com/display/goods/68588122,material,이 재킷의 소재는 무엇인가요?
+14,색상,BLACK,,,,https://www.skstoa.com/display/goods/68588122,color,이 재킷의 색상은 무엇인가요?
+14,제조국,아르메니아,,,,https://www.skstoa.com/display/goods/68588122,country_of_origin,이 상품의 제조국은 어디인가요?
+14,시즌,2026FW,,,이미지에서 읽음,https://www.skstoa.com/display/goods/68588122,season,이 상품은 어느 시즌 제품인가요?
+14,성별,남성,,,,https://www.skstoa.com/display/goods/68588122,gender,이 재킷은 어떤 성별용 제품인가요?
+14,반품배송비,10만원,,,이미지에서 읽음,https://www.skstoa.com/display/goods/68588122,return_shipping_fee,이 상품을 반품할 때 반품배송비는 얼마인가요?
+15,상품명,데스크탑 미니타워 V501MV-05210H040W,,,,https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1373334,product_name,이 상품의 상품명은 무엇인가요?
+15,판매가,"800,000원",,,,https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1373334,sale_price,이 상품의 판매가는 얼마인가요?
+15,정가,"1,399,000",,,,https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1373334,list_price,할인 전 원래 가격은 얼마인가요?
+15,할인율,42%,,,,https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1373334,discount_rate,이 상품의 할인율은 몇 %인가요?
+15,배송비,무료배송,,,,https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1373334,shipping_fee,이 상품의 배송비는 얼마인가요?
+15,프로세서,Intel Core 5 210H,,,이미지에서 읽음,https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1373334,cpu,이 PC에 탑재된 CPU는 무엇인가요?
+15,메모리,8GB DDR5 RAM,,,이미지에서 읽음,https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1373334,memory,이 PC의 기본 메모리 사양은 무엇인가요?
+15,저장장치,512GB SSD,,,,https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1373334,storage,이 PC의 기본 저장장치 용량은 얼마인가요?
+15,운영체제,Windows 11 Home,,,,https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1373334,os,이 PC에 설치된 운영체제는 무엇인가요?
+15,저소음,<38dB,,,이미지에서 읽음,https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1373334,noise_level,퍼포먼스 모드 작동 시 소음 수준은 얼마인가요?
+15,최대 메모리 확장,64GB DDR5 RAM,,,이미지에서 읽음,https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1373334,max_memory,이 PC의 메모리는 최대 얼마까지 확장할 수 있나요?
+15,제조국,싱가포르or중국,,,,https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1373334,manufacture_country,이 상품의 제조국은 어디인가요?
+16,제목,러브 좀비 버스터즈,,,,https://indiepub.kr/product/detail.html?product_no=10264,product_name,이 책의 제목은 무엇인가요?
+16,판매가,"18,000원",,,,https://indiepub.kr/product/detail.html?product_no=10264,sale_price,이 책의 판매가는 얼마인가요?
+16,배송비,"3,000원",,,,https://indiepub.kr/product/detail.html?product_no=10264,shipping_fee,이 상품의 기본 배송비는 얼마인가요?
+16,무료배송 기준 금액,"50,000원",,,,https://indiepub.kr/product/detail.html?product_no=10264,free_shipping_threshold,얼마 이상 구매하면 배송비가 무료인가요?
+16,지은이,"이서영, 삽화가(그림작가) : 이수현",,,,https://indiepub.kr/product/detail.html?product_no=10264,author,이 책의 지은이는 누구인가요?
+16,출판사,주식회사 그린트리,,,,https://indiepub.kr/product/detail.html?product_no=10264,publisher,이 책의 출판사는 어디인가요?
+16,출간일,2026-11-30,,,,https://indiepub.kr/product/detail.html?product_no=10264,publication_date,이 책의 출간일은 언제인가요?
+16,쪽수,156p,,,,https://indiepub.kr/product/detail.html?product_no=10264,page_count,이 책은 몇 쪽인가요?
+16,크기,148*210 (mm),,,,https://indiepub.kr/product/detail.html?product_no=10264,size,이 책의 판형 크기는 어떻게 되나요?
+16,제본,사철제본,,,,https://indiepub.kr/product/detail.html?product_no=10264,binding,이 책은 어떤 방식으로 제본되었나요?
+16,ISBN,9791122215007,,,,https://indiepub.kr/product/detail.html?product_no=10264,isbn,이 책의 ISBN은 무엇인가요?
+16,분야,소설,,,,https://indiepub.kr/product/detail.html?product_no=10264,genre,이 책의 분야는 무엇인가요?
+17,상품명,베이스 돔 420,,,,https://www.kovea.co.kr/product/detail.html?product_no=3268,product_name,이 상품의 이름은 무엇인가요?
+17,판매가,"450,000원",,,,https://www.kovea.co.kr/product/detail.html?product_no=3268,sale_price,이 상품의 판매가는 얼마인가요?
+17,정가,"563,000원",,,,https://www.kovea.co.kr/product/detail.html?product_no=3268,original_price,이 상품의 할인 전 정가는 얼마인가요?
+17,배송비,"3,000원",,,,https://www.kovea.co.kr/product/detail.html?product_no=3268,shipping_fee,이 상품의 기본 배송비는 얼마인가요?
+17,무료배송 기준 금액,"50,000원",,,,https://www.kovea.co.kr/product/detail.html?product_no=3268,free_shipping_threshold,얼마 이상 구매하면 무료배송이 되나요?
+17,모델명,KEC29TD-02,,,이미지에서 읽음,https://www.kovea.co.kr/product/detail.html?product_no=3268,model_name,이 텐트의 모델명은 무엇인가요?
+17,색상,Sand,,,이미지에서 읽음,https://www.kovea.co.kr/product/detail.html?product_no=3268,color,이 텐트의 색상은 무엇인가요?
+17,본체 규격,420×250×180cm,,,이미지에서 읽음,https://www.kovea.co.kr/product/detail.html?product_no=3268,body_size,설치 시 텐트 본체의 크기는 어떻게 되나요?
+17,이너텐트 규격,220×240×170cm,,,이미지에서 읽음,https://www.kovea.co.kr/product/detail.html?product_no=3268,inner_tent_size,설치 시 이너텐트의 크기는 어떻게 되나요?
+17,중량,12kg,,,이미지에서 읽음,https://www.kovea.co.kr/product/detail.html?product_no=3268,weight,이 텐트의 중량은 얼마인가요?
+17,수용인원,4인용,,,이미지에서 읽음,https://www.kovea.co.kr/product/detail.html?product_no=3268,capacity,이 텐트는 몇 인용인가요?
+17,원산지,Made in China,,,이미지에서 읽음,https://www.kovea.co.kr/product/detail.html?product_no=3268,country_of_origin,이 텐트의 원산지는 어디인가요?
+18,상품명,핑크 수딩 샴푸,,,,https://pethroom.com/product/detail.html?product_no=878,product_name,이 상품의 이름은 무엇인가요?
+18,일반할인가,"24,900원",,,,https://pethroom.com/product/detail.html?product_no=878,sale_price,이 샴푸의 할인 적용 판매가는 얼마인가요?
+18,정가,"29,900원",,,,https://pethroom.com/product/detail.html?product_no=878,list_price,이 샴푸의 할인 전 정가는 얼마인가요?
+18,할인율,17%,,,,https://pethroom.com/product/detail.html?product_no=878,discount_rate,이 샴푸의 일반 할인율은 몇 %인가요?
+18,출고/배송,품고/CJ대한통운,,,,https://pethroom.com/product/detail.html?product_no=878,shipping_carrier,이 상품은 어느 택배사로 배송되나요?
+18,용량,400mL,,,이미지에서 읽음,https://pethroom.com/product/detail.html?product_no=878,volume,이 샴푸 한 병의 용량은 얼마인가요?
+18,사용 대상,강아지·고양이 겸용,,,,https://pethroom.com/product/detail.html?product_no=878,target_pet,이 샴푸는 어떤 반려동물에게 사용할 수 있나요?
+18,공동개발 수의사,윤홍준,,,,https://pethroom.com/product/detail.html?product_no=878,co_developer,이 샴푸를 공동개발한 수의사는 누구인가요?
+18,제품 유형,3-in-1 올인원,,,,https://pethroom.com/product/detail.html?product_no=878,product_type,이 샴푸는 몇 가지 기능을 합친 제품인가요?
+18,제형,세미 젤,,,이미지에서 읽음,https://pethroom.com/product/detail.html?product_no=878,formulation,이 샴푸의 제형은 무엇인가요?
+18,주요 함유 성분,세라마이드 + 판테놀,,,,https://pethroom.com/product/detail.html?product_no=878,key_ingredients,이 샴푸에 함유된 펫 프렌들리 핵심 성분은 무엇인가요?
+19,제품명,아이원 루테인지아잔틴 rTG 오메가3,,,,https://www.agmall.co.kr/goods/goods_view.php?goodsNo=1000003684,product_name,이 상품의 제품명은 무엇인가요?
+19,판매가,"7,900원",,,,https://www.agmall.co.kr/goods/goods_view.php?goodsNo=1000003684,sale_price,이 상품의 할인 적용 판매가는 얼마인가요?
+19,정가,"20,000원",,,,https://www.agmall.co.kr/goods/goods_view.php?goodsNo=1000003684,list_price,이 상품의 할인 전 정가는 얼마인가요?
+19,배송비,무료,,,,https://www.agmall.co.kr/goods/goods_view.php?goodsNo=1000003684,shipping_fee,이 상품의 배송비는 얼마인가요?
+19,구성옵션,3박스 (3개월),,,,https://www.agmall.co.kr/goods/goods_view.php?goodsNo=1000003684,composition_option,이 상품에서 선택할 수 있는 구성옵션은 무엇인가요?
+19,3박스 (3개월) 가격,"42,000원",,,,https://www.agmall.co.kr/goods/goods_view.php?goodsNo=1000003684,option_3box_price,3박스(3개월) 구성옵션의 가격은 얼마인가요?
+19,"포장단위별 용량(중량), 수량",34.56 g(576 mg x 60캡슐),,,,https://www.agmall.co.kr/goods/goods_view.php?goodsNo=1000003684,package_content,이 상품의 포장단위별 용량과 수량은 어떻게 되나요?
+19,1일 섭취량,"2캡슐(1,152 mg)",,,,https://www.agmall.co.kr/goods/goods_view.php?goodsNo=1000003684,daily_intake,이 제품의 1일 섭취량은 얼마인가요?
+19,루테인,16.503 mg,,,,https://www.agmall.co.kr/goods/goods_view.php?goodsNo=1000003684,lutein_content,1일 섭취량당 루테인 함량은 얼마인가요?
+19,총 지아잔틴,3.497 mg,,,,https://www.agmall.co.kr/goods/goods_view.php?goodsNo=1000003684,zeaxanthin_content,1일 섭취량당 총 지아잔틴 함량은 얼마인가요?
+19,EPA와 DHA의 합,600 mg,,,,https://www.agmall.co.kr/goods/goods_view.php?goodsNo=1000003684,epa_dha_content,1일 섭취량당 EPA와 DHA의 합은 얼마인가요?
+19,제조원,㈜노바렉스 2공장,,,,https://www.agmall.co.kr/goods/goods_view.php?goodsNo=1000003684,manufacturer,이 제품의 제조원은 어디인가요?
+20,상품명,빙그리 회전서랍 트롤리 5단,,,,https://marketb.kr/product/detail.html?product_no=32019,product_name,이 상품의 상품명은 무엇인가요?
+20,판매가,"73,900원",,,,https://marketb.kr/product/detail.html?product_no=32019,sale_price,이 상품의 판매가는 얼마인가요?
+20,배송비,"5,000원",,,,https://marketb.kr/product/detail.html?product_no=32019,shipping_fee,이 상품을 1개 주문할 때 배송비는 얼마인가요?
+20,모델코드,31887,,,,https://marketb.kr/product/detail.html?product_no=32019,model_code,이 상품의 모델코드는 무엇인가요?
+20,제조사,마켓비,,,,https://marketb.kr/product/detail.html?product_no=32019,manufacturer,이 상품의 제조사는 어디인가요?
+20,원산지,중국,,,,https://marketb.kr/product/detail.html?product_no=32019,origin,이 상품의 원산지는 어디인가요?
+20,상품코드,P000BVJN,,,,https://marketb.kr/product/detail.html?product_no=32019,product_code,이 상품의 상품코드는 무엇인가요?
+20,제품타입,간편조립제품,,,,https://marketb.kr/product/detail.html?product_no=32019,product_type,이 상품의 제품타입은 무엇인가요?
+20,투명화이트 추가금액,"+35,100원",,,,https://marketb.kr/product/detail.html?product_no=32019,clear_white_surcharge,색상을 투명화이트로 선택하면 추가금액은 얼마인가요?
+20,회전 각도,360도,,,이미지에서 읽음,https://marketb.kr/product/detail.html?product_no=32019,rotation_angle,이 트롤리 서랍은 몇 도까지 회전하나요?
+21,상품명,[NEW] 나이아샷 플러스 아이피엠피 트러블 블랙마스크 기획(5매),,,,https://clubclio.co.kr/shop/goodsView/0000007865,product_name,이 상품의 정확한 상품명은 무엇인가요?
+21,판매가,"7,500원",,,,https://clubclio.co.kr/shop/goodsView/0000007865,sale_price,이 상품의 할인 적용된 판매가는 얼마인가요?
+21,정가,"15,000원",,,,https://clubclio.co.kr/shop/goodsView/0000007865,list_price,이 상품의 할인 전 정가는 얼마인가요?
+21,할인율,50%,,,,https://clubclio.co.kr/shop/goodsView/0000007865,discount_rate,이 상품의 할인율은 몇 퍼센트인가요?
+21,브랜드,더마토리,,,,https://clubclio.co.kr/shop/goodsView/0000007865,brand,이 상품의 브랜드는 어디인가요?
+21,구성 매수,5매,,,,https://clubclio.co.kr/shop/goodsView/0000007865,sheet_count,이 기획 상품에는 마스크가 몇 매 들어 있나요?
+21,중량,25 g,,,이미지에서 읽음,https://clubclio.co.kr/shop/goodsView/0000007865,net_weight,마스크 1매의 내용량(중량)은 얼마인가요?
+21,트러블 진정 시간,8분,,,이미지에서 읽음,https://clubclio.co.kr/shop/goodsView/0000007865,soothing_time,이 블랙마스크는 사용 후 몇 분 만에 트러블 진정 효과를 내나요?
+22,상품명,[고윤정 착장] 플러피 퍼 하이넥 블루종 점퍼,,,,https://www.xexymix.com/shop/shopdetail.html?branduid=2079760,product_name,이 상품의 이름은 무엇인가요?
+22,판매가,"99,900",,,,https://www.xexymix.com/shop/shopdetail.html?branduid=2079760,sale_price,이 점퍼의 할인 적용 판매가는 얼마인가요?
+22,정가,"129,000",,,,https://www.xexymix.com/shop/shopdetail.html?branduid=2079760,original_price,이 점퍼의 할인 전 정가는 얼마인가요?
+22,할인율,22%,,,,https://www.xexymix.com/shop/shopdetail.html?branduid=2079760,discount_rate,이 점퍼의 할인율은 몇 %인가요?
+22,배송비,"2,500원",,,,https://www.xexymix.com/shop/shopdetail.html?branduid=2079760,shipping_fee,무료배송 기준 미만으로 구매할 때 배송비는 얼마인가요?
+22,무료배송 기준 금액,5만원,,,,https://www.xexymix.com/shop/shopdetail.html?branduid=2079760,free_shipping_threshold,실 결제금액 기준 얼마 이상 구매하면 무료배송인가요?
+22,색상,"블랙, 소프트아이보리",,,,https://www.xexymix.com/shop/shopdetail.html?branduid=2079760,color_options,이 점퍼는 어떤 색상 중에서 고를 수 있나요?
+22,품번,XFL4JL1108,,,,https://www.xexymix.com/shop/shopdetail.html?branduid=2079760,product_code,이 점퍼의 상품 코드(품번)는 무엇인가요?
+22,배송방법,우체국 택배,,,,https://www.xexymix.com/shop/shopdetail.html?branduid=2079760,courier,이 상품은 어느 택배사로 배송되나요?
+22,소재,프리미엄 페이크 퍼,,,이미지에서 읽음,https://www.xexymix.com/shop/shopdetail.html?branduid=2079760,material,이 점퍼는 어떤 퍼 소재로 만들어졌나요?
+22,리유저블 부직포 쇼퍼백 가격,"3,500원",,,,https://www.xexymix.com/shop/shopdetail.html?branduid=2079760,add_on_item_price,추가구성상품인 리유저블 부직포 쇼퍼백의 가격은 얼마인가요?
+23,상품명,[1+1] 그린핑거 힘센보습 에센셜 크림 500g,,,,https://www.momq.co.kr/shop/32881,product_name,이 상품의 정확한 상품명은 무엇인가요?
+23,판매가,"36,880원",,,,https://www.momq.co.kr/shop/32881,sale_price,이 상품의 할인 적용된 판매가는 얼마인가요?
+23,정가,"53,600원",,,,https://www.momq.co.kr/shop/32881,list_price,이 상품의 할인 전 정가는 얼마인가요?
+23,할인율,31%,,,,https://www.momq.co.kr/shop/32881,discount_rate,이 상품의 정가 대비 할인율은 몇 %인가요?
+23,배송비,무료 배송,,,,https://www.momq.co.kr/shop/32881,shipping_fee,이 상품의 배송비는 얼마인가요?
+23,브랜드,그린핑거,,,,https://www.momq.co.kr/shop/32881,brand,이 상품의 브랜드는 무엇인가요?
+23,용량,500g,,,,https://www.momq.co.kr/shop/32881,capacity,이 크림 한 통의 용량은 얼마인가요?
+23,구성,1+1,,,,https://www.momq.co.kr/shop/32881,package_composition,이 상품은 어떤 수량 구성으로 판매되나요?
+24,상품명,동원 보성 홍차 아이스티 샤인머스캣 500ML,,,,https://mfront.homeplus.co.kr/item?itemNo=148753323&storeType=HYPER,product_name,이 상품의 상품명은 무엇인가요?
+24,판매가,"2,500원",,,,https://mfront.homeplus.co.kr/item?itemNo=148753323&storeType=HYPER,sale_price,이 상품의 판매가는 얼마인가요?
+24,100ML당 가격,500원,,,,https://mfront.homeplus.co.kr/item?itemNo=148753323&storeType=HYPER,unit_price_100ml,이 상품의 100ML당 가격은 얼마인가요?
+24,매직배송 배송비,"3,000원",,,,https://mfront.homeplus.co.kr/item?itemNo=148753323&storeType=HYPER,shipping_fee,매직배송으로 주문 시 무료배송 기준 미만일 때 배송비는 얼마인가요?
+24,무료배송 기준 금액,4만원,,,,https://mfront.homeplus.co.kr/item?itemNo=148753323&storeType=HYPER,free_shipping_threshold,매직배송 무료배송이 되려면 얼마 이상 주문해야 하나요?
+24,최대 구매가능 수량,12개,,,,https://mfront.homeplus.co.kr/item?itemNo=148753323&storeType=HYPER,max_purchase_qty,이 상품은 한 번에 최대 몇 개까지 구매할 수 있나요?
+24,식품의 유형,액상차,,,,https://mfront.homeplus.co.kr/item?itemNo=148753323&storeType=HYPER,food_type,이 상품의 식품 유형은 무엇인가요?
+24,제조업소,동원시스템즈(주) 횡성공장,,,,https://mfront.homeplus.co.kr/item?itemNo=148753323&storeType=HYPER,manufacturer,이 상품은 어디에서 제조하나요?
+24,열량,0 kcal,,,이미지에서 읽음,https://mfront.homeplus.co.kr/item?itemNo=148753323&storeType=HYPER,calories,이 음료 한 병의 열량은 얼마인가요?
+24,나트륨,60 mg,,,이미지에서 읽음,https://mfront.homeplus.co.kr/item?itemNo=148753323&storeType=HYPER,sodium,이 음료 총 내용량당 나트륨 함량은 얼마인가요?
+24,홍차추출액 함량,99.3 %,,,이미지에서 읽음,https://mfront.homeplus.co.kr/item?itemNo=148753323&storeType=HYPER,black_tea_extract_ratio,이 음료의 원재료 중 홍차추출액 함량은 몇 %인가요?
+24,포장재질 (용기),폴리에틸렌테레프탈레이트,,,이미지에서 읽음,https://mfront.homeplus.co.kr/item?itemNo=148753323&storeType=HYPER,packaging_material,이 음료 용기의 포장재질은 무엇인가요?
+25,상품명,자세교정특허★신미사 여성 바로워크 운동화 1종,,,,https://www.kshop.co.kr/display/product/8503395,product_name,이 상품의 정확한 상품명은 무엇인가요?
+25,판매가,"139,000원",,,,https://www.kshop.co.kr/display/product/8503395,sale_price,이 운동화의 판매가는 얼마인가요?
+25,배송비,무료배송,,,,https://www.kshop.co.kr/display/product/8503395,shipping_fee,이 상품의 배송비는 얼마인가요?
+25,택배사,CJ 대한통운,,,,https://www.kshop.co.kr/display/product/8503395,courier,이 상품은 어느 택배사로 배송되나요?
+25,무이자할부,최대 6개월,,,,https://www.kshop.co.kr/display/product/8503395,interest_free_installment,이 상품은 무이자할부를 최대 몇 개월까지 할 수 있나요?
+25,최소 사이즈,230mm,,,,https://www.kshop.co.kr/display/product/8503395,min_size,이 운동화의 가장 작은 사이즈는 몇 mm인가요?
+25,최대 사이즈,250mm,,,,https://www.kshop.co.kr/display/product/8503395,max_size,이 운동화의 가장 큰 사이즈는 몇 mm인가요?
+25,사이즈 단위,5mm,,,,https://www.kshop.co.kr/display/product/8503395,size_interval,이 운동화의 사이즈는 몇 mm 단위로 나오나요?
+25,굽높이,4.5cm,,,,https://www.kshop.co.kr/display/product/8503395,heel_height,이 운동화의 굽높이는 얼마인가요?
+25,겉감·안감 소재,폴리에스터,,,,https://www.kshop.co.kr/display/product/8503395,upper_lining_material,이 운동화의 겉감과 안감은 어떤 소재인가요?
+25,아웃솔 소재,"EVA, NR+SBR",,,,https://www.kshop.co.kr/display/product/8503395,outsole_material,이 운동화의 아웃솔은 어떤 소재로 만들어졌나요?
+25,미드솔 구조,2중 미드솔,,,,https://www.kshop.co.kr/display/product/8503395,midsole_structure,이 운동화의 미드솔은 어떤 구조인가요?
+26,상품명,휴롬 착즙기 H410 (멀티스크루),,,,https://www.hurom.co.kr/goods/goods_view.php?goodsNo=1000000697,product_name,이 상품의 이름은 무엇인가요?
+26,판매가,"449,000원",,,,https://www.hurom.co.kr/goods/goods_view.php?goodsNo=1000000697,sale_price,이 상품의 판매가는 얼마인가요?
+26,정가,"499,000원",,,,https://www.hurom.co.kr/goods/goods_view.php?goodsNo=1000000697,list_price,이 상품의 할인 전 정가는 얼마인가요?
+26,배송비,0원,,,,https://www.hurom.co.kr/goods/goods_view.php?goodsNo=1000000697,shipping_fee,이 상품의 배송비는 얼마인가요?
+26,모델명,H71FT,,,,https://www.hurom.co.kr/goods/goods_view.php?goodsNo=1000000697,model_name,이 착즙기의 모델명은 무엇인가요?
+26,크기,174x216x441mm,,,,https://www.hurom.co.kr/goods/goods_view.php?goodsNo=1000000697,dimensions,이 착즙기의 크기는 어떻게 되나요?
+26,정격전압,150W,,,,https://www.hurom.co.kr/goods/goods_view.php?goodsNo=1000000697,rated_power,상품필수 정보의 정격전압 항목에 표시된 값은 무엇인가요?
+26,동일모델의 출시년월,2023.12,,,,https://www.hurom.co.kr/goods/goods_view.php?goodsNo=1000000697,release_date,이 모델의 출시년월은 언제인가요?
+26,제조국,대한민국,,,,https://www.hurom.co.kr/goods/goods_view.php?goodsNo=1000000697,country_of_origin,이 착즙기의 제조국은 어디인가요?
+26,메가 호퍼 용량,1.8L,,,이미지에서 읽음,https://www.hurom.co.kr/goods/goods_view.php?goodsNo=1000000697,hopper_capacity,이 착즙기의 호퍼 용량은 얼마인가요?
+26,보증 기간,1년 6개월,,,이미지에서 읽음,https://www.hurom.co.kr/goods/goods_view.php?goodsNo=1000000697,warranty_period,이 착즙기의 보증 기간은 얼마인가요?
+26,무이자 할부,10개월,,,,https://www.hurom.co.kr/goods/goods_view.php?goodsNo=1000000697,interest_free_installment,이 상품은 최대 몇 개월까지 무이자 할부가 가능한가요?
+27,상품명,"파버카스텔 수채색연필 틴케이스 12색, 24색, 36색 60색, 100색",,,,https://www.hwabang.net/product/detail.html?product_no=68144,product_name,이 상품의 상품명은 무엇인가요?
+27,판매가,"7,500원",,,,https://www.hwabang.net/product/detail.html?product_no=68144,sale_price,이 상품의 할인 적용된 판매가는 얼마인가요?
+27,정가,"12,500원",,,,https://www.hwabang.net/product/detail.html?product_no=68144,list_price,이 상품의 할인 전 정가는 얼마인가요?
+27,할인율,40%,,,,https://www.hwabang.net/product/detail.html?product_no=68144,discount_rate,이 상품의 할인율은 몇 퍼센트인가요?
+27,배송비,"3,000원",,,,https://www.hwabang.net/product/detail.html?product_no=68144,shipping_fee,이 상품의 배송비는 얼마인가요?
+27,무료배송 기준 금액,"50,000원",,,,https://www.hwabang.net/product/detail.html?product_no=68144,free_shipping_threshold,얼마 이상 구매하면 무료배송이 되나요?
+27,색상수,"12색, 24색, 36색, 60색, 100색",,,,https://www.hwabang.net/product/detail.html?product_no=68144,color_count_options,이 상품은 어떤 색상수 옵션 중에서 고를 수 있나요?
+27,100색 추가금액,"+43,500원",,,,https://www.hwabang.net/product/detail.html?product_no=68144,price_add_100,100색 옵션을 선택하면 추가금액은 얼마인가요?
+27,상품코드,P000DWUX,,,,https://www.hwabang.net/product/detail.html?product_no=68144,product_code,이 상품의 상품코드는 무엇인가요?
+27,원산지,아시아 인도네시아,,,,https://www.hwabang.net/product/detail.html?product_no=68144,origin,이 상품의 원산지는 어디인가요?
+27,브랜드,파버카스텔,,,,https://www.hwabang.net/product/detail.html?product_no=68144,brand,이 상품의 브랜드는 무엇인가요?
+27,케이스,틴케이스,,,,https://www.hwabang.net/product/detail.html?product_no=68144,case_type,이 색연필 세트는 어떤 종류의 케이스에 담겨 있나요?
+28,상품명,Nintendo Switch Sports Resort,,,,https://store.nintendo.co.kr/beepaachakor,product_name,이 상품의 이름은 무엇인가요?
+28,판매가,"₩68,000",,,,https://store.nintendo.co.kr/beepaachakor,sale_price,이 상품의 판매가는 얼마인가요?
+28,무료배송 기준 금액,3만원,,,,https://store.nintendo.co.kr/beepaachakor,free_shipping_threshold,상품 가격 총합이 얼마 이상이면 배송비를 한국닌텐도에서 부담하나요?
+28,발송 기간,2~3일,,,,https://store.nintendo.co.kr/beepaachakor,dispatch_period,구입한 제품은 결제일 이후 며칠 이내에 발송되나요?
+28,대상 본체,Nintendo Switch 2,,,,https://store.nintendo.co.kr/beepaachakor,target_console,이 소프트웨어를 플레이할 수 있는 대상 본체는 무엇인가요?
+28,장르,"파티, 스포츠",,,,https://store.nintendo.co.kr/beepaachakor,genre,이 게임의 장르는 무엇인가요?
+28,발매일,2026/10/22,,,,https://store.nintendo.co.kr/beepaachakor,release_date,이 게임의 발매일은 언제인가요?
+28,메이커,Nintendo,,,,https://store.nintendo.co.kr/beepaachakor,maker,이 게임의 메이커는 어디인가요?
+28,체감 스포츠 종목 수,12종목,,,,https://store.nintendo.co.kr/beepaachakor,number_of_sports,이 게임에는 총 몇 종목의 체감 스포츠가 수록되어 있나요?
+28,이용등급,전체이용가,,,이미지에서 읽음,https://store.nintendo.co.kr/beepaachakor,age_rating,이 게임의 이용등급은 무엇인가요?
+28,등급분류번호,GC-CC-NV-260724-003,,,,https://store.nintendo.co.kr/beepaachakor,rating_classification_number,이 게임의 등급분류번호는 무엇인가요?
+29,상품명,가장맛있는시간30일 그레인프리 오븐베이크드 닭고기 어덜트 500g,,,,https://www.harimpetfood.com/product/detail.html?product_no=734,product_name,이 상품의 상품명은 무엇인가요?
+29,판매가격,"9,800원",,,,https://www.harimpetfood.com/product/detail.html?product_no=734,sale_price,이 사료의 판매가격은 얼마인가요?
+29,배송 비용,"2,500원",,,,https://www.harimpetfood.com/product/detail.html?product_no=734,shipping_fee,이 상품의 배송비는 얼마인가요?
+29,무료배송 기준 금액,"30,000원",,,,https://www.harimpetfood.com/product/detail.html?product_no=734,free_shipping_threshold,실결제금액 얼마 이상 구매하면 무료배송이 되나요?
+29,중량,500g,,,,https://www.harimpetfood.com/product/detail.html?product_no=734,net_weight,이 사료 한 봉지의 중량은 얼마인가요?
+29,조단백질,25% 이상,,,,https://www.harimpetfood.com/product/detail.html?product_no=734,crude_protein,이 사료의 조단백질 함량은 얼마인가요?
+29,조지방,15% 이상,,,,https://www.harimpetfood.com/product/detail.html?product_no=734,crude_fat,이 사료의 조지방 함량은 얼마인가요?
+29,수분,10% 이하,,,,https://www.harimpetfood.com/product/detail.html?product_no=734,moisture,이 사료의 수분 함량은 얼마인가요?
+29,성분등록번호,제 CCBX50142호,,,이미지에서 읽음,https://www.harimpetfood.com/product/detail.html?product_no=734,registration_number,이 사료의 성분등록번호는 무엇인가요?
+29,칼로리,"3,700kcal/kg",,,이미지에서 읽음,https://www.harimpetfood.com/product/detail.html?product_no=734,calories_per_kg,이 사료의 kg당 칼로리는 얼마인가요?
+29,1컵(180ml) 중량,약 84.5g,,,이미지에서 읽음,https://www.harimpetfood.com/product/detail.html?product_no=734,cup_weight,이 사료 1컵(180ml)은 몇 g인가요?
+29,사료의 형태,쿠키,,,,https://www.harimpetfood.com/product/detail.html?product_no=734,feed_form,이 사료의 형태는 무엇인가요?
+30,상품명,[정몰] 기:다림 침향액 20ml*30병,,,,https://www.kgcshop.co.kr/shop/goodsView?itemId=111197,product_name,이 상품의 정확한 상품명은 무엇인가요?
+30,판매가,"380,000원",,,,https://www.kgcshop.co.kr/shop/goodsView?itemId=111197,sale_price,이 상품의 판매가는 얼마인가요?
+30,배송비,무료,,,,https://www.kgcshop.co.kr/shop/goodsView?itemId=111197,shipping_fee,이 상품의 배송비는 얼마인가요?
+30,판매자,㈜한국인삼공사,,,,https://www.kgcshop.co.kr/shop/goodsView?itemId=111197,seller,이 상품의 판매자는 어디인가요?
+30,총 내용량,600 mL,,,이미지에서 읽음,https://www.kgcshop.co.kr/shop/goodsView?itemId=111197,total_volume,이 상품 한 세트의 총 내용량은 얼마인가요?
+30,총 열량,12 kcal,,,이미지에서 읽음,https://www.kgcshop.co.kr/shop/goodsView?itemId=111197,total_calories,이 상품 한 세트 전체의 열량은 얼마인가요?
+30,1병당 열량,1 kcal,,,이미지에서 읽음,https://www.kgcshop.co.kr/shop/goodsView?itemId=111197,calories_per_bottle,이 상품 1병(20mL)의 열량은 얼마인가요?
+30,침향달임액 고형분,0.4%,,,이미지에서 읽음,https://www.kgcshop.co.kr/shop/goodsView?itemId=111197,solid_content,이 상품에 들어간 침향달임액의 고형분 함량은 몇 %인가요?
+30,침향 원료 품종,Aquilaria malaccensis,,,이미지에서 읽음,https://www.kgcshop.co.kr/shop/goodsView?itemId=111197,agarwood_species,이 상품에 사용된 침향나무의 학명은 무엇인가요?
+30,DNA barcode 유사도,98.4%,,,이미지에서 읽음,https://www.kgcshop.co.kr/shop/goodsView?itemId=111197,dna_similarity,이 상품 원료 침향의 DNA 분석 인증서에 표시된 barcode 유사도는 몇 %인가요?
+30,원료이력관리 단계,9단계,,,이미지에서 읽음,https://www.kgcshop.co.kr/shop/goodsView?itemId=111197,traceability_steps,이 상품의 원료이력관리는 몇 단계로 이루어지나요?
+31,상품명,UFO 커버 퍼프,,,,https://romand.co.kr/product/detail.html?product_no=1189,product_name,이 상품의 이름은 무엇인가요?
+31,판매가,"4,900원",,,,https://romand.co.kr/product/detail.html?product_no=1189,sale_price,이 상품의 판매가는 얼마인가요?
+31,소비자가,"6,000원",,,,https://romand.co.kr/product/detail.html?product_no=1189,list_price,이 상품의 할인 전 소비자가는 얼마인가요?
+31,할인율,18%,,,,https://romand.co.kr/product/detail.html?product_no=1189,discount_rate,이 상품의 할인율은 몇 %인가요?
+31,가로,8.5cm,,,이미지에서 읽음,https://romand.co.kr/product/detail.html?product_no=1189,width,이 퍼프의 가로 길이는 얼마인가요?
+31,세로,8cm,,,이미지에서 읽음,https://romand.co.kr/product/detail.html?product_no=1189,height,이 퍼프의 세로 길이는 얼마인가요?
+31,두께,2.8cm,,,이미지에서 읽음,https://romand.co.kr/product/detail.html?product_no=1189,thickness,이 퍼프의 두께는 얼마인가요?
+31,소재,폴리우레탄,,,이미지에서 읽음,https://romand.co.kr/product/detail.html?product_no=1189,material,이 퍼프의 소재는 무엇인가요?
+31,제조원,레오인터내셔널,,,이미지에서 읽음,https://romand.co.kr/product/detail.html?product_no=1189,manufacturer,이 퍼프의 제조원은 어디인가요?
+31,제조국,한국,,,이미지에서 읽음,https://romand.co.kr/product/detail.html?product_no=1189,country_of_origin,이 퍼프의 제조국은 어디인가요?
+31,화장품책임판매업자,㈜아이패밀리에스씨,,,,https://romand.co.kr/product/detail.html?product_no=1189,responsible_seller,이 상품의 화장품책임판매업자는 어디인가요?

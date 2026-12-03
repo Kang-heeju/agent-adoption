@@ -10,6 +10,10 @@
 #   TRIALS=3 scripts/run_main_experiment.sh   # 시험 삼아 적은 횟수로 (결과 파일이 생기니 본실험 전 지울 것)
 #   BACKEND=api scripts/run_main_experiment.sh   # API 키로 실행 (기본: max = Claude Code 로그인)
 #
+# 다른 목록(평가셋 확장 등)은 환경변수로 경로를 바꿔 같은 절차로 돌린다 (상대 경로는 agent-adoption/ 기준):
+#   EVAL_SET=eval/eval_set_ext.csv SNAPSHOTS=data/eval_ext TRUTH=eval/truth_ext \
+#     QUERIES=eval/queries_ext ARENAS=data/arenas_ext RUNS=data/runs_ext scripts/run_main_experiment.sh
+#
 # 필요: agent-adoption/.env의 SERPAPI_API_KEY, Claude Code 로그인(max), 렌더링용 브라우저.
 # 구독 사용 한도에 걸리면 그 페이지는 실패로 남는다: 한도가 풀린 뒤 다시 실행하면 이어서 한다.
 # 로그: data/runs/main_<시각>.log
@@ -17,17 +21,19 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-EVAL_SET="$ROOT/eval/eval_set.csv"
-SNAPSHOTS="$ROOT/data/eval"
-TRUTH="$ROOT/eval/truth"
-QUERIES="$ROOT/eval/queries"
-ARENAS="$ROOT/data/arenas"
+abs() { case "$1" in /*) printf '%s' "$1" ;; *) printf '%s' "$ROOT/$1" ;; esac; }
+EVAL_SET="$(abs "${EVAL_SET:-eval/eval_set.csv}")"
+SNAPSHOTS="$(abs "${SNAPSHOTS:-data/eval}")"
+TRUTH="$(abs "${TRUTH:-eval/truth}")"
+QUERIES="$(abs "${QUERIES:-eval/queries}")"
+ARENAS="$(abs "${ARENAS:-data/arenas}")"
+RUNS="$(abs "${RUNS:-data/runs}")"
 BACKEND="${BACKEND:-max}"
 TRIALS="${TRIALS:-30}"
 export AGENT_ADOPTION_BROWSER="${AGENT_ADOPTION_BROWSER:-chromium}"  # 리드 Mac: 관리형 Chrome 대신
 
-mkdir -p "$ROOT/data/runs"
-LOG="$ROOT/data/runs/main_$(date +%Y%m%dT%H%M%S).log"
+mkdir -p "$RUNS"
+LOG="$RUNS/main_$(date +%Y%m%dT%H%M%S).log"
 exec > >(tee -a "$LOG") 2>&1
 
 cli() { uv run --directory "$ROOT" agent-adoption "$@"; }
@@ -106,4 +112,4 @@ if (( ${#failed[@]} )); then
   echo "(한도·네트워크 문제면 잠시 뒤 다시 실행: 끝난 페이지는 건너뜀)"
   exit 1
 fi
-echo "완료: 19개 페이지 전후 측정"
+echo "완료: ${#PAGES[@]}개 페이지 전후 측정"

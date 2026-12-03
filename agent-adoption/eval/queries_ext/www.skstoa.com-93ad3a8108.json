@@ -1,0 +1,19 @@
+{
+  "url": "https://www.skstoa.com/display/goods/68588122",
+  "queries": [
+    {
+      "text": "70만원대 남성 블랙 후드 숏패딩 추천해줘",
+      "search_terms": "남성 후드 숏패딩 블랙 70만원대",
+      "rationale": "남성 후드 숏 패딩, 블랙, 판매가 76만원대 기반",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 2000,
+    "output_tokens": 346,
+    "cost_usd": 0.00746
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "url": "https://mfront.homeplus.co.kr/item?itemNo=148753323&storeType=HYPER",
+  "queries": [
+    {
+      "text": "3천원 이하 제로칼로리 아이스티 음료 추천해줘",
+      "search_terms": "제로칼로리 아이스티 음료 3천원 이하",
+      "rationale": "열량 0kcal, 판매가 2,500원, 액상차(아이스티) 정보를 바탕으로 만듦",
+      "reviewed": false
+    }
+  ],
+  "generator_model": "claude-sonnet-5-5",
+  "usage": {
+    "model": "claude-sonnet-5-5",
+    "calls": 1,
+    "input_tokens": 2038,
+    "output_tokens": 386,
+    "cost_usd": 0.007936
+  }
+}
