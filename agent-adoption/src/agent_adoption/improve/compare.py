@@ -76,6 +76,8 @@ async def measure_set(
     arenas = (
         current_arenas(arenas_root, snapshot.url, queries_dir) if arenas_root is not None else []
     )
+    # With nobody to compete against, picking our page says nothing: do not report 100%.
+    arenas = [(arena_dir, arena) for arena_dir, arena in arenas if arena.competitors]
     target = target_listing(directory, snapshot, compete.snippet_chars)
     adoption = [
         await measure_adoption(

@@ -56,6 +56,37 @@ def test_hidden_and_truncated_facts_become_a_table_at_the_top(pages: PageBuilder
     assert "화이트 3호" not in result.html  # nor unreviewed readings of the screenshot
 
 
+def test_unreviewed_values_only_an_alt_or_a_script_carries_stay_out_of_the_table(
+    pages: PageBuilder,
+) -> None:
+    """Such a row has a number no text of the page shows: the whole copy failed the
+    fact check, and the fixes that were fine went with it."""
+    raw = RAW.replace(
+        "</footer>",
+        '<img alt="영양정보 95 kcal">'
+        '<script>var d = {"origin": "원산지 코드 8801"};</script></footer>',
+    )
+    extra = (
+        fact("kcal", "영양정보", "95 kcal", FactCategory.SPEC, from_image=True),
+        fact("origin", "원산지", "원산지 코드 8801", FactCategory.SPEC),
+    )
+    truth = TRUTH.updated(facts=(*TRUTH.facts, *extra))
+    config = FULL.__class__(mode=FULL.mode, max_chars=250)
+    directory, snapshot = pages.build(raw, RENDERED, config=config)
+    report = run_static_check(directory, snapshot, truth)
+    result = apply_fixes(raw, report, truth)
+    assert "95 kcal" not in _table(result.html) and "8801" not in _table(result.html)
+
+    reviewed = truth.updated(facts=tuple(f.updated(reviewed=True) for f in truth.facts))
+    kept = apply_fixes(raw, run_static_check(directory, snapshot, reviewed), reviewed)
+    assert "95 kcal" in _table(kept.html)  # a person's review is the backing
+
+
+def _table(html: str) -> str:
+    """The inserted section: what the copy adds in front of the page's own body."""
+    return html[: html.index("<nav>")]
+
+
 def test_jsonld_and_meta_are_added_only_when_missing(pages: PageBuilder) -> None:
     report, _ = build(pages)
     head_fixes = (FixType.PRODUCT_JSONLD, FixType.META_DESCRIPTION)
@@ -120,6 +151,31 @@ def test_jsonld_needs_a_name_and_a_won_price() -> None:
     )
     assert product_jsonld_data(dollars) is None
     assert meta_content(GroundTruth(url=URL)) == ""
+
+
+def test_a_list_price_or_a_unit_price_is_never_restated_as_the_price() -> None:
+    """With the sale price not backed by the page, the next price fact took its place."""
+    others = (
+        fact("list_price", "정가", "19,900원", FactCategory.PRICE),
+        fact("per_100ml", "100mL당 가격", "414원", FactCategory.PRICE),
+    )
+    truth = GroundTruth(url=URL, facts=(TRUTH.facts[0], *others))
+    assert product_jsonld_data(truth) is None
+    assert meta_content(truth) == "매일두유"
+    plain = GroundTruth(
+        url=URL, facts=(TRUTH.facts[0], fact("price", "가격", "19,900원", FactCategory.PRICE))
+    )
+    assert "가격 19,900원" in meta_content(plain) and product_jsonld_data(plain) is not None
+
+
+def test_the_meta_description_is_never_cut_inside_a_part() -> None:
+    """Cut at 160 characters it ended in "판매가 18,": a number the page does not have."""
+    price = fact("sale_price", "판매가", "18,900원", FactCategory.PRICE)
+    long_name = fact("name", "상품명", "두유" * 75, FactCategory.NAME)
+    assert meta_content(GroundTruth(url=URL, facts=(long_name, price))) == "두유" * 75
+    longer = fact("name", "상품명", "매일 두유 1000mL " * 20, FactCategory.NAME)
+    content = meta_content(GroundTruth(url=URL, facts=(longer, price)))
+    assert len(content) <= 160 and content.endswith(("두유", "1000mL", "매일"))
 
 
 def test_head_fixes_restate_only_values_this_snapshot_backs(pages: PageBuilder) -> None:

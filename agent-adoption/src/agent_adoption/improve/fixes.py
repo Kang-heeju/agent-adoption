@@ -36,6 +36,12 @@ _KOREAN_UNIT = re.compile(r"\d\s*[만억천]")
 _WON_AMOUNT = re.compile(r"(?:₩\s*)?(\d{1,3}(?:,\d{3})+|\d+)\s*원?")
 _DIGITS = re.compile(r"\d")
 _META_CHARS = 160
+# Not what the shopper pays: never the "price" of the JSON-LD or the meta description
+# when the sale price itself is not among the facts the page's text backs.
+_NOT_SALE_PRICE = re.compile(
+    r"정가|소비자가|권장|할인\s*전|원가|당\s*가격|단위|list|original|regular|msrp|unit",
+    re.IGNORECASE,
+)
 NOT_RECEIVED = "에이전트가 페이지를 받지 못함(차단·오류): 서버 설정 문제라 사본 수정으로 못 고침"
 
 
@@ -59,10 +65,18 @@ def apply_fixes(
         blocked = tuple(SkippedFix(fix_type=fix, reason=NOT_RECEIVED) for fix in wanted)
         return FixResult(html=raw_html, applied=(), skipped=blocked)
     causes = {location.fact_key: location.cause for location in report.fact_locations}
+    # A value nobody reviewed goes into the table only if a text of the page carries it:
+    # one found only in an image's alt or a <script> would fail the whole copy's fact check.
+    in_text = {
+        loc.fact_key for loc in report.fact_locations if loc.in_raw_text or loc.in_rendered_text
+    }
+    usable = truth.updated(
+        facts=tuple(fact for fact in truth.facts if fact.reviewed or fact.key in in_text)
+    )
     applied: list[AppliedFix] = []
     skipped: list[SkippedFix] = []
     rows: list[Fact] = []
-    for fix_type, keys in _fact_fixes(truth, causes, wanted):
+    for fix_type, keys in _fact_fixes(usable, causes, wanted):
         if not keys:
             skipped.append(
                 SkippedFix(fix_type=fix_type, reason=_no_fact_reason(fix_type, truth, causes))
@@ -211,7 +225,21 @@ def meta_content(truth: GroundTruth) -> str:
     specs = [fact for fact in truth.facts if fact.category is FactCategory.SPEC][:2]
     parts = [picks[0].value] if picks[0] else []
     parts.extend(f"{fact.label} {fact.value}" for fact in (*picks[1:], *specs) if fact)
-    return " · ".join(parts)[:_META_CHARS]
+    return _fitted(parts)
+
+
+def _fitted(parts: list[str]) -> str:
+    """As many whole parts as fit. Cutting at the limit could end inside a number
+    ("18,9"), which is a number the page does not have."""
+    kept: list[str] = []
+    for part in parts:
+        if len(" · ".join([*kept, part])) > _META_CHARS:
+            break
+        kept.append(part)
+    if kept or not parts:
+        return " · ".join(kept)
+    words = parts[0][:_META_CHARS].rsplit(None, 1)  # a name longer than the limit
+    return words[0] if len(words) > 1 else parts[0][:_META_CHARS]
 
 
 def _sale_price(truth: GroundTruth) -> Fact | None:
@@ -221,7 +249,8 @@ def _sale_price(truth: GroundTruth) -> Fact | None:
         if fact.category is FactCategory.PRICE and _DIGITS.search(fact.value)
     ]
     sale = [fact for fact in prices if "sale" in fact.key or "판매" in fact.label]
-    return next(iter(sale or prices), None)
+    other = [fact for fact in prices if not _NOT_SALE_PRICE.search(f"{fact.key} {fact.label}")]
+    return next(iter(sale or other), None)
 
 
 def _first(truth: GroundTruth, category: FactCategory) -> Fact | None:

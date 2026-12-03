@@ -17,9 +17,9 @@ from agent_adoption.config import ImproveConfig, WebFetchConfig
 from agent_adoption.improve.explain import describe_findings
 from agent_adoption.improve.fixes import apply_fixes
 from agent_adoption.improve.invariance import check_invariance
-from agent_adoption.improve.summary import write_summary
+from agent_adoption.improve.summary import quotable_facts, write_summary
 from agent_adoption.measure.llm import LlmClient, LlmError
-from agent_adoption.models import GroundTruth, LlmUsage, PageSnapshot
+from agent_adoption.models import Fact, GroundTruth, LlmUsage, PageSnapshot
 from agent_adoption.models.improve import FixType, Improvement, SkippedFix
 from agent_adoption.store import (
     RAW_HTML_FILE,
@@ -34,6 +34,10 @@ from agent_adoption.webfetch import html_to_markdown
 IMPROVED_DIR = "improved"
 IMPROVEMENT_FILE = "improvement.json"
 ALL_FIXES = "all"
+NO_QUOTABLE_FACT = (
+    "페이지의 글에서 확인되는 정답이 없어 요약 문장을 쓰지 않았습니다 "
+    "(이미지에서 자동으로 읽은 값은 사람이 검수한 뒤에만 씁니다)."
+)
 
 
 def improved_dir(directory: Path, variant: str = ALL_FIXES) -> Path:
@@ -62,8 +66,9 @@ async def improve_snapshot(
     if texts.raw_html is None:
         raise ValueError("원본 HTML이 없어 개선 사본을 만들 수 없습니다.")
     report = run_static_check(directory, snapshot, truth)
+    quotable = quotable_facts(truth, report.fact_locations)
     summary, summary_skip, usage = await _summary(
-        texts.raw_html, texts.rendered_text, truth, wanted, llm, config or ImproveConfig()
+        texts.raw_html, texts.rendered_text, truth, quotable, wanted, llm, config or ImproveConfig()
     )
     result = apply_fixes(texts.raw_html, report, truth, wanted=wanted, summary=summary)
     invariance = check_invariance(
@@ -90,6 +95,7 @@ async def _summary(
     raw_html: str,
     rendered_text: str | None,
     truth: GroundTruth,
+    quotable: tuple[Fact, ...],
     wanted: Collection[FixType],
     llm: LlmClient | None,
     config: ImproveConfig,
@@ -98,9 +104,11 @@ async def _summary(
         return None, (), None
     if llm is None:
         return None, (_skip("모델 없이 실행해 요약 문장을 만들지 않았습니다."),), None
+    if not quotable:
+        return None, (_skip(NO_QUOTABLE_FACT),), None
     try:
         text, failed, usage = await write_summary(
-            truth, llm, config, raw_html=raw_html, rendered_text=rendered_text
+            truth, llm, config, raw_html=raw_html, rendered_text=rendered_text, facts=quotable
         )
     except LlmError as exc:
         return None, (_skip(f"요약 문장 생성 실패: {exc}"),), exc.usage

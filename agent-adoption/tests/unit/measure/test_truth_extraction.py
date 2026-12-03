@@ -80,6 +80,30 @@ async def test_cleans_keys_categories_and_empty_values(pages: PageBuilder) -> No
     ]
 
 
+async def test_values_that_cannot_be_graded_are_dropped(pages: PageBuilder) -> None:
+    """Seen on pages analysed from the web: an answer can never contain these, so the
+    item is wrong before and after whatever the page does."""
+    items = [
+        item("sale_price", "16,990원"),
+        item("warranty", "-"),
+        item("wireless", "○"),
+        item(
+            "notice", "소비기한이 27.07.29 이후(해당일 포함)인 상품을 순차적으로 발송해 드리며 " * 2
+        ),
+        item("volume", "500ml", question="용량이 500ml 맞나요?"),
+    ]
+    truth, _ = await extract(pages, items)
+    assert [fact.key for fact in truth.facts] == ["sale_price"]
+
+
+async def test_the_prompt_asks_for_the_shortest_answer(pages: PageBuilder) -> None:
+    """The answer "414원" was graded wrong against "100mL 당 414원", and "3,000원"
+    against "3,000원 (4만원 이상 무료)"."""
+    _, requests = await extract(pages, [item("sale_price", "16,990원")])
+    system = requests[0].system
+    assert "가장 짧은" in system and "조건" in system and "날마다 바뀌는" in system
+
+
 async def test_image_flag_is_dropped_when_the_value_is_in_the_text(pages: PageBuilder) -> None:
     items = [
         item("sale_price", "16,990원", from_image=True),

@@ -73,6 +73,23 @@ async def test_summary_failures_are_recorded(
     assert expected in reasons[0]
 
 
+async def test_no_summary_is_asked_for_when_no_fact_is_backed_by_the_page(
+    pages: PageBuilder,
+) -> None:
+    """Values a model read off an image, nobody reviewed, in no text of the page."""
+    directory, snapshot = pages.build(RAW, RENDERED, config=SHORT)
+    unbacked = tuple(
+        fact.updated(value=f"확인 안 된 값 {number}", from_image=True, reviewed=False)
+        for number, fact in enumerate(TRUTH.facts)
+    )
+    llm = summary("두유입니다.")
+    _, improvement = await improve_snapshot(
+        directory, snapshot, TRUTH.updated(facts=unbacked), llm=llm
+    )
+    reasons = [s.reason for s in improvement.skipped if s.fix_type is FixType.LLM_SUMMARY]
+    assert "검수" in reasons[0] and llm.requests == []
+
+
 async def test_variants_and_rebuilding_a_copy(pages: PageBuilder) -> None:
     directory, snapshot = pages.build(RAW, RENDERED, config=SHORT)
     only = (FixType.FRONT_LOAD,)

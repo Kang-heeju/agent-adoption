@@ -24,6 +24,9 @@ _QUANTITY = re.compile(
     r"\d+(?:[.,]\d+)*(?:[KMGT]B|m[lL]|[kKmM]?[gG]|[cmk]?m|[lL]|[kK]?W|mAh|Wh|V|[MG]?Hz|inch|K|MP)",
 )
 _IDENTIFYING = (FactCategory.NAME, FactCategory.SPEC, FactCategory.OTHER)
+# Asked for on top of what is needed: with one query per page, the one query being
+# dropped (it named "KF94") left the page with no adoption measurement at all.
+SPARE_CANDIDATES = 2
 
 SYSTEM_PROMPT = """\
 당신은 온라인 쇼핑 질의를 만드는 연구 보조원입니다. 상품 정보가 주어지면, 이 상품이 후보로
@@ -67,12 +70,18 @@ async def generate_queries(truth: GroundTruth, llm: LlmClient, config: CompeteCo
     if not truth.facts:
         raise ValueError("정답 항목이 없어 질의를 만들 수 없습니다.")
     facts = "\n".join(f"- {fact.label}: {fact.value}" for fact in truth.facts)
-    prompt = f"상품 정보:\n{facts}\n\n질의 {config.queries_per_page}개를 만드세요."
+    candidates = config.queries_per_page + SPARE_CANDIDATES
+    banned = ", ".join(sorted(identifying_tokens(truth)))
+    prompt = (
+        f"상품 정보:\n{facts}\n\n"
+        f"서로 다른 질의 {candidates}개를 만드세요. 가장 자연스러운 것부터 씁니다."
+        + (f"\n질의와 search_terms에 쓰면 안 되는 표기(상품을 특정함): {banned}" if banned else "")
+    )
     request = LlmRequest(
         model=config.query_model,
         system=SYSTEM_PROMPT,
         parts=(TextPart(prompt),),
-        schema=queries_schema(config.queries_per_page),
+        schema=queries_schema(candidates),
         max_tokens=config.query_max_tokens,
     )
     reply = await llm.complete_json(request)

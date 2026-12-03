@@ -16,8 +16,9 @@ TOKEN_BREAK = "\u2063"  # INVISIBLE SEPARATOR: not a word character, never in a 
 _TOKEN_GAP = re.compile(r"(?<=\d)\s+(?=\d)|(?<=[a-z])\s+(?=[a-z])")
 _THOUSANDS_COMMA = re.compile(r"(?<=\d),(?=\d{3}(?!\d))")
 _MD_IMAGE_OR_LINK = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
-_MD_ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!|~>])")
-_MD_EMPHASIS = re.compile(r"\*+|~~")
+# One pass, leftmost first: an escaped character is literal ("128\\*188mm"), an asterisk
+# between two digits is a times sign ("128*188mm"), any other asterisk run or "~~" is emphasis.
+_MD_MARKUP = re.compile(r"\\([\\`*_{}\[\]()#+\-.!|~>])|((?<=\d)\*(?=\d))|\*+|~~")
 
 
 def normalize(text: str) -> str:
@@ -34,8 +35,7 @@ def normalize(text: str) -> str:
 def markdown_to_text(markdown: str) -> str:
     """Strip markdown markup so values split by emphasis or escapes match again."""
     text = _MD_IMAGE_OR_LINK.sub(r" \1 ", markdown)
-    text = _MD_ESCAPE.sub(r"\1", text)
-    return _MD_EMPHASIS.sub("", text)
+    return _MD_MARKUP.sub(lambda match: match.group(1) or match.group(2) or "", text)
 
 
 class TextIndex:

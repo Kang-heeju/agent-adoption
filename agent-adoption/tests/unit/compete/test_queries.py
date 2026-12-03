@@ -71,6 +71,15 @@ async def test_drops_queries_that_name_the_model_number_duplicates_and_extras() 
     assert query_set.queries[0].search_text == "캠핑 스피커 추천"  # no terms: the question
 
 
+async def test_asks_for_spare_candidates_and_says_what_not_to_write() -> None:
+    """One query per page: when the one query named the model, adoption was not measured."""
+    llm = FakeLlm(lambda request: reply("GS600B 스피커 추천", "5만원대 캠핑 스피커 추천해줘"))
+    query_set = await generate_queries(TRUTH, llm, CompeteConfig(queries_per_page=1))
+    assert [query.text for query in query_set.queries] == ["5만원대 캠핑 스피커 추천해줘"]
+    prompt = "".join(part.text for part in llm.requests[0].parts if isinstance(part, TextPart))
+    assert "질의 3개" in prompt and "쓰면 안 되는 표기" in prompt and "gs600b" in prompt
+
+
 async def test_drops_queries_whose_search_terms_name_the_product() -> None:
     llm = FakeLlm(lambda request: reply("캠핑 스피커 추천", terms="GS600B"))
     with pytest.raises(LlmError):

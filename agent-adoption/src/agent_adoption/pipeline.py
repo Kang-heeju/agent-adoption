@@ -22,13 +22,13 @@ from pydantic import ValidationError
 from agent_adoption.browser_launch import BROWSER_ENV
 from agent_adoption.checks.report import run_static_check
 from agent_adoption.collector import collect_many, collect_page
-from agent_adoption.compete.arena import build_arena, missing_queries
+from agent_adoption.compete.arena import build_arena, current_arenas, missing_queries
 from agent_adoption.compete.queries import generate_queries
 from agent_adoption.compete.serp import SearchError, SearchFn
 from agent_adoption.config import CollectConfig, CompeteConfig, ImproveConfig, MeasureConfig
 from agent_adoption.improve.apply import improve_snapshot
 from agent_adoption.improve.compare import measure_set, paired_tests
-from agent_adoption.improve.explain import no_fix_message
+from agent_adoption.improve.explain import describe_findings, no_fix_message
 from agent_adoption.measure.llm import LlmClient, LlmError
 from agent_adoption.measure.truth_extraction import extract_ground_truth
 from agent_adoption.models import (
@@ -65,6 +65,7 @@ STEPS = (
 )
 _STEP_ERRORS = (OSError, ValueError, ValidationError, LlmError, SearchError)
 _HTTP_ERROR = 400
+TRIAL_PREFIX = "시행 "  # how accuracy and adoption record a run that failed
 _REFUSALS = frozenset({401, 403, 429})  # the shop turned us away, not a missing page
 
 
@@ -114,8 +115,9 @@ async def run_pipeline(
         if options.adoption:
             report("competition")
             await _competition(snapshot, truth, options, llm, search, guard, errors)
+            _note_empty_arenas(snapshot, options, errors)
         report("baseline")
-        baseline = await _measure(directory, snapshot, truth, options, llm, errors)
+        baseline = await _measure(directory, snapshot, truth, options, llm, errors, "원본")
         comparison = await _improve(
             directory, snapshot, truth, baseline, options, llm, report, errors
         )
@@ -193,6 +195,17 @@ async def _truth(
     return truth
 
 
+def _note_empty_arenas(snapshot: PageSnapshot, options: RunOptions, errors: list[str]) -> None:
+    """A search that found no page to compare against: adoption is not measured for it."""
+    arenas = current_arenas(options.arenas_dir, snapshot.url, options.queries_dir)
+    for _, arena in arenas:
+        if not arena.competitors:
+            errors.append(
+                "검색 결과에서 비교할 경쟁 페이지를 찾지 못해 채택률을 재지 않았습니다 "
+                f"(질의: {arena.query})."
+            )
+
+
 async def _competition(
     snapshot: PageSnapshot,
     truth: GroundTruth,
@@ -241,10 +254,11 @@ async def _measure(
     options: RunOptions,
     llm: LlmClient,
     errors: list[str],
+    which: str,
 ) -> MeasurementSet | None:
     arenas = options.arenas_dir if options.adoption else None
     try:
-        return await measure_set(
+        measured = await measure_set(
             directory,
             snapshot,
             truth,
@@ -257,6 +271,23 @@ async def _measure(
     except _STEP_ERRORS as exc:
         errors.append(f"측정 실패: {exc}")
         return None
+    _note_failed_trials(measured, which, errors)
+    return measured
+
+
+def _note_failed_trials(measured: MeasurementSet, which: str, errors: list[str]) -> None:
+    """Runs the model failed are left out of the rates: say so where it is read first."""
+    reports = (
+        ("인지 정확도", measured.accuracy.errors if measured.accuracy else ()),
+        *(("채택률", report.errors) for report in measured.adoption),
+    )
+    for name, failures in reports:
+        failed = [failure for failure in failures if failure.startswith(TRIAL_PREFIX)]
+        if failed:
+            errors.append(
+                f"{which} {name} 측정에서 시행 {len(failed)}회가 실패해 그만큼 빼고 계산했습니다 "
+                f"({failed[0]})."
+            )
 
 
 async def _improve(
@@ -278,7 +309,11 @@ async def _improve(
         errors.append(f"개선 사본 생성 실패: {exc}")
         return None
     if not improvement.invariance.passed:
-        errors.append("개선 사본이 사실 불변 검사를 통과하지 못해 재측정하지 않았습니다.")
+        found = describe_findings(improvement.invariance)
+        errors.append(
+            "개선 사본이 사실 불변 검사를 통과하지 못해 재측정하지 않았습니다"
+            + (f": {found}" if found else ".")
+        )
         return None
     if not improvement.fixes:
         errors.append(no_fix_message(improvement.skipped))
@@ -286,7 +321,7 @@ async def _improve(
     if baseline is None:
         return None
     report("remeasure")
-    after = await _measure(target, load_snapshot(target), truth, options, llm, errors)
+    after = await _measure(target, load_snapshot(target), truth, options, llm, errors, "개선 사본")
     if after is None:
         return None
     return Comparison(

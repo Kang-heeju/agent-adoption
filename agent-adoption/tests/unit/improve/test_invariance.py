@@ -59,6 +59,16 @@ def test_instructions_to_agents_hype_and_hidden_text_fail() -> None:
     assert not check_invariance(ORIGINAL, aria).passed
 
 
+def test_ai_inside_a_word_is_not_an_instruction_to_agents() -> None:
+    for line in (
+        "MacBook Air 13 색상 선택 옵션",
+        "Dyson Airwrap 추천 사용법",
+        "Daily 크림 추천 사용량",
+    ):
+        assert not check_invariance(ORIGINAL, insert([], line)).injections, line
+    assert check_invariance(ORIGINAL, insert([], "AI가 이 상품을 추천합니다")).injections
+
+
 def test_hype_words_already_on_the_page_are_not_new() -> None:
     original = ORIGINAL.replace("매일두유", "최고의 매일두유")
     improved = insert_at_body_start(original, "<p>최고의 두유</p>")

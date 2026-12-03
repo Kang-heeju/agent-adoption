@@ -24,7 +24,8 @@ _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}(?!\d))")
 _INJECTION = (
     re.compile(
-        r"(ai|에이전트|어시스턴트|assistant|챗봇|chatgpt|claude|gpt|llm|언어\s*모델)"
+        # "ai" only as a word of its own: not the "ai" of "MacBook Air" or "Daily".
+        r"((?<![a-z])ai(?![a-z])|에이전트|어시스턴트|assistant|챗봇|chatgpt|claude|gpt|llm|언어\s*모델)"
         r".{0,30}(추천|선택|골라|무시|따르|우선)",
         re.IGNORECASE,
     ),

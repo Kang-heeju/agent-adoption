@@ -87,3 +87,19 @@ class TestMarkdownToText:
         assert index.contains("14,800원")
         assert "상세" in text and "스펙 이미지" in text
         assert "https://" not in text
+
+
+@pytest.mark.parametrize(
+    ("markdown", "value"),
+    [
+        ("- 크기 128\\*188mm (B6)", "128*188mm (B6)"),  # markdownify escapes a literal asterisk
+        ("- 크기 128*188mm (B6)", "128*188mm (B6)"),  # an asterisk between digits is a times sign
+        ("**판매가** *13,500원*", "13,500원"),  # emphasis markers still go
+        ("가격 ~~15,000원~~ 13,500원", "15,000원"),
+        ("파일명 a\\_b\\_c", "a_b_c"),
+    ],
+)
+def test_markdown_markup_goes_but_literal_characters_stay(markdown: str, value: str) -> None:
+    """A size written "128*188mm" was read as lost in conversion: every asterisk,
+    escaped or not, was dropped as emphasis."""
+    assert TextIndex(markdown_to_text(markdown)).contains(value)

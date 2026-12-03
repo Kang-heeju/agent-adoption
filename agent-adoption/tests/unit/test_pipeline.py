@@ -60,6 +60,27 @@ def options(
     )
 
 
+async def test_a_search_without_competitors_measures_no_adoption(
+    options: RunOptions, collect: FakeCollect
+) -> None:
+    """Alone in the result list our page is always picked: that is not 100% adoption."""
+    outcome = await run_pipeline(URL, options, llm=FakeLlm(respond), search=FakeSearch(()))
+    result = outcome.result
+    assert result.baseline is not None and result.baseline.adoption == ()
+    assert any("경쟁 페이지를 찾지 못해" in error for error in result.errors)
+    assert result.baseline.accuracy is not None  # the rest of the analysis goes on
+
+
+async def test_runs_the_model_failed_are_named_at_the_top(options: RunOptions) -> None:
+    """They are left out of the rate; the report said nothing unless a tab was opened."""
+    llm = FakeLlm(respond, fail_with=["한도 초과"])  # the first call: the original's one run
+    outcome = await run_pipeline(URL, options, llm=llm, search=None)
+    assert any(
+        "원본 인지 정확도 측정에서 시행 1회가 실패" in error and "한도 초과" in error
+        for error in outcome.result.errors
+    )
+
+
 async def test_one_url_end_to_end(options: RunOptions, collect: FakeCollect) -> None:
     steps: list[str] = []
     search = FakeSearch((hit(1, "https://rival.example.com/p"),))
@@ -235,8 +256,8 @@ NO_FACT = "해당하는 정답 항목이 없습니다."
         # otherwise by reason, with the names the screen uses
         (
             (("text_for_hidden", NO_FACT), ("front_load", NO_FACT), ("llm_summary", "빈 요약")),
-            "적용할 수 있는 수정이 없어 재측정하지 않았습니다 "
-            f"(숨은 정보를 텍스트로, 핵심 정보를 앞으로: {NO_FACT} / 상품 요약 문장: 빈 요약)",
+            "적용할 수 있는 수정이 없어 재측정하지 않았습니다:\n"
+            f"숨은 정보를 텍스트로, 핵심 정보를 앞으로: {NO_FACT}\n상품 요약 문장: 빈 요약",
         ),
     ],
 )

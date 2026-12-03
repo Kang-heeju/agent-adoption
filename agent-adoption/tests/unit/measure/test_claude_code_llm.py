@@ -152,6 +152,25 @@ async def test_sdk_failures_raise_llm_error(error: Exception, expected: str) -> 
         await ClaudeCodeLlm(FakeQuery(raises=error)).complete_json(REQUEST)
 
 
+@pytest.mark.parametrize(
+    ("raw", "plain"),
+    [
+        (
+            "Claude Code returned an error result: Not logged in · Please run /login",
+            "로그인이 풀려",
+        ),
+        ("Claude usage limit reached. Your limit will reset at 3am", "사용 한도"),
+    ],
+)
+async def test_known_failures_are_led_by_what_they_mean(raw: str, plain: str) -> None:
+    """The report on the web showed the raw English line and nothing else."""
+    failing = FakeQuery(result(None, is_error=True, errors=[raw]))
+    with pytest.raises(LlmError) as raised:
+        await ClaudeCodeLlm(failing).complete_json(REQUEST)
+    message = str(raised.value)
+    assert plain in message and raw in message and message.index(plain) < message.index(raw)
+
+
 async def test_usage_without_a_breakdown_counts_zero_tokens() -> None:
     reply = await ClaudeCodeLlm(FakeQuery(result({"answer": "x"}, model_usage=None))).complete_json(
         REQUEST

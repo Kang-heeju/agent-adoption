@@ -11,14 +11,16 @@ than it helps.
 """
 
 import re
+from collections.abc import Iterable
 
 from agent_adoption.config import ImproveConfig
 from agent_adoption.improve.html_edit import insert_at_body_start
 from agent_adoption.improve.invariance import check_invariance
 from agent_adoption.matching import TextIndex
 from agent_adoption.measure.llm import LlmClient, LlmRequest, TextPart
-from agent_adoption.models import GroundTruth, LlmUsage
+from agent_adoption.models import Fact, GroundTruth, LlmUsage
 from agent_adoption.models.improve import InvarianceReport
+from agent_adoption.models.static_check import FactLocation
 
 MAX_SUMMARY_CHARS = 300
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
@@ -51,14 +53,19 @@ async def write_summary(
     *,
     raw_html: str,
     rendered_text: str | None,
+    facts: tuple[Fact, ...] | None = None,
 ) -> tuple[str | None, InvarianceReport | None, LlmUsage]:
-    """The checked sentence (None if it failed), the failing check, and the usage."""
-    facts = "\n".join(f"- {fact.label}: {fact.value}" for fact in truth.facts)
+    """The checked sentence (None if it failed), the failing check, and the usage.
+
+    `facts` are the ones the model may restate (default: all of the truth).
+    """
+    given = truth.facts if facts is None else facts
+    facts_text = "\n".join(f"- {fact.label}: {fact.value}" for fact in given)
     reply = await llm.complete_json(
         LlmRequest(
             model=config.summary_model,
             system=SYSTEM_PROMPT,
-            parts=(TextPart(f"상품 사실:\n{facts}"),),
+            parts=(TextPart(f"상품 사실:\n{facts_text}"),),
             schema=SUMMARY_SCHEMA,
             max_tokens=config.summary_max_tokens,
         )
@@ -72,6 +79,19 @@ async def write_summary(
     if partial:
         report = report.updated(passed=False, changed_values=partial)
     return (text, None, reply.usage) if report.passed else (None, report, reply.usage)
+
+
+def quotable_facts(truth: GroundTruth, locations: Iterable[FactLocation]) -> tuple[Fact, ...]:
+    """Facts the sentence may restate: reviewed ones, and ones the page's own text backs.
+
+    A value nobody reviewed that is in no text of the page (a model read it off an
+    image, or misread it) must not be written into the copy. With a number it fails
+    the check and takes the whole sentence with it ("95 kcal" on a page analysed
+    from the web left it with no fix at all); without one it would slip through and
+    count as an improvement. The model's own image flag is not trusted for this.
+    """
+    backed = {loc.fact_key for loc in locations if loc.in_raw_text or loc.in_rendered_text}
+    return tuple(fact for fact in truth.facts if fact.reviewed or fact.key in backed)
 
 
 def partially_quoted(text: str, truth: GroundTruth) -> tuple[str, ...]:

@@ -32,7 +32,10 @@ def describe_findings(report: InvarianceReport) -> str:
 
 
 def no_fix_message(skipped: tuple[SkippedFix, ...]) -> str:
-    """One line for the report when no fix applied: each reason once, with the fixes it stopped."""
+    """For the report when no fix applied: each reason once, with the fixes it stopped.
+
+    Several reasons come one per line after the first; the screen shows them as a list.
+    """
     head = "적용할 수 있는 수정이 없어 재측정하지 않았습니다"
     by_reason: dict[str, list[str]] = {}
     for skip in skipped:
@@ -41,5 +44,5 @@ def no_fix_message(skipped: tuple[SkippedFix, ...]) -> str:
         return f"{head}."
     if len(by_reason) == 1:
         return f"{head}: {next(iter(by_reason))}"
-    groups = " / ".join(f"{', '.join(names)}: {reason}" for reason, names in by_reason.items())
-    return f"{head} ({groups})"
+    lines = [f"{', '.join(names)}: {reason}" for reason, names in by_reason.items()]
+    return "\n".join([f"{head}:", *lines])

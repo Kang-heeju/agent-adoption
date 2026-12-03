@@ -14,6 +14,7 @@ usual; `cost_usd` is what the same tokens would cost on the API (list price,
 cache discounts ignored), not a charge.
 """
 
+import re
 import tempfile
 from collections.abc import AsyncIterable, AsyncIterator, Mapping
 from typing import Any, Protocol
@@ -29,6 +30,18 @@ _CHILD_ENV = {
     "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",  # no background model calls per run
 }
 _NO_SESSION_FILES = {"no-session-persistence": None}
+# What the raw error means for someone reading the report on the web: the two
+# failures a deployed server actually meets. The raw text stays, after it.
+_PLAIN_CAUSES = (
+    (
+        re.compile(r"not logged in|/login|authenticat|unauthorized", re.IGNORECASE),
+        "분석 서버의 모델 로그인이 풀려 있습니다 (운영자가 다시 로그인해야 합니다)",
+    ),
+    (
+        re.compile(r"usage limit|rate limit|limit reached|overloaded|quota", re.IGNORECASE),
+        "모델 사용 한도에 걸렸거나 모델 서버가 혼잡합니다. 잠시 후 다시 시도해 주세요",
+    ),
+)
 
 
 class QueryFn(Protocol):
@@ -47,7 +60,7 @@ class ClaudeCodeLlm:
         usage = _usage(request.model, result.model_usage)
         if result.is_error or result.subtype != "success":
             detail = "; ".join(result.errors or []) or result.subtype
-            raise LlmError(f"Claude Code 실행 실패 ({result.subtype}): {detail}", usage)
+            raise LlmError(_explained(f"Claude Code 실행 실패 ({result.subtype}): {detail}"), usage)
         if not isinstance(result.structured_output, dict):
             raise LlmError("모델 응답이 JSON 객체가 아닙니다.", usage)
         return LlmReply(data=result.structured_output, usage=usage)
@@ -65,10 +78,19 @@ class ClaudeCodeLlm:
                 "Claude Code를 찾지 못했습니다. 설치 후 `claude`로 로그인하세요."
             ) from None
         except ClaudeSDKError as exc:
-            raise LlmError(f"Claude Code 호출 실패: {type(exc).__name__}: {exc}") from None
+            message = f"Claude Code 호출 실패: {type(exc).__name__}: {exc}"
+            raise LlmError(_explained(message)) from None
         if result is None:
             raise LlmError("Claude Code 실행 결과를 받지 못했습니다.")
         return result
+
+
+def _explained(raw: str) -> str:
+    """The raw error, led by what it means when it is one of the known causes."""
+    for pattern, cause in _PLAIN_CAUSES:
+        if pattern.search(raw):
+            return f"{cause} ({raw})"
+    return raw
 
 
 def _options(request: LlmRequest, workdir: str) -> ClaudeAgentOptions:
