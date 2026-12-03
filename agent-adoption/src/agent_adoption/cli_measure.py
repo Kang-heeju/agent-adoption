@@ -1,7 +1,8 @@
 """`truth` and `accuracy`: the language-model steps, page by page over snapshots.
 
 Both call a model through a backend: `max` (default) runs on the local Claude
-Code login and its subscription, `api` needs ANTHROPIC_API_KEY. Existing ground
+Code login and its subscription, `api` needs ANTHROPIC_API_KEY, `openrouter`
+(other vendors' models, named with --model) needs OPENROUTER_API_KEY. Existing ground
 truth is never overwritten unless asked, so reviewed truth and money already
 spent are not lost by a re-run.
 """
@@ -17,6 +18,8 @@ from agent_adoption.config import MeasureConfig
 from agent_adoption.measure.accuracy import measure_accuracy
 from agent_adoption.measure.claude_code_llm import ClaudeCodeLlm
 from agent_adoption.measure.llm import AnthropicLlm, LlmClient, LlmError
+from agent_adoption.measure.openrouter_llm import KEY_ENV as OPENROUTER_KEY_ENV
+from agent_adoption.measure.openrouter_llm import OpenRouterLlm
 from agent_adoption.measure.truth_extraction import extract_ground_truth
 from agent_adoption.measure_output import describe_accuracy, describe_truth, total_cost
 from agent_adoption.models import LlmUsage
@@ -34,15 +37,24 @@ EXIT_OK = 0
 EXIT_SOME_FAILED = 1
 EXIT_USAGE = 2
 API_KEY_ENV = "ANTHROPIC_API_KEY"
-BACKENDS = ("max", "api")
+BACKENDS = ("max", "api", "openrouter")
 DEFAULT_BACKEND = "max"
 _PAGE_ERRORS = (OSError, ValueError, ValidationError, LlmError)
 
 
 def make_llm(backend: str = DEFAULT_BACKEND) -> LlmClient | None:
-    """The real model client, or None when the `api` backend has no API key."""
+    """The real model client, or None when the `api` backend has no API key.
+
+    `openrouter` without its key stops the command with a message that names the key:
+    callers' "no key" text is about ANTHROPIC_API_KEY.
+    """
     if backend == "max":
         return ClaudeCodeLlm()
+    if backend == "openrouter":
+        key = os.environ.get(OPENROUTER_KEY_ENV)
+        if not key:
+            raise SystemExit(f"{OPENROUTER_KEY_ENV}가 없습니다 (.env 또는 환경변수에 넣으세요).")
+        return OpenRouterLlm(key)
     return AnthropicLlm() if os.environ.get(API_KEY_ENV) else None
 
 
@@ -51,7 +63,10 @@ def add_backend_argument(parser: argparse.ArgumentParser) -> None:
         "--backend",
         choices=BACKENDS,
         default=DEFAULT_BACKEND,
-        help="모델 호출 경로: max = Claude Code 로그인(구독), api = ANTHROPIC_API_KEY (기본: max)",
+        help=(
+            "모델 호출 경로: max = Claude Code 로그인(구독), api = ANTHROPIC_API_KEY, "
+            "openrouter = OPENROUTER_API_KEY로 다른 회사 모델 (기본: max)"
+        ),
     )
 
 

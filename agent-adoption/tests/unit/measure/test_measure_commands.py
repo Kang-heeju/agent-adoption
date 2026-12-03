@@ -110,6 +110,16 @@ def test_backend_picks_the_model_client(monkeypatch: pytest.MonkeyPatch) -> None
     assert cli_measure.DEFAULT_BACKEND == "max"
 
 
+def test_openrouter_backend_needs_its_own_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    from agent_adoption.measure.openrouter_llm import OpenRouterLlm
+
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    with pytest.raises(SystemExit, match="OPENROUTER_API_KEY"):
+        cli_measure.make_llm("openrouter")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    assert isinstance(cli_measure.make_llm("openrouter"), OpenRouterLlm)
+
+
 def test_backend_flag_reaches_make_llm(
     pages: PageBuilder, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
