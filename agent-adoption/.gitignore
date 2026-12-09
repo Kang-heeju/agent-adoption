@@ -11,6 +11,11 @@ dist/
 
 # Collected pages are copyrighted content of third-party sites: never commit.
 data/
+
+# Raw captures of AI service sessions (screenshots, answer dumps): local only.
+eval/observations/2026-11-02/
+eval/observations/**/*.png
+eval/observations/**/*.jpg
 .DS_Store
 
 # Secrets (API keys): never commit. Template: .env.example
